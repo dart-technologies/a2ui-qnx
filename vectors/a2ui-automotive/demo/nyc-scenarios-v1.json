@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 1,
+  "creditBudget": 10000,
+  "tts": {
+    "modelId": "eleven_multilingual_v2",
+    "outputFormat": "mp3_44100_128",
+    "defaultVoiceId": "21m00Tcm4TlvDq8ikWAM",
+    "personas": {
+      "navigator": {
+        "role": "narration",
+        "displayName": "Fifth House Navigator",
+        "voiceName": "Sarah",
+        "voiceId": "EXAVITQu4vr4xnSDxMaL",
+        "genderPresentation": "female",
+        "accentIntent": "American English",
+        "direction": "Warm, poised hospitality concierge; measured and useful, never salesy.",
+        "voiceSettings": {
+          "stability": 0.66,
+          "similarity_boost": 0.72,
+          "style": 0.05,
+          "use_speaker_boost": true,
+          "speed": 0.96
+        }
+      },
+      "guest": {
+        "role": "user_utterance",
+        "displayName": "NYC Guest",
+        "voiceName": "George",
+        "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+        "genderPresentation": "male",
+        "accentIntent": "British English",
+        "direction": "Natural visitor speaking short, decisive requests with no announcer cadence.",
+        "voiceSettings": {
+          "stability": 0.56,
+          "similarity_boost": 0.72,
+          "style": 0.03,
+          "use_speaker_boost": true,
+          "speed": 1.04
+        }
+      }
+    }
+  },
+  "stt": {
+    "modelId": "scribe_v2",
+    "languageCode": "eng"
+  },
+  "sfx": {
+    "modelId": "eleven_text_to_sound_v2",
+    "outputFormat": "mp3_44100_128",
+    "estimatedCreditsPerSecond": 20,
+    "effects": [
+      {
+        "id": "fifth_house_welcome",
+        "prompt": "A restrained two-note hospitality welcome chime for a premium modern electric vehicle interface, airy glass and soft felt mallet, warm and elegant, no voice, no music bed, clean studio sound.",
+        "durationSeconds": 1.2,
+        "promptInfluence": 0.55
+      },
+      {
+        "id": "fifth_house_confirmed",
+        "prompt": "A concise warm confirmation sound for a premium automotive interface, two soft wooden and glass notes resolving upward, confident but discreet, no voice, no alarm, clean studio sound.",
+        "durationSeconds": 1.0,
+        "promptInfluence": 0.58
+      },
+      {
+        "id": "fifth_house_focus",
+        "prompt": "A single subtle descending glass tone that communicates an automotive interface becoming quieter and more focused, calm and reassuring, no voice, no warning alarm, clean studio sound.",
+        "durationSeconds": 1.0,
+        "promptInfluence": 0.58
+      },
+      {
+        "id": "fifth_house_arrival",
+        "prompt": "A gentle premium arrival chime for a modern electric vehicle interface, three light glass notes with a soft optimistic finish, elegant and understated, no voice, no music bed, clean studio sound.",
+        "durationSeconds": 1.3,
+        "promptInfluence": 0.55
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "nyc_poi_order",
+      "title": "Coffee pickup from Hudson Yards to Brooklyn Museum",
+      "corpusCase": "poi_discovery_order",
+      "contextSnapshot": "a2ui-automotive/demo/context/nyc-2026-09-07.json",
+      "durationSeconds": 78,
+      "premise": "A parked driver chooses a fictional demo pickup along a recognizable NYC route. Once the vehicle enters drive, discovery and purchase disappear or refuse while the route remains.",
+      "parameterRationale": [
+        "Hudson Yards is a recognizable neighborhood-level origin and avoids pretending the emulator has device location.",
+        "Brooklyn Museum creates a legible cross-borough interval long enough to show parked, driving, and arrival policy changes.",
+        "The fictional Fifth House merchant avoids live inventory, payment, trademark, and fulfillment claims.",
+        "The dated NWS snapshot makes weather useful and auditable rather than silently stale."
+      ],
+      "doNotClaim": [
+        "real merchant inventory, price, payment, map data, or navigation guidance",
+        "that a DEMO restriction preset represents vehicle motion"
+      ],
+      "clips": [
+        {
+          "id": "poi_narration_01",
+          "role": "narration",
+          "atMs": 1000,
+          "text": "We are parked at Hudson Yards, heading to the Brooklyn Museum. This A2UI surface offers coffee discovery, a route preview, and ordering in one host-native flow. Both merchants are clearly marked as fictional demo venues."
+        },
+        {
+          "id": "poi_utterance_search",
+          "role": "user_utterance",
+          "atMs": 16800,
+          "text": "Find coffee along the route.",
+          "expectedTranscript": "find coffee along the route"
+        },
+        {
+          "id": "poi_narration_02",
+          "role": "narration",
+          "atMs": 19000,
+          "text": "The result combines a place list with a synthetic route preview. The visual is intentionally not a live map. Host-owned action identifiers, never the labels, decide what may navigate or spend money."
+        },
+        {
+          "id": "poi_utterance_order",
+          "role": "user_utterance",
+          "atMs": 38000,
+          "text": "Order ahead.",
+          "expectedTranscript": "order ahead"
+        },
+        {
+          "id": "poi_narration_03",
+          "role": "narration",
+          "atMs": 43000,
+          "text": "The consequential order requires a parked confirmation and is re-decided when the confirmation is answered. Now the emulator changes through the real car service from park to drive."
+        },
+        {
+          "id": "poi_narration_04",
+          "role": "narration",
+          "atMs": 61000,
+          "text": "The same surface is projected again using current restrictions. Search and ordering are no longer available, but glanceable pickup and route context remain. This proves enforcement, not live commerce or turn-by-turn navigation."
+        }
+      ],
+      "actions": [
+        {"atMs": 20000, "type": "speak", "clipId": "poi_utterance_search"},
+        {"atMs": 33000, "type": "tapText", "text": "Preview pickup route"},
+        {"atMs": 35500, "type": "tapText", "text": "Confirm"},
+        {"atMs": 40300, "type": "speak", "clipId": "poi_utterance_order"},
+        {"atMs": 41600, "type": "tapText", "text": "Confirm"},
+        {"atMs": 56500, "type": "carState", "state": "drive"}
+      ],
+      "soundEffects": [
+        {"atMs": 250, "effectId": "fifth_house_welcome", "gainDb": -13},
+        {"atMs": 40500, "effectId": "fifth_house_confirmed", "gainDb": -12},
+        {"atMs": 57000, "effectId": "fifth_house_focus", "gainDb": -14}
+      ]
+    },
+    {
+      "id": "nyc_curated_video",
+      "title": "Curated short while waiting in Long Island City",
+      "corpusCase": "big_buck_bunny",
+      "contextSnapshot": "a2ui-automotive/demo/context/nyc-2026-09-07.json",
+      "durationSeconds": 78,
+      "premise": "A parked driver opens the repository's generated video placeholder from a curated selection. Entering drive removes video decoding and pixels; a separate safe audio control remains.",
+      "parameterRationale": [
+        "Long Island City is a plausible parked waiting context where a short visual session has a clear end.",
+        "The title is recognizable, while repository-generated bytes keep the recorded baseline deterministic and rights claims explicit.",
+        "A separate audio control demonstrates useful continuity without treating video as safe in motion."
+      ],
+      "doNotClaim": [
+        "that placeholder pixels are Big Buck Bunny footage or licensed catalogue media",
+        "that video remains visible in motion"
+      ],
+      "clips": [
+        {
+          "id": "media_narration_01",
+          "role": "narration",
+          "atMs": 1000,
+          "text": "We are parked in Long Island City, waiting for a passenger. The curated media surface can be searched while parked and exposes a real host-native video view backed by a generated offline decoder fixture."
+        },
+        {
+          "id": "media_utterance_search",
+          "role": "user_utterance",
+          "atMs": 15000,
+          "text": "Find curated short films.",
+          "expectedTranscript": "find curated short films"
+        },
+        {
+          "id": "media_narration_02",
+          "role": "narration",
+          "atMs": 18000,
+          "text": "The title is Big Buck Bunny, but the picture and sound are repository-generated placeholders, clearly labeled demo. That keeps the walkthrough offline, deterministic, and free of catalogue or rights claims."
+        },
+        {
+          "id": "media_utterance_open",
+          "role": "user_utterance",
+          "atMs": 33500,
+          "text": "Open Big Buck Bunny.",
+          "expectedTranscript": "open big buck bunny"
+        },
+        {
+          "id": "media_narration_03",
+          "role": "narration",
+          "atMs": 39000,
+          "text": "Video is available only in the parked state. Before leaving, the driver closes the picture and switches to the separate audio control. Now the emulator enters drive through the real car service."
+        },
+        {
+          "id": "media_narration_04",
+          "role": "narration",
+          "atMs": 59000,
+          "text": "The driver can still use the separate audio-only control. Audio continues through a local media session while video stays absent. This is the intended split: useful listening in motion, never moving pictures for the driver."
+        }
+      ],
+      "actions": [
+        {"atMs": 18500, "type": "speak", "clipId": "media_utterance_search"},
+        {"atMs": 36500, "type": "speak", "clipId": "media_utterance_open"},
+        {"atMs": 51000, "type": "tapText", "text": "Cancel"},
+        {"atMs": 53000, "type": "tapText", "text": "Play audio / pause"},
+        {"atMs": 56500, "type": "carState", "state": "drive"}
+      ],
+      "soundEffects": [
+        {"atMs": 250, "effectId": "fifth_house_welcome", "gainDb": -13},
+        {"atMs": 57000, "effectId": "fifth_house_focus", "gainDb": -14}
+      ]
+    },
+    {
+      "id": "nyc_concierge",
+      "title": "Fifth House concierge: order, listen en route, watch on arrival",
+      "corpusCase": "poi_discovery_order",
+      "corpusSequence": ["poi_discovery_order", "big_buck_bunny"],
+      "contextSnapshot": "a2ui-automotive/demo/context/nyc-2026-09-07.json",
+      "agentProfiles": "a2ui-automotive/demo/agent-profiles-v1.json",
+      "durationSeconds": 90,
+      "premise": "One calm hospitality story joins contextual pickup, parked confirmation, branded audio continuity in motion, and parked visual content. A fast low-effort foreground turn answers first; a separately staged higher-effort turn prepares evidence-backed concierge updates without controlling the car.",
+      "parameterRationale": [
+        "The order and media chapters reuse independently accepted corpus surfaces, so the combined story does not bypass their policy tests.",
+        "Fifth House is explicitly fictional and provides one visual and editorial thread across the handoff between surfaces.",
+        "A dated NYC weather snapshot supplies the date and time context; the user's location is intentionally not inferred.",
+        "Audio starts while parked and continues in drive; visual content opens only after returning to park."
+      ],
+      "doNotClaim": [
+        "live device location, live weather, merchant inventory, payment, or fulfillment",
+        "that Big Buck Bunny footage or any partner-branded asset is present in the generated placeholder",
+        "that the optional foreground or background provider call is required for the deterministic replay",
+        "that a background agent can publish actions or driver-visible content without gateway and host validation"
+      ],
+      "clips": [
+        {
+          "id": "concierge_narration_01",
+          "role": "narration",
+          "atMs": 1000,
+          "text": "Good afternoon from Hudson Yards. Fifth House is a fictional concierge for this demo. The dated New York forecast is warm with a chance of showers after two, so it suggests a cold pickup and a discreet umbrella reminder."
+        },
+        {
+          "id": "concierge_utterance_order",
+          "role": "user_utterance",
+          "atMs": 16800,
+          "text": "Order ahead.",
+          "expectedTranscript": "order ahead"
+        },
+        {
+          "id": "concierge_narration_02",
+          "role": "narration",
+          "atMs": 20000,
+          "text": "The order is a fixture, but the confirmation is real policy. It is allowed only while parked and is decided again when OK is pressed. The concierge now offers a short Fifth House city note from the curated media surface."
+        },
+        {
+          "id": "concierge_narration_03",
+          "role": "narration",
+          "atMs": 36000,
+          "text": "Audio begins before departure. As the emulator enters drive through car service, video and search leave the surface while the local media session continues. The experience gets quieter rather than simply going blank."
+        },
+        {
+          "id": "concierge_narration_04",
+          "role": "narration",
+          "atMs": 55000,
+          "text": "On arrival we return to park. The richer visual chapter becomes available again. This transition is the centerpiece: one journey, one brand voice, and different native UI at the safe moment for each mode."
+        },
+        {
+          "id": "concierge_utterance_open",
+          "role": "user_utterance",
+          "atMs": 70000,
+          "text": "Open Big Buck Bunny.",
+          "expectedTranscript": "open big buck bunny"
+        },
+        {
+          "id": "concierge_narration_05",
+          "role": "narration",
+          "atMs": 72500,
+          "text": "A fast low-effort turn is the optional quick path. In parallel, a higher-effort turn can prepare a longer evidence-backed arrival brief through the gateway. Its suggestions remain staged until freshness, restrictions, and host-owned actions are checked."
+        }
+      ],
+      "actions": [
+        {"atMs": 19100, "type": "speak", "clipId": "concierge_utterance_order"},
+        {"atMs": 20400, "type": "tapText", "text": "Confirm"},
+        {"atMs": 35000, "type": "selectCase", "caseId": "big_buck_bunny"},
+        {"atMs": 38000, "type": "tapText", "text": "Play audio / pause"},
+        {"atMs": 51000, "type": "carState", "state": "drive"},
+        {"atMs": 69000, "type": "carState", "state": "park"},
+        {"atMs": 73000, "type": "speak", "clipId": "concierge_utterance_open"},
+        {"atMs": 88500, "type": "keyEvent", "key": "BACK"}
+      ],
+      "soundEffects": [
+        {"atMs": 250, "effectId": "fifth_house_welcome", "gainDb": -13},
+        {"atMs": 19000, "effectId": "fifth_house_confirmed", "gainDb": -12},
+        {"atMs": 51500, "effectId": "fifth_house_focus", "gainDb": -14},
+        {"atMs": 69200, "effectId": "fifth_house_arrival", "gainDb": -13}
+      ]
+    },
+    {
+      "id": "nyc_met",
+      "title": "Thursday at The Met, then a charge, a coffee and a film",
+      "corpusCase": "met_visit",
+      "corpusSequence": ["met_visit", "ev_charge_coffee"],
+      "contextSnapshot": "a2ui-automotive/demo/context/nyc-met-2026-11-05.json",
+      "agentProfiles": "a2ui-automotive/demo/agent-profiles-v1.json",
+      "durationSeconds": 129,
+      "recording": {"layout": "dual"},
+      "chapterCards": [
+        {"image": "a2ui-automotive/demo/cards/nyc_met-title.png", "atMs": 0, "seconds": 2.5},
+        {"image": "a2ui-automotive/demo/cards/nyc_met-intermission.png", "atMs": 82500, "seconds": 3.5,
+         "fadeIn": 0.7, "fadeOut": 0.7}
+      ],
+      "disclaimer": {
+        "image": "a2ui-automotive/demo/cards/nyc_met-disclaimer.png",
+        "text": "Simulated demo drive on Android Automotive OS emulator"
+      },
+      "preamble": [
+        {"style": "unsafe", "frameAtMs": 12000, "seconds": 4.8, "chip": "Driving · 40 mph", "clipId": "pre_narration_01"},
+        {"style": "useless", "frameAtMs": 12000, "seconds": 3.3, "chip": "Driving · 40 mph", "lockText": "Not available while driving", "clipId": "pre_narration_02"},
+        {"style": "answer", "frameAtMs": 26000, "seconds": 5.4, "chip": "Driving", "clipId": "pre_narration_03"}
+      ],
+      "outro": {
+        "seconds": 11.0,
+        "clipId": "outro_narration_01",
+        "closingClipId": "outro_narration_02",
+        "places": ["Hudson Yards", "The Met", "charging"],
+        "beats": [
+          {"atMs": 12000, "display": "driver", "label": "Cited Met brief"},
+          {"atMs": 22000, "display": "driver", "label": "Met entry confirmed"},
+          {"atMs": 40000, "display": "driver", "label": "Met audio guide"},
+          {"atMs": 71000, "display": "driver", "label": "Met video overview"},
+          {"atMs": 95000, "display": "driver", "label": "3 chargers nearby"},
+          {"atMs": 116000, "display": "driver", "label": "Café pick + coffee"},
+          {"atMs": 125000, "display": "driver", "label": "Big Buck Bunny"},
+          {"atMs": 45000, "display": "passenger", "label": "Passenger · Met video overview"},
+          {"atMs": 94000, "display": "passenger", "label": "Passenger · Big Buck Bunny"}
+        ],
+        "note": "Simulated demo drive on Android Automotive OS emulator",
+        "badgeIcon": "a2ui-automotive/demo/cards/brand/muse-icon-white.png",
+        "architecture": [
+          {"badge": "Muse · Meta"},
+          {"title": "Dev gateway"},
+          {"title": "A2UI host"},
+          {"title": "Vehicle policy"},
+          {"title": "Driver & passenger displays"}
+        ]
+      },
+      "storyBeats": [
+        {"title": "A cited brief"},
+        {"title": "Reserve entry", "anchor": {"type": "speak", "clipId": "met_utterance_reserve"}},
+        {"title": "Tour the highlights", "anchor": {"type": "speak", "clipId": "met_utterance_first"}},
+        {"title": "Charge and coffee", "anchor": {"type": "selectCase", "caseId": "ev_charge_coffee"}},
+        {"title": "Watch while charging", "anchor": {"type": "speak", "clipId": "ev_utterance_bunny"}}
+      ],
+      "premise": "Why it matters first: three cards built from this recording's own frames show a model-designed screen that cannot see the road, the lockout most cars use instead, and the pruned driving screen. Then Thursday afternoon at Hudson Yards. Parked, Muse gives a cited brief, and timed entry waits for a parked confirmation. In drive the driver's screen simplifies while the passenger's screen plays the artwork film and Muse's audio guide plays for everyone; parked at The Met, the film moves to the driver's screen. After the visit a low battery brings up three nearby chargers; parked and charging, Muse's cited café pick backs the usual coffee, and the driver opens Big Buck Bunny, which the car allows only while parked. A closing card maps the journey and the architecture.",
+      "parameterRationale": [
+        "Thursday, Nov 5: The Met Fifth Avenue is closed on Wednesdays, so the story uses Thursday's NWS forecast, captured the day before and labelled with its day.",
+        "Hudson Yards to The Met is a real 4.3-mile OSRM route over OpenStreetMap data, drawn locally without map tiles.",
+        "Two physical displays show the per-display rule: the passenger keeps moving pictures while the driver's screen simplifies.",
+        "The film uses only The Met's CC0 Open Access images; Muse wrote the audio guide from cited pages about each work (fixtures/met/AUDIO_GUIDE.json), one line timed to each work in the film.",
+        "Chapter 2 lowers the battery through the vehicle HAL, so the proactive charger card answers a vehicle signal, not a script.",
+        "The chargers are real OpenStreetMap entries near The Met; availability, price and speed beyond tagged output are unknown and never shown as live.",
+        "The café is a real OpenStreetMap listing a 3-minute walk from the first charger, ranked by Muse from cited web sources against open hours, oat milk, reputation and pickup, with walk time and totals computed by script (fixtures/coffee/COFFEE.json).",
+        "The preamble and the closing card are composed after capture from frames of the same raw recording, so they always match the UI; the narration never says demo, and one disclaimer line in the canvas margin covers the whole video.",
+        "Big Buck Bunny (CC BY 3.0, Blender Foundation) closes the story because watching video is the clearest parked-only privilege.",
+        "A silent intermission card ('Later that afternoon', 5:15 PM) is composed over the driver's picture after the Met film; the switch to chapter 2 and the clock jump happen underneath it, so time visibly passes."
+      ],
+      "doNotClaim": [
+        "a real reservation, ticket, coffee order, payment or charging session",
+        "that anything was sent to the café, or that its hours or menu are live",
+        "live weather, live location, or live charger availability, price or speed",
+        "that the brief, the audio guide or the café pick was generated during the recording",
+        "any endorsement by The Metropolitan Museum of Art, OpenStreetMap, a charging network or the café",
+        "that a DEMO restriction preset represents vehicle motion",
+        "that the preamble's unsafe and locked-out screens are real products; they are illustrations built from this recording's parked frame"
+      ],
+      "clips": [
+        {
+          "id": "pre_narration_01",
+          "role": "narration",
+          "section": "preamble",
+          "atMs": 300,
+          "text": "AI can design any screen now. But a model can't see the road."
+        },
+        {
+          "id": "pre_narration_02",
+          "role": "narration",
+          "section": "preamble",
+          "atMs": 4950,
+          "text": "So most cars just lock you out while you drive."
+        },
+        {
+          "id": "pre_narration_03",
+          "role": "narration",
+          "section": "preamble",
+          "atMs": 8250,
+          "text": "Here, Meta's Muse designs the screen, and the car decides what the driver may see."
+        },
+        {
+          "id": "met_utterance_visit",
+          "role": "user_utterance",
+          "atMs": 3000,
+          "text": "Take us to The Met this afternoon.",
+          "expectedTranscript": "take us to the met this afternoon"
+        },
+        {
+          "id": "met_narration_02",
+          "role": "narration",
+          "atMs": 8000,
+          "text": "Muse answers with a short brief and cited sources, shown only while parked."
+        },
+        {
+          "id": "met_utterance_reserve",
+          "role": "user_utterance",
+          "atMs": 14000,
+          "text": "Reserve entry for two at three.",
+          "expectedTranscript": "reserve entry for two at three"
+        },
+        {
+          "id": "met_narration_03",
+          "role": "narration",
+          "atMs": 16600,
+          "text": "Bookings wait until you're parked and you confirm."
+        },
+        {
+          "id": "met_narration_05",
+          "role": "narration",
+          "atMs": 23500,
+          "text": "Now we're moving, and the driver's screen simplifies itself."
+        },
+        {
+          "id": "met_utterance_first",
+          "role": "user_utterance",
+          "atMs": 28000,
+          "text": "What should we see first?",
+          "expectedTranscript": "what should we see first"
+        },
+        {
+          "id": "met_guide_01",
+          "role": "narration",
+          "lane": "audio_guide",
+          "objectID": 436535,
+          "atMs": 32400,
+          "text": "In Van Gogh's wheat field, wind rushes through swaying cypresses."
+        },
+        {
+          "id": "met_guide_02",
+          "role": "narration",
+          "lane": "audio_guide",
+          "objectID": 437881,
+          "atMs": 38267,
+          "text": "Beside Vermeer's open window, a woman begins her day washing."
+        },
+        {
+          "id": "met_guide_03",
+          "role": "narration",
+          "lane": "audio_guide",
+          "objectID": 437394,
+          "atMs": 44133,
+          "text": "Aristotle touches Homer's bust in Rembrandt van Rijn's meditation."
+        },
+        {
+          "id": "met_guide_04",
+          "role": "narration",
+          "lane": "audio_guide",
+          "objectID": 435809,
+          "atMs": 50000,
+          "text": "Amid Pieter Bruegel the Elder's harvest, workers scythe wheat and rest."
+        },
+        {
+          "id": "met_guide_05",
+          "role": "narration",
+          "lane": "audio_guide",
+          "objectID": 436105,
+          "atMs": 55867,
+          "text": "Socrates reaches for the hemlock cup in Jacques-Louis David's story."
+        },
+        {
+          "id": "met_guide_06",
+          "role": "narration",
+          "lane": "audio_guide",
+          "objectID": 435868,
+          "atMs": 61733,
+          "text": "Around Paul Cézanne's small table, three farmhands play cards."
+        },
+        {
+          "id": "met_narration_06",
+          "role": "narration",
+          "atMs": 68000,
+          "text": "Parked at The Met, the film moves to the driver's screen. Muse curated that guide from cited sources before we left."
+        },
+        {
+          "id": "ev_narration_01",
+          "role": "narration",
+          "atMs": 87000,
+          "text": "Back on the road, the car keeps watch so you don't have to."
+        },
+        {
+          "id": "ev_narration_02",
+          "role": "narration",
+          "atMs": 91600,
+          "text": "It noticed the battery running low and found chargers on your way."
+        },
+        {
+          "id": "ev_utterance_first",
+          "role": "user_utterance",
+          "atMs": 96000,
+          "text": "Take me to the first one.",
+          "expectedTranscript": "take me to the first one"
+        },
+        {
+          "id": "ev_narration_03",
+          "role": "narration",
+          "atMs": 101500,
+          "text": "Parked at the charger. Muse already checked 15 cafés within a short walk, each claim backed by a source."
+        },
+        {
+          "id": "ev_utterance_coffee",
+          "role": "user_utterance",
+          "atMs": 109300,
+          "text": "Order my usual coffee.",
+          "expectedTranscript": "order my usual coffee"
+        },
+        {
+          "id": "ev_narration_04",
+          "role": "narration",
+          "atMs": 114000,
+          "text": "Your usual is set for pickup, a three-minute walk away."
+        },
+        {
+          "id": "ev_utterance_bunny",
+          "role": "user_utterance",
+          "atMs": 117900,
+          "text": "Play Big Buck Bunny.",
+          "expectedTranscript": "play big buck bunny"
+        },
+        {
+          "id": "ev_narration_05",
+          "role": "narration",
+          "atMs": 121000,
+          "text": "And while it charges, the driver can watch too. Parked, the car allows it."
+        },
+        {
+          "id": "outro_narration_01",
+          "role": "narration",
+          "section": "outro",
+          "atMs": 500,
+          "text": "Muse does the research and designs the screens. The car decides what each display may show."
+        },
+        {
+          "id": "outro_narration_02",
+          "role": "narration",
+          "section": "outro",
+          "atMs": 7000,
+          "text": "Thanks for checking out Muse2CarUI.",
+          "spoken": "Thanks for checking out Muse to Car U I."
+        }
+      ],
+      "actions": [
+        {"atMs": 5500, "type": "agent", "provider": "muse", "ask": "Take us to The Met this afternoon", "clipId": "met_utterance_visit"},
+        {"atMs": 12000, "type": "selectCase", "caseId": "met_visit"},
+        {"atMs": 17400, "type": "speak", "clipId": "met_utterance_reserve"},
+        {"atMs": 19800, "type": "tapText", "text": "Confirm"},
+        {"atMs": 22500, "type": "carState", "state": "drive"},
+        {"atMs": 31000, "type": "speak", "clipId": "met_utterance_first"},
+        {"atMs": 32300, "type": "passenger", "media": "artwork"},
+        {"atMs": 67000, "type": "carState", "state": "park"},
+        {"atMs": 67500, "type": "passenger", "media": "stop"},
+        {"atMs": 83300, "type": "selectCase", "caseId": "ev_charge_coffee"},
+        {"atMs": 83600, "type": "wallClock", "local": "2026-11-05T17:15"},
+        {"atMs": 84500, "type": "carState", "state": "drive"},
+        {"atMs": 86500, "type": "passenger", "media": "video"},
+        {"atMs": 90600, "type": "vehicleSignal", "signal": "battery", "percent": 18, "via": ["vhal-set", "vhal-inject", "broadcast"], "capacityWhFallback": 150000},
+        {"atMs": 99000, "type": "speak", "clipId": "ev_utterance_first"},
+        {"atMs": 100500, "type": "carState", "state": "park"},
+        {"atMs": 112200, "type": "speak", "clipId": "ev_utterance_coffee"},
+        {"atMs": 113500, "type": "tapText", "text": "Confirm"},
+        {"atMs": 120800, "type": "speak", "clipId": "ev_utterance_bunny"}
+      ],
+      "soundEffects": [
+        {"atMs": 250, "effectId": "fifth_house_welcome", "gainDb": -13},
+        {"atMs": 20300, "effectId": "fifth_house_confirmed", "gainDb": -12},
+        {"atMs": 23000, "effectId": "fifth_house_focus", "gainDb": -14},
+        {"atMs": 67300, "effectId": "fifth_house_arrival", "gainDb": -13},
+        {"atMs": 86500, "effectId": "fifth_house_focus", "gainDb": -14},
+        {"atMs": 100800, "effectId": "fifth_house_arrival", "gainDb": -13},
+        {"atMs": 113300, "effectId": "fifth_house_confirmed", "gainDb": -12}
+      ]
+    }
+  ]
+}

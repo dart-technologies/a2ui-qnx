@@ -1,0 +1,266 @@
+// Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
+#include "surface.h"
+
+#include "protocol_exception.h"
+#include "protocol_versions.h"
+#include "text_util.h"
+
+namespace a2ui {
+namespace {
+
+// Parses an RFC 6901 JSON pointer. URI-fragment pointers are intentionally
+// unsupported.
+std::vector<std::string> parsePointer(const std::string& pointer) {
+    if (pointer.empty()) {
+        return {};
+    }
+    if (pointer[0] != '/') {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "data model path must be an RFC 6901 JSON pointer: " + pointer);
+    }
+    std::vector<std::string> decoded;
+    size_t start = 1;
+    while (true) {
+        size_t slash = pointer.find('/', start);
+        std::string token = pointer.substr(start, slash == std::string::npos
+                                                      ? std::string::npos
+                                                      : slash - start);
+        std::string out;
+        out.reserve(token.size());
+        for (size_t i = 0; i < token.size(); ++i) {
+            char c = token[i];
+            if (c != '~') {
+                out.push_back(c);
+                continue;
+            }
+            if (++i >= token.size()) {
+                throw ProtocolException(
+                    ProtocolCategory::Malformed,
+                    "data model path has an invalid JSON pointer escape: " + pointer);
+            }
+            char escape = token[i];
+            if (escape == '0') {
+                out.push_back('~');
+            } else if (escape == '1') {
+                out.push_back('/');
+            } else {
+                throw ProtocolException(
+                    ProtocolCategory::Malformed,
+                    "data model path has an invalid JSON pointer escape: " + pointer);
+            }
+        }
+        decoded.push_back(std::move(out));
+        if (slash == std::string::npos) {
+            break;
+        }
+        start = slash + 1;
+    }
+    return decoded;
+}
+
+}  // namespace
+
+Surface::Surface(std::string surfaceId, std::string catalogId)
+    : Surface(std::move(surfaceId), std::string(kProtocolV09), std::move(catalogId), Json::object(),
+              false) {}
+
+Surface::Surface(std::string surfaceId, std::string version, std::optional<std::string> catalogId,
+                 Json metadata, bool sendDataModel)
+    : surfaceId_(std::move(surfaceId)),
+      version_(std::move(version)),
+      catalogId_(std::move(catalogId)),
+      metadata_(std::move(metadata)),
+      sendDataModel_(sendDataModel) {}
+
+const Json* Surface::findComponent(const std::string& id) const {
+    for (const auto& [key, props] : components_) {
+        if (key == id) {
+            return &props;
+        }
+    }
+    return nullptr;
+}
+
+void Surface::putComponent(const std::string& id, const Json& props) {
+    for (auto& [key, existing] : components_) {
+        if (key == id) {
+            for (auto it = props.begin(); it != props.end(); ++it) {
+                existing[it.key()] = it.value();
+            }
+            return;
+        }
+    }
+    components_.emplace_back(id, props);
+}
+
+void Surface::writeDataModel(const std::string& pointer, const Json& value) {
+    std::vector<std::string> parts = parsePointer(pointer);
+    if (parts.empty()) {
+        if (!value.is_object()) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "the data model root must remain an object");
+        }
+        dataModel_ = value;
+        return;
+    }
+    Json* node = &dataModel_;
+    for (size_t i = 0; i + 1 < parts.size(); ++i) {
+        auto it = node->find(parts[i]);
+        if (it == node->end() || it->is_null()) {
+            (*node)[parts[i]] = Json::object();
+            node = &(*node)[parts[i]];
+        } else if (it->is_object()) {
+            node = &(*it);
+        } else {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "data model path " + pointer +
+                                        " traverses a non-object at '" + parts[i] + "'");
+        }
+    }
+    const std::string& leaf = parts.back();
+    if (value.is_null() && isProtocolV1(version_)) {
+        node->erase(leaf);
+        return;
+    }
+    (*node)[leaf] = value;
+}
+
+Json Surface::readDataModel(const std::string& pointer) const {
+    std::vector<std::string> parts = parsePointer(pointer);
+    const Json* node = &dataModel_;
+    for (const std::string& part : parts) {
+        if (!node->is_object()) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "data model path " + pointer + " traverses a non-object at '" +
+                                        part + "'");
+        }
+        auto it = node->find(part);
+        if (it == node->end()) {
+            return Json(nullptr);
+        }
+        node = &(*it);
+    }
+    return *node;
+}
+
+Component Surface::project(const std::string& rootId) const {
+    const Json* root = findComponent(rootId);
+    if (root == nullptr) {
+        throw ProtocolException(ProtocolCategory::Integrity,
+                                "surface " + surfaceId_ + " has no component with id " + rootId);
+    }
+    std::vector<std::string> seen;
+    int expanded = 0;
+    return projectOne(rootId, *root, seen, 1, expanded);
+}
+
+Component Surface::projectOne(const std::string& id, const Json& props,
+                              std::vector<std::string>& seen, int depth, int& expanded) const {
+    if (depth > kMaxProjectionDepth) {
+        throw ProtocolException(ProtocolCategory::Integrity,
+                                "component graph exceeds maximum depth " +
+                                    std::to_string(kMaxProjectionDepth));
+    }
+    if (expanded >= kMaxProjectedComponents) {
+        throw ProtocolException(ProtocolCategory::Integrity,
+                                "component graph exceeds maximum size " +
+                                    std::to_string(kMaxProjectedComponents));
+    }
+    for (const std::string& seenId : seen) {
+        if (seenId == id) {
+            throw ProtocolException(ProtocolCategory::Integrity,
+                                    "component graph repeats or cycles through " + id);
+        }
+    }
+    seen.push_back(id);
+    ++expanded;
+
+    std::string typeName = props.value("component", "");
+    std::optional<ComponentType> type = fromCatalogName(typeName);
+    if (!type.has_value()) {
+        throw ProtocolException(ProtocolCategory::Catalog,
+                                "component " + id + " has type " +
+                                    props.value("component", Json(nullptr)).dump() +
+                                    ", which the negotiated catalog does not define");
+    }
+    Component::Builder builder(*type);
+    builder.setId(id)
+        .setTitle(resolve(props.value("title", Json(nullptr))))
+        .setSubtitle(resolve(props.value("subtitle", Json(nullptr))))
+        .setAction(resolve(props.value("action", Json(nullptr))))
+        .setVoicePhrase(resolve(props.value("voicePhrase", Json(nullptr))))
+        .setActionClass(declaredClass(id, props.value("actionClass", Json(nullptr))));
+
+    auto childrenIt = props.find("children");
+    if (childrenIt != props.end() && childrenIt->is_array()) {
+        for (const Json& childId : *childrenIt) {
+            std::string childName = childId.is_string() ? childId.get<std::string>()
+                                                        : childId.dump();
+            const Json* child = findComponent(childName);
+            if (child == nullptr) {
+                throw ProtocolException(ProtocolCategory::Integrity,
+                                        "component " + id + " references unknown child " +
+                                            childId.dump());
+            }
+            builder.addChild(projectOne(childName, *child, seen, depth + 1, expanded));
+        }
+    }
+    return std::move(builder).build();
+}
+
+std::string Surface::requireDeclaredAction(const std::string& componentId) const {
+    const Json* props = findComponent(componentId);
+    if (props == nullptr) {
+        throw ProtocolException(ProtocolCategory::Integrity,
+                                "surface " + surfaceId_ + " has no component with id " +
+                                    componentId);
+    }
+    std::optional<std::string> action = resolve(props->value("action", Json(nullptr)));
+    if (!action.has_value()) {
+        throw ProtocolException(ProtocolCategory::Integrity,
+                                "component " + componentId + " carries no action");
+    }
+    return *action;
+}
+
+std::optional<ActionClass> Surface::declaredActionClass(const std::string& componentId) const {
+    const Json* props = findComponent(componentId);
+    if (props == nullptr) {
+        return std::nullopt;
+    }
+    return declaredClass(componentId, props->value("actionClass", Json(nullptr)));
+}
+
+std::optional<ActionClass> Surface::declaredClass(const std::string& id, const Json& value) {
+    if (value.is_null()) {
+        return std::nullopt;
+    }
+    // Java valueOf(String.valueOf(value).trim()): non-strings stringify first.
+    std::string name = value.is_string() ? value.get<std::string>() : value.dump();
+    std::optional<ActionClass> parsed = actionClassFromString(trimAscii(name));
+    if (!parsed.has_value()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "component " + id + " declares actionClass " + value.dump() +
+                                    ", which is not an action class");
+    }
+    return parsed;
+}
+
+std::optional<std::string> Surface::resolve(const Json& value) const {
+    if (value.is_null()) {
+        return std::nullopt;
+    }
+    if (value.is_object()) {
+        auto pathIt = value.find("path");
+        if (pathIt != value.end() && pathIt->is_string()) {
+            Json resolved = readDataModel(pathIt->get<std::string>());
+            if (resolved.is_null()) {
+                return std::nullopt;
+            }
+            return jsonToString(resolved);
+        }
+    }
+    return jsonToString(value);
+}
+
+}  // namespace a2ui

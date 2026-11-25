@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
+"""Sizzle v3: problem/solution contrast, Host B splits, 2x2 grid, SO WHAT.
+
+Supersedes render-sizzle.py v2 (kept reproducible). Reuses its split/rail/flow
+renderers plus v1 cards and all previously fetched audio; fetches only the two
+v3 lines. Headunit source is Host B (polished car-ui): demo/footage/poi-hostb-raw.mp4.
+
+Usage: set -a; source /path/to/aaos-car-libs/.env; set +a
+       python3 demo/render-sizzle-v3.py
+"""
+import importlib.util
+import os
+import subprocess
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WIDTH, HEIGHT, FPS = 1920, 1080, 30
+
+
+def load_module(name, filename):
+    spec = importlib.util.spec_from_file_location(
+        name, os.path.join(HERE, filename))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+rv = load_module("render_video", "render-video.py")
+v2 = load_module("render_sizzle", "render-sizzle.py")
+
+BG = (13, 17, 23)
+FG = (230, 237, 243)
+GREEN = (126, 231, 135)
+AMBER = (255, 191, 102)
+RED = (255, 123, 114)
+DIM = (139, 148, 158)
+
+
+def problem_frame():
+    """UNSOLVED vs SOLVED: the whole pitch in six rows, no paragraphs."""
+    from PIL import Image, ImageDraw
+    image = Image.new("RGB", (WIDTH, HEIGHT), BG)
+    draw = ImageDraw.Draw(image)
+    title_font, row_font = rv.load_font(44), rv.load_font(30)
+    draw.line([WIDTH // 2, 120, WIDTH // 2, HEIGHT - 120], fill=(48, 54, 61), width=3)
+    columns = [(90, "TODAY: UNGOVERNED", RED,
+                ["AI proposes, car allows everything", "full video at speed",
+                 "buy without asking", "no record of why"]),
+               (1010, "WITH a2ui-qnx", GREEN,
+                ["every surface decided", "glances at speed",
+                 "consequential refused outright", "verdict log as evidence"])]
+    for x, title, color, rows in columns:
+        width = draw.textlength(title, font=title_font)
+        draw.text((x + (830 - width) / 2, 150), title, font=title_font, fill=color)
+        y = 280
+        for row in rows:
+            draw.text((x + 40, y), row, font=row_font, fill=FG)
+            y += 80
+    return image
+
+
+def grid_rail(lines):
+    """Compact rail still sized exactly for a grid quadrant (no distortion)."""
+    from PIL import Image, ImageDraw
+    qw, qh = WIDTH // 2, HEIGHT // 2
+    image = Image.new("RGB", (qw - 24, qh - 70), (0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    font = rv.load_font(19)
+    wrapped = []
+    for line in lines[-14:]:
+        while len(line) > 56:
+            cut = line.rfind(" ", 0, 56)
+            if cut <= 0:
+                cut = 56
+            wrapped.append(line[:cut])
+            line = "  " + line[cut:].lstrip()
+        wrapped.append(line)
+    lines = wrapped
+    y = 8
+    for line in lines[-14:]:
+        color = FG
+        if line.startswith("demo: ") or line.startswith("a2uid: "):
+            color = GREEN
+        elif line.startswith("mask="):
+            color = AMBER
+        elif "REFUSE" in line:
+            color = RED
+        elif "CONFIRM" in line:
+            color = AMBER
+        draw.text((8, y), line[:74], font=font, fill=color)
+        y += 30
+    return image
+
+
+def grid_frame(hu_parked, hu_driving, rail_parked, rail_driving):
+    """2x2: parked/driving headunit over parked/driving rail stills."""
+    from PIL import Image, ImageDraw
+    canvas = Image.new("RGB", (WIDTH, HEIGHT), BG)
+    draw = ImageDraw.Draw(canvas)
+    label_font = rv.load_font(24)
+    qw, qh = WIDTH // 2, HEIGHT // 2
+    cells = [(hu_parked, "PARKED — HEADUNIT"), (rail_parked, "PARKED — VERDICTS"),
+             (hu_driving, "DRIVING — HEADUNIT"), (rail_driving, "DRIVING — VERDICTS")]
+    for index, (image, label) in enumerate(cells):
+        fitted = image.convert("RGB").resize((qw - 24, qh - 70))
+        x = (index % 2) * qw + 12
+        y = (index // 2) * qh + 12
+        canvas.paste(fitted, (x, y + 34))
+        draw.text((x + 4, y), label, font=label_font, fill=DIM)
+    draw.line([qw, 0, qw, HEIGHT], fill=(48, 54, 61), width=3)
+    draw.line([0, qh, WIDTH, qh], fill=(48, 54, 61), width=3)
+    return canvas
+
+
+def main():
+    tmpdir = tempfile.mkdtemp(prefix="sizzle3-")
+    narration = {}
+    with open(os.path.join(HERE, "sizzle3-narration.txt"), encoding="utf-8") as handle:
+        for line in handle:
+            line = line.rstrip("\n")
+            if not line or line.startswith("#"):
+                continue
+            seg_id, _, text = line.partition("|")
+            narration[seg_id.strip()] = text.strip()
+    print(f"new narration: {sum(len(t) for t in narration.values())} chars")
+    audio = {}
+    for seg_id, text in narration.items():
+        out = os.path.join(HERE, "sizzle-audio", seg_id + ".mp3")
+        if os.path.exists(out):
+            print(f"sizzle-audio/{seg_id}.mp3 cached (no spend)")
+        else:
+            fetched = v2.sizzle_audio(seg_id, narration)
+            os.rename(fetched, out) if fetched != out else None
+        audio[seg_id] = out
+    for seg_id in ("title", "problem", "parked2", "driving2", "untrusted2",
+                   "resmgr", "enterprise", "evidence"):
+        src = os.path.join(HERE, "sizzle-audio" if seg_id in (
+            "parked2", "driving2", "untrusted2", "enterprise") else "audio", seg_id + ".mp3")
+        # parked2/driving2/untrusted2 live in sizzle-audio; title/problem/resmgr/evidence in audio.
+        if seg_id in ("title", "problem", "resmgr", "evidence"):
+            src = os.path.join(HERE, "audio", seg_id + ".mp3")
+        if not os.path.exists(src):
+            raise SystemExit(f"missing audio {seg_id}; render v1/v2 first")
+        audio[seg_id] = src
+    durations = {seg_id: rv.probe_duration(path) for seg_id, path in audio.items()}
+
+    footage = os.path.join(HERE, "footage", "poi-hostb-raw.mp4")
+    chunks = rv.split_beats(rv.read_transcript())
+    beats = {"parked": (chunks[0] + chunks[1], "PARKED", 20.0, 30.0),
+             "driving": (chunks[2], "DRIVING", 55.0, 59.0),
+             "untrusted": (chunks[3], "UNTRUSTED", 55.0, 59.0)}
+    resmgr_lines = [line for line in chunks[4] if line.strip() != "#"]
+
+    parts = []
+    # 1-2: title + problem/solution contrast (problem audio reused).
+    for seg_id, image in (("title", None), ("problem", None)):
+        if seg_id == "title":
+            title_lines, body_lines = rv.CARDS["title"]
+            image = rv.card_frame(title_lines, body_lines)
+        else:
+            image = problem_frame()
+        duration = durations[seg_id] + 0.8
+        frames = rv.hold_frames(image, duration)
+        out = os.path.join(HERE, f"s3-{seg_id}.mp4")
+        v2.encode_frames([v2.scale1080(f) for f in frames], audio[seg_id], out, duration,
+                         tmpdir)
+        parts.append(out)
+
+    # 3-5: Host B splits.
+    shown = []
+    for beat, voice in (("parked", "parked2"), ("driving", "driving2"),
+                        ("untrusted", "untrusted2")):
+        lines, state, start, end = beats[beat]
+        duration = max(durations[voice] + 0.8, len(lines) * 0.4)
+        count = max(1, int(round(duration * FPS)))
+        hu = v2.headunit_frames(footage, start, end, max(1, count // 5), tmpdir)
+        frames = []
+        for index in range(count):
+            shown_count = min(len(lines), 1 + index * len(lines) // count)
+            frames.append(v2.split_frame(hu[(index // 5) % len(hu)], shown + lines[:shown_count],
+                                         state))
+        shown = shown + lines
+        out = os.path.join(HERE, f"s3-{beat}.mp4")
+        v2.encode_frames(frames, audio[voice], out, duration, tmpdir)
+        parts.append(out)
+
+    # 6: 2x2 grid stills (explicit instants: fps sampling lands mid-state).
+    from PIL import Image
+    hu_stills = []
+    for instant in (25.0, 58.0):
+        still_path = os.path.join(tmpdir, f"grid-hu-{instant}.png")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", footage, "-ss",
+                        str(instant), "-frames:v", "1", still_path], check=True)
+        hu_stills.append(Image.open(still_path).convert("RGB"))
+    parked_rail = grid_rail(beats["parked"][0][-14:])
+    driving_rail = grid_rail(beats["driving"][0][-14:])
+    grid = grid_frame(hu_stills[0], hu_stills[1], parked_rail, driving_rail)
+    duration = durations["grid"] + 0.8
+    out = os.path.join(HERE, "s3-grid.mp4")
+    v2.encode_frames([grid] * max(1, int(round(duration * FPS))), audio["grid"], out, duration,
+                     tmpdir)
+    parts.append(out)
+
+    # Resmgr proof (kept from v2): full-width console + identical stamp.
+    duration = max(durations["resmgr"] + 0.8, len(resmgr_lines) * 0.4)
+    count = max(1, int(round(duration * FPS)))
+    frames = []
+    for index in range(count):
+        shown_count = min(len(resmgr_lines), 1 + index * len(resmgr_lines) // count)
+        frame = rv.console_frame(resmgr_lines[:shown_count])
+        if index > count * 2 // 3:
+            from PIL import ImageDraw
+            draw = ImageDraw.Draw(frame)
+            font = rv.load_font(34)
+            stamp = "IDENTICAL VERDICTS — CHANNEL ≡ RESMGR"
+            width = draw.textlength(stamp, font=font)
+            draw.rounded_rectangle([640 - width / 2 - 24, 640, 640 + width / 2 + 24, 694],
+                                   radius=14, outline=(126, 231, 135), width=3)
+            draw.text((640 - width / 2, 648), stamp, font=font, fill=(126, 231, 135))
+        frames.append(frame.resize((WIDTH, HEIGHT)))
+    out = os.path.join(HERE, "s3-resmgr.mp4")
+    v2.encode_frames(frames, audio["resmgr"], out, duration, tmpdir)
+    parts.append(out)
+
+    # 7: enterprise flow + 8: SO WHAT + 9: evidence.
+    duration = durations["enterprise"] + 0.8
+    count = max(1, int(round(duration * FPS)))
+    frames = [v2.flow_frame(index / max(1, count - 1)) for index in range(count)]
+    out = os.path.join(HERE, "s3-enterprise.mp4")
+    v2.encode_frames(frames, audio["enterprise"], out, duration, tmpdir)
+    parts.append(out)
+
+    sowhat = rv.card_frame(["SO WHAT"],
+                           ["Drivers: an AI concierge that behaves at speed.",
+                            "OEMs: verdicts from the safety OS — with evidence."])
+    duration = durations["sowhat"] + 0.8
+    frames = rv.hold_frames(sowhat, duration)
+    out = os.path.join(HERE, "s3-sowhat.mp4")
+    v2.encode_frames([v2.scale1080(f) for f in frames], audio["sowhat"], out, duration, tmpdir)
+    parts.append(out)
+
+    title_lines, body_lines = rv.CARDS["evidence"]
+    duration = durations["evidence"] + 0.8
+    frames = rv.hold_frames(rv.card_frame(title_lines, body_lines), duration)
+    out = os.path.join(HERE, "s3-evidence.mp4")
+    v2.encode_frames([v2.scale1080(f) for f in frames], audio["evidence"], out, duration,
+                     tmpdir)
+    parts.append(out)
+
+    for part in parts:
+        v2.check_segment(part)
+    concat_path = os.path.join(HERE, "s3-concat.txt")
+    with open(concat_path, "w", encoding="utf-8") as handle:
+        for part in parts:
+            handle.write(f"file '{part}'\n")
+    final = os.path.join(HERE, "a2ui-qnx-sizzle-v3.mp4")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
+                    "-i", concat_path, "-c", "copy", final], check=True)
+    total = rv.probe_duration(final)
+    print(f"final: {final} ({total:.1f}s)")
+    if total >= 180:
+        raise SystemExit("OVER 3:00 - trim narration or pacing")
+    for part in parts:
+        os.remove(part)
+    os.remove(concat_path)
+    import shutil
+    shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

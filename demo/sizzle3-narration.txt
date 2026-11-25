@@ -1,0 +1,3 @@
+# Sizzle v3 only (all other lines reused from v1/v2 audio, already fetched).
+grid|Parked or driving, trusted or not — four views, one engine, zero contradictions. That is the whole product.
+sowhat|For drivers: an AI concierge that behaves at speed. For OEMs: verdicts from the safety OS, with the evidence to prove it.

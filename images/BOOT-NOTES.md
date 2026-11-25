@@ -24,9 +24,10 @@ Verified 2026-11-25 on the sprint build host unless marked OPEN.
 ## Boot attempts
 
 - `-kernel ifs.bin`: hangs at "Booting from ROM" — the IFS is not multiboot.
-- BIOS disk boot: reaches `QNX v1.2d Boot Loader: qnx_sdp.ifs ...`.
-  OPEN (soak test 2026-11-25): 13-minute run to distinguish slow TCG PIO from
-  a genuine hang. Serial + VGA captured for the verdict.
+- BIOS disk boot: reaches `QNX v1.2d Boot Loader: qnx_sdp.ifs ...` and hangs —
+  VERIFIED HANG (13-minute soak 2026-11-25, VGA frame identical, serial empty,
+  CPU pegged). Not slow PIO. Next: small-IFS + `ipl-diskpc2` prepend, or
+  `dinit`-assembled disk.
 - UEFI (`-bios OVMF.fd`): OVMF runs and serial works, but the disk has no ESP
   (MBR layout), so there is nothing to load. Proves the serial path is fine.
 - `mkqnximage --run` needs `brctl`/bridge networking (absent on this host);

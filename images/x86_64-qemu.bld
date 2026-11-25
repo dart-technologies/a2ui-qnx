@@ -15,6 +15,18 @@
     devc-ser8250 -e &
     waitfor /dev/ser1 4
     display_msg "serial console up"
+    display_msg "starting a2uid"
+    /proc/boot/a2uid &
+    waitfor /dev/a2ui 4
+    # The demo drive, baked in: boot transcript doubles as the video take.
+    display_msg "demo: parked via channel"
+    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust yes
+    display_msg "demo: driving via channel"
+    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 1ff --trust yes
+    display_msg "demo: untrusted reading"
+    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust no
+    display_msg "demo: driving via resmgr"
+    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 1ff --trust yes --via /dev/a2ui
     # No `reopen` ships in SDP 8.0 base; `on -t` attaches the shell instead.
     # `on` wants the absolute binary path, not a PATH lookup. -d matches the
     # mkqnximage-generated config (daemonize onto the tty).
@@ -26,12 +38,14 @@
 [type=link] /tmp = /dev/shmem
 
 # Note: base SDP 8.0 ships no ls/uname/tinit/reopen; pidin is the inspector.
-# Every binary also needs libgcc_s.so.1, and the serial driver needs
-# libsecpol.so.1 (see NEEDED; missing libs fail spawns with error 83).
+# Every binary also needs libgcc_s.so.1, C++ binaries need libc++.so.2, and
+# the serial driver needs libsecpol.so.1 (see NEEDED; missing libs fail spawns
+# with error 83 ELIBACC).
 # The runtime linker MUST sit at its absolute path (mkifs docs).
 libc.so
 libm.so
 libgcc_s.so.1
+libc++.so.2
 libsecpol.so.1
 /usr/lib/ldqnx-64.so.2=ldqnx-64.so.2
 devc-ser8250
@@ -39,3 +53,22 @@ waitfor
 on
 sh
 pidin
+# Demo payload, staged by absolute host path (this file assembles the sprint
+# demo image on the build host; see images/README.md).
+a2uid=/root/a2ui-qnx/qnx/a2uid
+a2ui-drive=/root/a2ui-qnx/qnx/a2ui-drive
+test_action_class=/root/a2ui-qnx/qnx/test_action_class
+test_action_policy=/root/a2ui-qnx/qnx/test_action_policy
+test_component_type=/root/a2ui-qnx/qnx/test_component_type
+test_conformance_vectors=/root/a2ui-qnx/qnx/test_conformance_vectors
+test_corpus_vectors=/root/a2ui-qnx/qnx/test_corpus_vectors
+test_endpoint=/root/a2ui-qnx/qnx/test_endpoint
+test_handoff=/root/a2ui-qnx/qnx/test_handoff
+test_message_processor=/root/a2ui-qnx/qnx/test_message_processor
+test_pruner=/root/a2ui-qnx/qnx/test_pruner
+test_restriction_policy=/root/a2ui-qnx/qnx/test_restriction_policy
+test_surface=/root/a2ui-qnx/qnx/test_surface
+test_value_limits=/root/a2ui-qnx/qnx/test_value_limits
+test_visible_tree=/root/a2ui-qnx/qnx/test_visible_tree
+conformance.json=/root/a2ui-qnx/build/tests/conformance.json
+use-case-corpus.json=/root/a2ui-qnx/vectors/a2ui-automotive/demo/use-case-corpus.json

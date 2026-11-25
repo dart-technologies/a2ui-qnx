@@ -1,0 +1,58 @@
+# Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
+# QNX target builds. Deliberately a plain Makefile, not CMake: full control
+# over the qcc invocation, no CMake/QNX toolchain quirks.
+#
+#   source ~/qnx800/qnxsdp-env.sh && make -f Makefile.qnx        # a2uid + drive
+#   make -f Makefile.qnx tests                                  # + cross tests
+#   make -f Makefile.qnx clean
+QCC ?= qcc
+QFLAGS ?= -Vgcc_ntox86_64
+# gnu++17 (not strict c++17): the QNX binaries need POSIX-visible headers.
+CXXFLAGS ?= -O2 -Wall -Wextra -Werror -std=gnu++17
+INCLUDES = -I../core -I../third-party
+
+CORE_SRCS = \
+	../core/action_class.cc \
+	../core/action_policy.cc \
+	../core/component.cc \
+	../core/component_type.cc \
+	../core/display_binder.cc \
+	../core/endpoint.cc \
+	../core/handoff.cc \
+	../core/message.cc \
+	../core/message_processor.cc \
+	../core/pruner.cc \
+	../core/restriction_policy.cc \
+	../core/surface.cc \
+	../core/text_util.cc \
+	../core/value_limits.cc \
+	../core/visible_tree.cc
+CORE_OBJS = $(CORE_SRCS:.cc=.o)
+
+TEST_SRCS = $(wildcard ../tests/test_*.cc)
+TEST_BINS = $(patsubst ../tests/%.cc,%,$(TEST_SRCS))
+
+all: a2uid a2ui-drive
+
+libcore_qnx.a: $(CORE_OBJS)
+	$(AR) rcs $@ $^
+
+a2uid: a2uid.cc channel_server.cc resmgr_frontend.cc libcore_qnx.a
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+
+a2ui-drive: drive.cc
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+
+# Same test files as the host build, cross-compiled for QEMU.
+tests: libcore_qnx.a $(TEST_BINS)
+
+$(TEST_BINS): %: ../tests/%.cc libcore_qnx.a
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I../tests -o $@ $^
+
+%.o: %.cc
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+
+clean:
+	rm -f *.o ../core/*.o libcore_qnx.a a2uid a2ui-drive $(TEST_BINS)
+
+.PHONY: all tests clean

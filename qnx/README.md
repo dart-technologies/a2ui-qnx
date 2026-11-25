@@ -1,8 +1,13 @@
-# qnx/ — thin QNX adapter (planned)
+# qnx/ — thin QNX adapter (LANDED, week 2 in progress)
 
-- Channel server: `ChannelCreate` / `MsgReceive` / `MsgReply` round-trip.
-- Resource-manager frontend: `resmgr_attach` as `/dev/a2ui`, same contract.
+- Channel server (`channel_server.cc`): `name_attach("a2ui")` +
+  `MsgReceive`/`MsgReply` round-trip, 64 KiB cap, pulses ignored.
+- Resource-manager frontend (`resmgr_frontend.cc`): `resmgr_attach` as
+  `/dev/a2ui`; one transaction per open (write request, read reply).
+- `a2uid`: both seams in one process (channel on main, resmgr on a thread).
+- `a2ui-drive`: the demo client (`--scenario/--mask/--trust/--via`); prints
+  the VIDEO-SCRIPT transcript. Client-only: needs just nlohmann/json.
+- `Makefile.qnx`: qcc cross builds (`a2uid`, `a2ui-drive`, `tests`).
 
-Both call into `core/`; no policy logic here. Codelab steps 9–10.
-Required (not optional): the Best Use of QNX-specific Technologies bonus names
-message passing and resource managers explicitly.
+Both seams call `core/endpoint.h:driveTransaction` — no policy logic here.
+Same `core/` test files build for host (CMake) and QNX (this Makefile).

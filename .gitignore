@@ -6,6 +6,11 @@ build/
 images/*.bin
 images/*.ifs
 *.log
+*.o
+*.a
+/qnx/a2uid
+/qnx/a2ui-drive
+/qnx/test_*
 
 # Python.
 __pycache__/

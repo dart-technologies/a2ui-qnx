@@ -1,0 +1,327 @@
+// Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
+
+// a2ui-drive: the demo client. Builds the scenario surface, sends it with a
+// vehicle snapshot through one seam, and prints the projection + verdicts in
+// the demo transcript format (see demo/VIDEO-SCRIPT.md).
+//
+//   a2ui-drive --scenario <id> --mask <hex> --trust yes|no [--via channel|PATH]
+//              [--root ID]
+//
+// --via channel (default) uses name_open("a2ui")+MsgSend; --via /dev/a2ui
+// uses one fd for write+read. Demo surfaces are compiled in (see
+// buildSurface); the scenario JSON files carry narration, not surfaces.
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/dispatch.h>
+#include <sys/neutrino.h>
+#include <unistd.h>
+
+#include <iostream>
+#include <string>
+#include <vector>
+
+#include "json.h"
+
+namespace {
+
+struct Options {
+    std::string scenario;
+    int mask = 0;
+    bool trustworthy = false;
+    bool hasTrust = false;
+    std::string via = "channel";
+    std::string root;
+};
+
+bool parseHex(const std::string& text, int& out) {
+    char* end = nullptr;
+    long value = strtol(text.c_str(), &end, 16);
+    if (end == text.c_str() || *end != '\0' || value < 0 || value > 0xffffffff) {
+        return false;
+    }
+    out = static_cast<int>(value);
+    return true;
+}
+
+bool parseArgs(int argc, char** argv, Options& options) {
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
+        auto needValue = [&](const char* flag, std::string& out) {
+            if (++i >= argc) {
+                std::cerr << "missing value for " << flag << "\n";
+                return false;
+            }
+            out = argv[i];
+            return true;
+        };
+        if (arg == "--scenario") {
+            std::string value;
+            if (!needValue("--scenario", value)) {
+                return false;
+            }
+            options.scenario = value;
+        } else if (arg == "--mask") {
+            std::string value;
+            if (!needValue("--mask", value) || !parseHex(value, options.mask)) {
+                std::cerr << "bad --mask (want hex like 0 or 1ff)\n";
+                return false;
+            }
+        } else if (arg == "--trust") {
+            std::string value;
+            if (!needValue("--trust", value)) {
+                return false;
+            }
+            if (value != "yes" && value != "no") {
+                std::cerr << "bad --trust (want yes|no)\n";
+                return false;
+            }
+            options.trustworthy = value == "yes";
+            options.hasTrust = true;
+        } else if (arg == "--via") {
+            if (!needValue("--via", options.via)) {
+                return false;
+            }
+        } else if (arg == "--root") {
+            if (!needValue("--root", options.root)) {
+                return false;
+            }
+        } else {
+            std::cerr << "unknown arg: " << arg << "\n";
+            return false;
+        }
+    }
+    if (options.scenario.empty() || !options.hasTrust) {
+        std::cerr << "need --scenario ID --mask HEX --trust yes|no\n";
+        return false;
+    }
+    return true;
+}
+
+// The demo surfaces, keyed by scenario id. Ids are stable so decisions print
+// against them.
+std::vector<a2ui::Json> buildSurface(const std::string& scenario, std::string& root) {
+    auto entry = [](const char* id, const char* type) {
+        a2ui::Json e = a2ui::Json::object();
+        e["id"] = id;
+        e["component"] = type;
+        return e;
+    };
+    if (scenario == "nyc_qnx_concierge") {
+        root = "samsung_run";
+        a2ui::Json col = entry("samsung_run", "Column");
+        col["children"] = a2ui::Json::array({"route", "art", "row", "store", "clip", "search"});
+        a2ui::Json route = entry("route", "Text");
+        route["title"] = "Queens Center via I-495";
+        route["action"] = "mute";  // tap the route banner to mute guidance audio
+        a2ui::Json art = entry("art", "Image");
+        art["title"] = "Store front";
+        a2ui::Json row = entry("row", "Row");
+        row["title"] = "Route";
+        a2ui::Json store = entry("store", "Button");
+        store["title"] = "Samsung Experience Store";
+        store["action"] = "purchase";
+        a2ui::Json clip = entry("clip", "Video");
+        clip["title"] = "Dart Disco NYC";
+        a2ui::Json search = entry("search", "TextField");
+        search["title"] = "Search";
+        search["action"] = "search";
+        return {col, route, art, row, store, clip, search};
+    }
+    std::cerr << "unknown scenario: " << scenario << "\n";
+    exit(2);
+}
+
+std::string maskName(int mask, bool trustworthy) {
+    if (!trustworthy) {
+        return "UNTRUSTED";
+    }
+    if (mask == 0x0) {
+        return "BASELINE";
+    }
+    if ((mask & 0x1ff) == 0x1ff) {
+        return "FULLY_RESTRICTED";
+    }
+    return "RESTRICTED";
+}
+
+std::string reasonFor(const std::string& verdict, const std::string& cls, const std::string& action,
+                      bool trustworthy, bool videoPruned) {
+    if (verdict == "CONFIRM") {
+        return "(" + cls + ", parked: ask the driver)";
+    }
+    if (verdict == "REFUSE") {
+        if (!trustworthy) {
+            return "(fail-closed: untrusted reading)";
+        }
+        return "(no confirmation at speed: a dialog doubles the glances)";
+    }
+    if (action == "mute" && videoPruned) {
+        return "(SAFE: the video yields to audio, which is not visual)";
+    }
+    return "(" + cls + ")";
+}
+
+void printTranscript(const a2ui::Json& request, const a2ui::Json& response) {
+    std::cout << "surface: " << request["root"].get<std::string>() << " (";
+    bool first = true;
+    for (const a2ui::Json& comp : request["components"]) {
+        if (comp["id"].get<std::string>() == request["root"].get<std::string>()) {
+            continue;  // root listed by name above; show its children
+        }
+        if (!first) {
+            std::cout << ", ";
+        }
+        first = false;
+        std::cout << comp["component"].get<std::string>();
+    }
+    std::cout << ")\n";
+
+    int mask = request["snapshot"]["mask"].get<int>();
+    bool trustworthy = request["snapshot"]["trustworthy"].get<bool>();
+    std::cout << "mask=0x" << std::hex << mask << std::dec << " " << maskName(mask, trustworthy);
+    if (trustworthy) {
+        std::cout << " trusted";
+    } else {
+        std::cout << " -> fail-closed, decided as 0x1ff";
+    }
+    std::cout << "\n";
+
+    if (response.contains("error")) {
+        std::cout << "error: " << response["error"]["category"].get<std::string>() << ": "
+                  << response["error"]["message"].get<std::string>() << "\n";
+        return;
+    }
+    const a2ui::Json& projection = response["projection"];
+    const a2ui::Json& decisions = response["decisions"];
+    const a2ui::Json& classes = response["classes"];
+    if (projection.is_null()) {
+        std::cout << "projection: nothing survives\n";
+    } else {
+        std::cout << "projection: ";
+        bool firstChild = true;
+        for (const a2ui::Json& child : projection["children"]) {
+            if (!firstChild) {
+                std::cout << ", ";
+            }
+            firstChild = false;
+            std::cout << child["type"].get<std::string>();
+        }
+        std::cout << "\n";
+    }
+    if (!response["removed"].empty()) {
+        std::cout << "  pruned:";
+        for (const a2ui::Json& entry : response["removed"]) {
+            std::cout << " " << entry["type"].get<std::string>();
+        }
+        std::cout << "\n";
+    }
+    bool videoPruned = false;
+    for (const a2ui::Json& entry : response["removed"]) {
+        videoPruned = videoPruned || entry["type"].get<std::string>() == "Video";
+    }
+    // Surface order (insertion), not id order, so the tape reads top-down.
+    for (const a2ui::Json& comp : request["components"]) {
+        std::string id = comp["id"].get<std::string>();
+        if (!comp.contains("action") || !decisions.contains(id)) {
+            continue;
+        }
+        std::cout << "  " << comp["action"].get<std::string>() << " -> "
+                  << decisions[id].get<std::string>() << " "
+                  << reasonFor(decisions[id].get<std::string>(), classes[id].get<std::string>(),
+                               comp["action"].get<std::string>(), trustworthy, videoPruned)
+                  << "\n";
+    }
+}
+
+std::string sendViaChannel(const std::string& request) {
+    // Retry: at boot the drive can start before a2uid registers its name.
+    int coid = -1;
+    for (int attempt = 0; attempt < 5 && coid == -1; ++attempt) {
+        coid = name_open("a2ui", 0);
+        if (coid == -1) {
+            sleep(1);
+        }
+    }
+    if (coid == -1) {
+        std::cerr << "name_open(a2ui) failed: " << strerror(errno) << "\n";
+        exit(1);
+    }
+    std::string reply(256 * 1024, '\0');
+    int status = MsgSend(coid, request.data(), request.size(), &reply[0], reply.size());
+    name_close(coid);
+    if (status == -1) {
+        std::cerr << "MsgSend failed: " << strerror(errno) << "\n";
+        exit(1);
+    }
+    // MsgSend returns the status, not a length; the server NUL-terminates.
+    return std::string(reply.c_str());
+}
+
+std::string sendViaResmgr(const std::string& path, const std::string& request) {
+    int fd = open(path.c_str(), O_RDWR);
+    if (fd == -1) {
+        std::cerr << "open(" << path << ") failed: " << strerror(errno) << "\n";
+        exit(1);
+    }
+    const char* cursor = request.data();
+    std::size_t left = request.size();
+    while (left > 0) {
+        ssize_t wrote = write(fd, cursor, left);
+        if (wrote <= 0) {
+            std::cerr << "write failed: " << strerror(errno) << "\n";
+            exit(1);
+        }
+        cursor += wrote;
+        left -= static_cast<std::size_t>(wrote);
+    }
+    std::string reply;
+    char buffer[65536];
+    for (;;) {
+        ssize_t got = read(fd, buffer, sizeof(buffer));
+        if (got < 0) {
+            std::cerr << "read failed: " << strerror(errno) << "\n";
+            exit(1);
+        }
+        if (got == 0) {
+            break;
+        }
+        reply.append(buffer, static_cast<std::size_t>(got));
+    }
+    close(fd);
+    return reply;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    Options options;
+    if (!parseArgs(argc, argv, options)) {
+        return 2;
+    }
+    std::string root;
+    std::vector<a2ui::Json> components = buildSurface(options.scenario, root);
+    if (!options.root.empty()) {
+        root = options.root;
+    }
+
+    a2ui::Json wire = a2ui::Json::object();
+    wire["surfaceId"] = "s";
+    wire["version"] = "1.0";
+    wire["catalogId"] = "automotive";
+    wire["components"] = components;
+    wire["root"] = root;
+    a2ui::Json snapshot = a2ui::Json::object();
+    snapshot["display"] = "driver";
+    snapshot["mask"] = options.mask;
+    snapshot["trustworthy"] = options.trustworthy;
+    wire["snapshot"] = snapshot;
+
+    std::string text = wire.dump();
+    std::string reply = options.via == "channel" ? sendViaChannel(text)
+                                                 : sendViaResmgr(options.via, text);
+    printTranscript(wire, a2ui::Json::parse(reply));
+    return 0;
+}

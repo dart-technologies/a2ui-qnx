@@ -32,58 +32,62 @@ you get glances — and dangerous actions don't get a dialog, they get a refusal
 ### 0:30–1:15 — Parked (console, mask 0x0)
 
 ```
-$ a2uid &
-[chan] a2uid: channel open (chid 3), /dev/a2ui attached
-$ a2ui-drive --scenario nyc_qnx_concierge --mask 0x0 --trust yes
-surface: qnx_concierge.samsung_run (Text, Image, Row, Button, Video)
-mask=0x000 BASELINE trusted
-projection: 5/5 components
-  search   -> CONFIRM  (TEXT_ENTRY, parked: ask the driver)
-  purchase -> CONFIRM  (CONSEQUENTIAL, parked: ask the driver)
+$ a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust yes
+surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+mask=0x0 BASELINE trusted
+projection: Text, Image, Row, Button, Video, TextField
   mute     -> ALLOW    (SAFE)
+  purchase -> CONFIRM  (CONSEQUENTIAL, parked: ask the driver)
+  search   -> ALLOW    (TEXT_ENTRY)
 ```
 
 Narration: "Parked at Hudson Yards, bound for the Samsung store at Queens
 Center. No restrictions, so the surface projects whole — route, store card,
-and Dart's own video queued. Ordering asks first: consequential actions
-always confirm when the car allows asking at all."
+search, and Dart's own video queued. Ordering asks first: consequential
+actions always confirm when the car allows asking at all."
 
 ### 1:15–2:00 — Driving (console, mask 0x1ff)
 
 ```
-$ a2ui-drive --scenario nyc_qnx_concierge --mask 0x1ff --trust yes
+$ a2ui-drive --scenario nyc_qnx_concierge --mask 1ff --trust yes
 mask=0x1ff FULLY_RESTRICTED trusted
-projection: 3/5 (Text, Row, Button)
-  pruned: Image (dwell target), Video (NO_VIDEO)
-  search   -> REFUSE  (no confirmation at speed: a dialog doubles the glances)
-  purchase -> REFUSE
-  mute     -> ALLOW   (SAFE: the video yields to audio, which is not visual)
+projection: Text, Row, Button
+  pruned: Image Video TextField
+  mute     -> ALLOW    (SAFE: the video yields to audio, which is not visual)
+  purchase -> REFUSE  (no confirmation at speed: a dialog doubles the glances)
 ```
 
-Narration: "Rolling now — fully restricted. The image and the video are gone;
-three glanceable components survive. But the video's audio continues, because
-muting it is not what the restriction asks for. Search and buy are refused
-outright — a confirmation dialog at speed is a second glance."
+Narration: "Rolling now — fully restricted. The image, the video, and the
+search field are gone; three glanceable components survive. But the video's
+audio continues, because muting it is not what the restriction asks for. And
+notice what's missing: search has no line at all. A pruned component carries
+no verdict — while buying is refused outright, because a confirmation dialog
+at speed is a second glance."
 
 ### 2:00–2:20 — Untrusted reading (console, trust no)
 
 ```
-$ a2ui-drive --scenario nyc_qnx_concierge --mask 0x0 --trust no
-mask=0x000 UNTRUSTED -> fail-closed, decided as 0x1ff
-  search -> REFUSE   purchase -> REFUSE   mute -> ALLOW
+$ a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust no
+mask=0x0 UNTRUSTED -> fail-closed, decided as 0x1ff
+projection: Text, Row, Button
+  pruned: Image Video TextField
+  mute     -> ALLOW    (SAFE: the video yields to audio, which is not visual)
+  purchase -> REFUSE  (fail-closed: untrusted reading)
 ```
 
 Narration: "And when the reading can't be trusted — a stale snapshot is
-byte-identical to 'no restrictions' — the service fails closed. Same verdicts
-as driving."
+byte-identical to 'no restrictions' — the service fails closed. Same
+projection as driving, same verdicts, different reason."
 
 ### 2:20–2:40 — Second seam (console, resmgr)
 
 ```
-$ a2ui-drive --scenario nyc_qnx_concierge --mask 0x1ff --trust yes --via /dev/a2ui
-via=resmgr /dev/a2ui
-projection: 3/5 (Text, Row, Button)
-  search -> REFUSE   purchase -> REFUSE   mute -> ALLOW
+$ a2ui-drive --scenario nyc_qnx_concierge --mask 1ff --trust yes --via /dev/a2ui
+mask=0x1ff FULLY_RESTRICTED trusted
+projection: Text, Row, Button
+  pruned: Image Video TextField
+  mute     -> ALLOW    (SAFE: the video yields to audio, which is not visual)
+  purchase -> REFUSE  (no confirmation at speed: a dialog doubles the glances)
 ```
 
 Narration: "Same policy, second seam: the verdicts through the resource
@@ -118,8 +122,8 @@ ffmpeg -i console-cast.mp4 -i cards/%02d.png -filter_complex concat \
 |---|---|
 | Builds for QNX 8.0 | `qnx/` sources, mkifs buildfile in `images/`, build instructions in README |
 | Runs on QNX (QEMU x86_64) | Video 0:30–2:40; `a2uid` + `a2ui-drive` sources |
-| Native message passing | `qnx/channel.c`: `ChannelCreate` / `MsgReceive` / `MsgReply` (video 0:30–2:20) |
-| Resource manager | `qnx/resmgr.c`: `resmgr_attach` as `/dev/a2ui` (video 2:20–2:40) |
+| Native message passing | `qnx/channel_server.cc`: `name_attach` + `MsgReceive` / `MsgReply` (video 0:30–2:20) |
+| Resource manager | `qnx/resmgr_frontend.cc`: `resmgr_attach` as `/dev/a2ui` (video 2:20–2:40) |
 | Portable policy | `core/`: restriction bitmask, GLANCEABLE set, ALLOW/CONFIRM/REFUSE |
 | Tests replay upstream vectors | `tests/`: conformance YAML + corpus cases, host and QEMU |
 | Upstream reference | UPSTREAM.md pin + URL (never a fork) |

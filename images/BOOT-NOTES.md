@@ -48,6 +48,16 @@ Verified 2026-11-25 on the sprint build host unless marked OPEN.
   serial driver). Verify with `dumpifs`.
 - `on` wants the absolute binary path (`/proc/boot/sh`, not a PATH lookup).
 
+## resmgr lessons (all observed, all in `qnx/resmgr_frontend.cc`)
+
+- The reply STATUS carries the byte count for both `_IO_READ` and `_IO_WRITE`:
+  `MsgReply(rcvid, EOK, data, n)` delivers n bytes but the client sees 0.
+  Use `MsgReply(rcvid, count, ...)` instead.
+- `iofunc_*_verify` reports EOK but zeroes `nbytes` on this char device; take
+  the count from `msg->i.nbytes` (capped) instead.
+- The write advances the OCB offset, so a fresh reply must reset it to zero
+  before the first read or every read hits EOF.
+
 ## Next
 
 Week 0 exit: DONE (shell prompt + transcript). Week 1: `core/` C++ port with

@@ -21,6 +21,7 @@ set(A2UI_TESTS
     test_component_type
     test_conformance_vectors
     test_corpus_vectors
+    test_endpoint
     test_handoff
     test_message_processor
     test_pruner

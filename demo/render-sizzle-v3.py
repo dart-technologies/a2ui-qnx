@@ -248,6 +248,15 @@ def main():
                      tmpdir)
     parts.append(out)
 
+    cta = rv.card_frame(["START HERE"],
+                        ["Docs + code: github.com/dart-technologies/a2ui-qnx",
+                         "Pilot with us: m@dart.art"])
+    duration = durations["cta"] + 0.8
+    frames = rv.hold_frames(cta, duration)
+    out = os.path.join(HERE, "s3-cta.mp4")
+    v2.encode_frames([v2.scale1080(f) for f in frames], audio["cta"], out, duration, tmpdir)
+    parts.append(out)
+
     for part in parts:
         v2.check_segment(part)
     concat_path = os.path.join(HERE, "s3-concat.txt")

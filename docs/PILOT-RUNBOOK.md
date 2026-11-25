@@ -75,7 +75,20 @@ Keep logs for the soak; they are the replay input for any disputed verdict.
 - No ASIL claim is made by this package; the ASIL decomposition memo is a
   phase-3 deliverable, not a certificate.
 
-## 6. Support during the pilot
+## 6. Known gaps (not pilot-ready until closed)
+
+- Target silicon: proven on QEMU x86_64 (TCG) only; first bench bring-up is
+  pilot phase 1, not a prerequisite.
+- Hypervisor transport: virtio-serial is designed (`docs/VIRTIO-DESIGN.md`)
+  and unbuilt; channel + resmgr are proven, virtio is not.
+- Vehicle feed: the snapshot is synthesized in the demo; the vSOMEIP/CAN and
+  ADDW adapters are phase-2 work.
+- ASIL: no assessment started; the decomposition memo is a phase-3
+  deliverable, and nothing here claims a safety level.
+- Scale validation: the single-display soak is in the acceptance list; multi-week
+  fleet soak and OTA policy update are post-pilot roadmap, not pilot scope.
+
+## 7. Support during the pilot
 
 - Engineering channel: shared chat with Dart (Michael Chow) + the OEM
   counterpart; target first response one business day for blocks, three for

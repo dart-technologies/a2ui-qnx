@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  a2ui-qnx architecture: data flows across the hypervisor trust boundary.
+  Packets animate in browsers via SMIL; the sizzle video parses the same
+  path data and replays the motion with PIL (single source of truth).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Menlo, 'DejaVu Sans Mono', monospace">
+  <rect width="1920" height="1080" fill="#0d1117"/>
+
+  <text x="960" y="72" font-size="46" fill="#e6edf3" text-anchor="middle">a2ui-qnx architecture</text>
+
+  <!-- UNTRUSTED zone -->
+  <rect x="60" y="110" width="1800" height="330" rx="18" fill="none" stroke="#b02c26" stroke-width="2" stroke-dasharray="14 10"/>
+  <text x="90" y="152" font-size="24" fill="#ff7b72">UNTRUSTED — Android guest (AAOS)</text>
+
+  <g>
+    <rect x="140" y="190" width="380" height="170" rx="18" fill="none" stroke="#7ee787" stroke-width="3"/>
+    <text x="330" y="258" font-size="32" fill="#7ee787" text-anchor="middle">AI AGENT</text>
+    <text x="330" y="304" font-size="22" fill="#8b949e" text-anchor="middle">proposes surface</text>
+  </g>
+  <g>
+    <rect x="1400" y="190" width="380" height="170" rx="18" fill="none" stroke="#e6edf3" stroke-width="3"/>
+    <text x="1590" y="258" font-size="32" fill="#e6edf3" text-anchor="middle">HEADUNIT</text>
+    <text x="1590" y="304" font-size="22" fill="#8b949e" text-anchor="middle">renders projection</text>
+  </g>
+
+  <!-- Trust boundary -->
+  <line x1="60" y1="470" x2="1860" y2="470" stroke="#ffbf66" stroke-width="3" stroke-dasharray="20 12"/>
+  <text x="1830" y="458" font-size="22" fill="#ffbf66" text-anchor="end">hypervisor trust boundary</text>
+
+  <!-- TRUSTED zone -->
+  <rect x="60" y="500" width="1800" height="420" rx="18" fill="none" stroke="#238636" stroke-width="2" stroke-dasharray="14 10"/>
+  <text x="90" y="542" font-size="24" fill="#7ee787">TRUSTED — QNX safety OS</text>
+
+  <g>
+    <rect x="140" y="580" width="380" height="200" rx="18" fill="none" stroke="#ffbf66" stroke-width="3"/>
+    <text x="330" y="656" font-size="30" fill="#ffbf66" text-anchor="middle">VEHICLE SIGNALS</text>
+    <text x="330" y="700" font-size="22" fill="#8b949e" text-anchor="middle">mask + trust</text>
+  </g>
+  <g>
+    <rect x="770" y="560" width="380" height="240" rx="18" fill="none" stroke="#ffbf66" stroke-width="4"/>
+    <text x="960" y="636" font-size="44" fill="#ffbf66" text-anchor="middle">a2uid</text>
+    <text x="960" y="690" font-size="22" fill="#e6edf3" text-anchor="middle">channel IPC • /dev/a2ui</text>
+    <text x="960" y="730" font-size="22" fill="#7ee787" text-anchor="middle">ALLOW / CONFIRM / REFUSE</text>
+  </g>
+  <g>
+    <rect x="1400" y="580" width="380" height="200" rx="18" fill="none" stroke="#e6edf3" stroke-width="3"/>
+    <text x="1590" y="656" font-size="30" fill="#e6edf3" text-anchor="middle">VERDICT LOG</text>
+    <text x="1590" y="700" font-size="22" fill="#8b949e" text-anchor="middle">audit evidence</text>
+  </g>
+
+  <!-- Flows (paths double as the video packet tracks; ids flow1..flow4) -->
+  <g fill="none" stroke="#3d444d" stroke-width="4">
+    <path id="flow1" d="M330,360 L330,420 L600,420 L600,680 L770,680"/>
+    <path id="flow2" d="M520,680 L770,680"/>
+    <path id="flow3" d="M1150,680 L1340,680 L1340,360 L1590,360"/>
+    <path id="flow4" d="M1150,740 L1400,740"/>
+  </g>
+  <g font-size="20" fill="#8b949e">
+    <text x="465" y="408" text-anchor="middle">surface + snapshot</text>
+    <text x="560" y="664">mask + trust</text>
+    <text x="1355" y="540">projection + verdicts</text>
+    <text x="1210" y="774">audit trail</text>
+  </g>
+  <g>
+    <circle r="10" fill="#ffbf66"><animateMotion dur="2.4s" repeatCount="indefinite" path="M330,360 L330,420 L600,420 L600,680 L770,680"/></circle>
+    <circle r="10" fill="#ffbf66"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M330,360 L330,420 L600,420 L600,680 L770,680"/></circle>
+    <circle r="10" fill="#ffbf66"><animateMotion dur="1.6s" repeatCount="indefinite" path="M520,680 L770,680"/></circle>
+    <circle r="10" fill="#7ee787"><animateMotion dur="2.8s" repeatCount="indefinite" path="M1150,680 L1340,680 L1340,360 L1590,360"/></circle>
+    <circle r="10" fill="#7ee787"><animateMotion dur="2.8s" begin="-1.4s" repeatCount="indefinite" path="M1150,680 L1340,680 L1340,360 L1590,360"/></circle>
+    <circle r="8" fill="#3fb950"><animateMotion dur="3.2s" repeatCount="indefinite" path="M1150,740 L1400,740"/></circle>
+  </g>
+
+  <text x="960" y="992" font-size="26" fill="#e6edf3" text-anchor="middle">Policy enforced below the line — an Android compromise cannot bypass it.</text>
+</svg>

@@ -93,6 +93,80 @@ def grid_rail(lines):
     return image
 
 
+REPO_URL = "https://github.com/dart-technologies/a2ui-qnx"
+FLOW_COLORS = [(255, 191, 102), (255, 191, 102), (126, 231, 135), (63, 185, 80)]
+FLOW_PERIODS = [2.4, 1.6, 2.8, 3.2]
+
+
+def arch_flow_paths():
+    """Parse the flow polylines from docs/architecture.svg (single source)."""
+    import re
+    svg = open(os.path.join(HERE, "..", "docs", "architecture.svg")).read()
+    paths = []
+    for match in re.findall(r'<path id="flow\d" d="([^"]+)"', svg):
+        points = []
+        for token in match.replace("M", "").split("L"):
+            x, y = token.split(",")
+            points.append((float(x), float(y)))
+        paths.append(points)
+    assert len(paths) == 4, paths
+    return paths
+
+
+def arch_base_image(tmpdir):
+    import cairosvg
+    out = os.path.join(tmpdir, "arch-base.png")
+    cairosvg.svg2png(url=os.path.join(HERE, "..", "docs", "architecture.svg"),
+                     write_to=out, output_width=WIDTH, output_height=HEIGHT)
+    from PIL import Image
+    return Image.open(out).convert("RGB")
+
+
+def arch_frame(base, paths, time_s):
+    """Base diagram plus packets interpolated along each flow polyline."""
+    from PIL import ImageDraw
+    frame = base.copy()
+    draw = ImageDraw.Draw(frame)
+    for points, color, period in zip(paths, FLOW_COLORS, FLOW_PERIODS):
+        lengths = [0.0]
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            lengths.append(lengths[-1] + abs(x1 - x0) + abs(y1 - y0))
+        total = lengths[-1]
+        dots = 2 if period in (2.4, 2.8) else 1
+        for dot in range(dots):
+            distance = ((time_s / period + dot / dots) % 1.0) * total
+            index = 0
+            while index < len(lengths) - 2 and lengths[index + 1] < distance:
+                index += 1
+            span = lengths[index + 1] - lengths[index] or 1.0
+            frac = (distance - lengths[index]) / span
+            x = points[index][0] + (points[index + 1][0] - points[index][0]) * frac
+            y = points[index][1] + (points[index + 1][1] - points[index][1]) * frac
+            radius = 10 if dots == 2 else 8
+            draw.ellipse([x - radius, y - radius, x + radius, y + radius], fill=color)
+    return frame
+
+
+def qr_frame():
+    import qrcode
+    from PIL import Image, ImageDraw
+    qr = qrcode.QRCode(box_size=12, border=2)
+    qr.add_data(REPO_URL)
+    code = qr.make_image().convert("RGB")
+    frame = Image.new("RGB", (WIDTH, HEIGHT), BG)
+    frame.paste(code, ((WIDTH - code.size[0]) // 2, 200))
+    draw = ImageDraw.Draw(frame)
+    title_font, body_font = rv.load_font(54), rv.load_font(30)
+    title = "SCAN TO EXPLORE"
+    width = draw.textlength(title, font=title_font)
+    draw.text(((WIDTH - width) / 2, 90), title, font=title_font, fill=FG)
+    for offset, line in enumerate([REPO_URL, "Pilot with us: m@dart.art"]):
+        width = draw.textlength(line, font=body_font)
+        draw.text(((WIDTH - width) / 2, 200 + code.size[1] + 30 + offset * 52), line,
+                  font=body_font, fill=DIM)
+    return frame
+
+
 def grid_frame(hu_parked, hu_driving, rail_parked, rail_driving):
     """2x2: parked/driving headunit over parked/driving rail stills."""
     from PIL import Image, ImageDraw
@@ -248,13 +322,23 @@ def main():
                      tmpdir)
     parts.append(out)
 
-    cta = rv.card_frame(["START HERE"],
-                        ["Docs + code: github.com/dart-technologies/a2ui-qnx",
-                         "Pilot with us: m@dart.art"])
+    base = arch_base_image(tmpdir)
+    paths = arch_flow_paths()
+    duration = durations["arch"] + 0.8
+    count = max(1, int(round(duration * FPS)))
+    frames = [arch_frame(base, paths, index / FPS) for index in range(count)]
+    out = os.path.join(HERE, "s3-arch.mp4")
+    v2.encode_frames(frames, audio["arch"], out, duration, tmpdir)
+    parts.append(out)
+
+    qr = qr_frame()
     duration = durations["cta"] + 0.8
-    frames = rv.hold_frames(cta, duration)
-    out = os.path.join(HERE, "s3-cta.mp4")
-    v2.encode_frames([v2.scale1080(f) for f in frames], audio["cta"], out, duration, tmpdir)
+    frames = rv.hold_frames(qr, duration)
+    out = os.path.join(HERE, "s3-qr.mp4")
+    # qr_frame renders at 1920x1080 already; hold_frames passes it through.
+    v2.encode_frames(
+        [frame if frame.size == (WIDTH, HEIGHT) else v2.scale1080(frame) for frame in frames],
+        audio["cta"], out, duration, tmpdir)
     parts.append(out)
 
     for part in parts:

@@ -34,8 +34,9 @@ and the story lands on SO WHAT for drivers and OEMs.
 | 8 | ENTERPRISE flow overlay | enterprise (reuse) | 25 |
 | 9 | SO WHAT (drivers + OEMs) | sowhat (new) | 9 |
 | 10 | Evidence card | evidence (reuse) | 8 |
-| 11 | CTA: docs + pilot | cta (new) | 7 |
+| 11 | Architecture loop (animated data flows) | arch (new) | 6 |
+| 12 | QR close: repo + pilot | cta (reuse) | 6 |
 
-Build: `demo/render-sizzle-v3.py` (needs ELEVENLABS_API_KEY for the three new
-lines only: grid, sowhat, cta). Outputs `demo/a2ui-qnx-sizzle-v3.mp4`
+Build: `demo/render-sizzle-v3.py` (needs ELEVENLABS_API_KEY for new lines only:
+grid, sowhat, cta, arch). Outputs `demo/a2ui-qnx-sizzle-v3.mp4`
 (gitignored).

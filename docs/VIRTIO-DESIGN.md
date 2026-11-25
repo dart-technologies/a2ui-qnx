@@ -1,0 +1,88 @@
+# VIRTIO transport spike: AAOS guest to a2uid
+
+Status: design spike (no code yet). Goal: carry the drive contract between an
+AAOS guest VM and the QNX host on a hypervisor cockpit (e.g. Snapdragon,
+per the BlackBerry/Google/Qualcomm QNX Hypervisor + VIRTIO reference design
+for virtualizing AAOS), with byte-identical verdicts to the channel and
+resmgr seams.
+
+## Decision
+
+**virtio-serial**, one control port (`a2ui`), length-prefixed JSON frames
+(u32 big-endian length + UTF-8 JSON bytes, 64 KiB cap — the same limits as
+the channel seam). Rationale:
+
+- virtio-serial is the reference design's control-plane idiom and exists on
+  every QNX Hypervisor + Android guest bringup; no new virtio device work.
+- Length prefixing (not NUL termination) survives binary-safe transports and
+  matches how the guest client will frame anyway.
+- The wire JSON is byte-for-byte the endpoint contract (`core/endpoint.h`):
+  no translation layer, so the parity test below is exact.
+
+Rejected: vsock (nicer sockets, but needs CID allocation + guest/host vsock
+drivers the reference design does not guarantee); shared-memory ring (fastest,
+but overkill for kilobyte-scale verdict traffic and the hardest to validate).
+
+## Architecture
+
+```
+AAOS guest (untrusted)                QNX host (trusted)
+─────────────────────                 ──────────────────
+A2UI agent surface ──┐
+                     ├─ a2ui-virtio client (new, thin) ── virtio-serial ──┐
+vehicle snapshot ────┘   framing + timeouts only, no policy               │
+                                                                          ▼
+                                                              a2uid virtio
+                                                              backend thread
+                                                              → driveTransaction()
+                                                                   │
+                                              verdicts ──────────────┘
+```
+
+The backend thread joins the same process as the channel and resmgr seams;
+all three call `driveTransaction()` and share its validation. The guest is
+untrusted input: malformed frames fail closed exactly like malformed channel
+messages.
+
+## Interface contract
+
+- Port name: `a2ui`. One outstanding request per open (same transaction
+  semantics as `/dev/a2ui`); concurrent displays use separate opens.
+- Request: u32be length + request JSON (`surfaceId`, `version`, `catalogId`,
+  `components`, `dataModel`, `root`, `snapshot{mask, trustworthy, ...}`).
+- Reply: u32be length + response JSON (`projection`, `decisions`, `classes`,
+  `removed`) or `{"error": {"category", "message"}}`.
+- Timeouts (client-side): 250 ms per request; on timeout the renderer treats
+  the surface as untrusted (fail closed) and retries on the next snapshot.
+
+## AAOS guest client (new, small)
+
+A thin Kotlin/Java module against the repo's `a2ui-model` types: builds the
+request from a projected surface + the display's `CarUxRestrictions` reading,
+frames it, and parses the reply. No policy code (policy stays QNX-side —
+that is the point). Integration notes for the OEM:
+
+- Needs an SELinux rule for the virtio-serial port node (standard
+  `allow appdomain` addition; file it with the BSP).
+- Display routing rides the existing `snapshot.display` field; one client
+  instance per display, each with its own restriction reader.
+
+## Validation plan
+
+1. Loopback parity on Linux: virtio-serial emulation is unavailable, so the
+   first harness runs the *framing* over a pipe pair and asserts request/response
+   bytes equal the channel seam's for the recorded demo trace.
+2. Byte-identical verdict parity: one new test replays the four demo beats
+   through all three seams and diffs the verdict maps (extends the resmgr
+   byte-identity check already proven in QEMU).
+3. Hypervisor staging (needs OEM bench): guest client against host `a2uid`
+   over real virtio-serial; soak 24 h with verdict logging; inject malformed
+   frames and confirm fail-closed + service survival.
+
+## Open questions (for the pilot, not the spike)
+
+- Port numbering/naming conventions on the OEM's hypervisor config.
+- Whether verdict latency needs a percentile SLO (expected: sub-millisecond
+  host-side; measure, don't assume).
+- ASIL decomposition: which side of the hypervisor boundary the policy
+  engine is assessed in (requirements work, not code).

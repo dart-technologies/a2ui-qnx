@@ -1,0 +1,86 @@
+# OEM pilot runbook: adopting a2ui-qnx
+
+Companion to the pilot proposal. Covers bench bring-up through the go/no-go
+pack: prerequisites, integration steps, acceptance tests, and support.
+
+## 1. Prerequisites
+
+| Item | Minimum | Notes |
+|---|---|---|
+| QNX SDP | 8.0 (`com.qnx.qnx800`), `qcc` 12.2 | Verified config; see `scripts/provision-qnx-host.sh` + `images/BOOT-NOTES.md` |
+| Target | QNX 8.0 on x86_64 QEMU (TCG OK), or OEM bench/HIL | No KVM required anywhere in the flow |
+| Host toolchain | GCC 13+ or Clang, CMake 3.28+, Python 3 + PyYAML | For `core/` + `tests/` builds |
+| AAOS guest (phase 1+) | AAOS with a virtio-serial port to the host | See `docs/VIRTIO-DESIGN.md` |
+| Distraction signal (phase 2) | ADDW/DMS gaze output, any framing | Adapter maps it to restriction bits (phase-2 work) |
+
+## 2. Integration steps
+
+1. **Build host + target.** `cmake -S . -B build && ctest --test-dir build`
+   (expect 14/14 incl. the vector suites), then `make -f qnx/Makefile.qnx`
+   under the SDP environment for `a2uid`, `a2ui-drive`, and the 13
+   cross-compiled test binaries.
+2. **Boot the reference image.** `mkifs images/x86_64-qemu.bld` + the QEMU
+   invocation in `docs/SUBMISSION.md`. The four-beat demo runs at boot;
+   compare the serial log against `demo/transcript.txt` byte for byte
+   (timestamps excluded — there are none).
+3. **Run the suites on target.** The 13 test binaries + both vector JSON
+   files ship in the image under `/proc/boot`; run each, expect the same
+   107/107 as the host. Any divergence is a P0 portability bug — report it,
+   do not wave it through.
+4. **Wire the guest (phase 1).** Implement the thin AAOS client per
+   `docs/VIRTIO-DESIGN.md` (framing + timeouts only; no policy), expose the
+   `a2ui` virtio-serial port, and replay the four beats from the guest.
+   Byte-identity with the channel/resmgr verdicts is the acceptance gate.
+5. **Wire the vehicle (phase 2).** Replace the synthesized snapshot with the
+   live feed (restriction mask + trust bit per display at minimum; string /
+   item / depth budgets when available). Absent budgets behave as 0, which
+   sanitises to the conservative fallback — never to unlimited.
+6. **Map the displays.** One client instance per display, each with its own
+   restriction reader; verify the handoff property (re-project + re-decide,
+   never forward) on a driver/passenger pair.
+
+## 3. Acceptance tests (all must pass for go)
+
+- [ ] 107/107 on host AND on target, same sources.
+- [ ] Byte-identical verdicts across channel, resmgr, and virtio seams on
+  the four demo beats.
+- [ ] Fault injection: malformed frames, oversize messages, unknown
+  components, invented action names, untrusted readings — every one fails
+  closed with the service surviving (no crash, no hang, next request served).
+- [ ] 24 h soak on target with verdict logging enabled; zero unexplained
+  verdict changes for identical inputs.
+- [ ] End-to-end drive on live signals (phase 2), recorded.
+
+## 4. Verdict log (evidence format)
+
+Each decision appends one JSON line (transport-provided sink in production;
+the demo prints to serial):
+
+```json
+{"t": "2026-11-25T12:00:00Z", "display": "driver", "surface": "samsung_run",
+ "mask": "0x1ff", "trustworthy": true, "component": "store",
+ "action": "purchase", "class": "CONSEQUENTIAL", "verdict": "REFUSE",
+ "reason": "restricted-consequential"}
+```
+
+Keep logs for the soak; they are the replay input for any disputed verdict.
+
+## 5. Security & compliance notes
+
+- All policy input is untrusted by design (agent surfaces, guest frames);
+  validation is total: every refusal path is a named test.
+- No PII in the verdict log (component ids and action names only); no data
+  leaves the vehicle in the reference flow.
+- License: Apache-2.0 (`LICENSE`); third-party inventory in `THIRD-PARTY.md`.
+- No ASIL claim is made by this package; the ASIL decomposition memo is a
+  phase-3 deliverable, not a certificate.
+
+## 6. Support during the pilot
+
+- Engineering channel: shared chat with Dart (Michael Chow) + the OEM
+  counterpart; target first response one business day for blocks, three for
+  questions. Response-time proposal only — confirm in the pilot SOW.
+- Bugs against the verdict contract (wrong decision for a logged input) are
+  P0 with a same-week fix target; the vectors make every one reproducible.
+- Escalation: weekly 30-minute review through go/no-go; the evidence pack is
+  the standing agenda.

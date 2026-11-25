@@ -11,6 +11,8 @@ add_library(a2ui_core STATIC
     component_type.h
     display_binder.cc
     display_binder.h
+    endpoint.cc
+    endpoint.h
     handoff.cc
     handoff.h
     json.h

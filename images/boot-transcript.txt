@@ -1,0 +1,12 @@
+# QNX 8.0 shell on QEMU x86_64 (TCG), 2026-11-25
+# qemu-system-x86_64 -cpu max -smp 1 -m 2048 -display none -kernel x86_64-qemu.ifs -serial file:...
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+a2ui-qnx smoke: QNX 8.0 starting
+serial console up
+/proc/boot/sh: No controlling tty (open /dev/tty: No such device or address)
+/proc/boot/sh: warning: won't have full job control
+# 

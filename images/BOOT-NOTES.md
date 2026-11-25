@@ -23,17 +23,33 @@ Verified 2026-11-25 on the sprint build host unless marked OPEN.
 
 ## Boot attempts
 
-- `-kernel ifs.bin`: hangs at "Booting from ROM" — the IFS is not multiboot.
-- BIOS disk boot: reaches `QNX v1.2d Boot Loader: qnx_sdp.ifs ...` and hangs —
-  VERIFIED HANG (13-minute soak 2026-11-25, VGA frame identical, serial empty,
-  CPU pegged). Not slow PIO. Next: small-IFS + `ipl-diskpc2` prepend, or
-  `dinit`-assembled disk.
+- **Multiboot `-kernel` (THE PATH, verified 2026-11-25):**
+  `[virtual=x86_64,multiboot]` + `startup-x86 -D 8250`, booted with
+  `qemu-system-x86_64 -cpu max -smp 1 -display none -kernel x86_64-qemu.ifs
+  -serial file:...` reaches a `#` shell in ~1 minute under TCG.
+  Transcript: `boot-transcript.txt`. (Per QNX "From The Board Up #2";
+  `-cpu max` matters.)
+- `-kernel` of a `[virtual=x86_64,bios]` IFS: hangs at "Booting from ROM" —
+  a bios-attribute IFS is not multiboot.
+- BIOS disk boot of the `mkqnximage` disk: reaches `QNX v1.2d Boot Loader:
+  qnx_sdp.ifs ...` and hangs — VERIFIED HANG (13-minute soak, VGA identical,
+  serial empty). Parked; the multiboot path made it moot.
 - UEFI (`-bios OVMF.fd`): OVMF runs and serial works, but the disk has no ESP
-  (MBR layout), so there is nothing to load. Proves the serial path is fine.
+  (MBR layout), so there is nothing to load. Proved the serial path early.
 - `mkqnximage --run` needs `brctl`/bridge networking (absent on this host);
   use direct `qemu-system-x86_64` with `-netdev user` instead.
 
+## Spawn debugging cheatsheet
+
+- Error 83 = `ELIBACC` ("Can't access shared library", errno.h). Fix: the
+  runtime linker MUST be at `/usr/lib/ldqnx-64.so.2` in the image
+  (`/usr/lib/ldqnx-64.so.2=ldqnx-64.so.2` in the buildfile, per mkifs docs),
+  plus every `NEEDED` lib (`libgcc_s.so.1` for all, `libsecpol.so.1` for the
+  serial driver). Verify with `dumpifs`.
+- `on` wants the absolute binary path (`/proc/boot/sh`, not a PATH lookup).
+
 ## Next
 
-First QNX shell prompt (Week-0 exit). If the soak shows a hang, next avenues:
-small-IFS + `ipl-diskpc2` prepend, or `dinit`-based disk assembly.
+Week 0 exit: DONE (shell prompt + transcript). Week 1: `core/` C++ port with
+host-side `ctest`, then cross-compile the first QNX binary with
+`qcc -Vgcc_ntox86_64` and run it in this image.

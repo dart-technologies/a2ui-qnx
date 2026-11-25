@@ -9,6 +9,7 @@ Headunit source: demo/footage/poi-parked-drive.mp4 (real emulator capture).
 Usage: set -a; source /path/to/aaos-car-libs/.env; set +a
        python3 demo/render-sizzle.py
 """
+import glob
 import importlib.util
 import os
 import shutil
@@ -175,32 +176,46 @@ def flow_frame(progress):
     return image
 
 
-def encode_frames(frames, audio_path, out_path, duration):
-    video = subprocess.Popen(
-        ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-         "-s", f"{WIDTH}x{HEIGHT}", "-framerate", str(FPS), "-i", "-",
-         "-i", audio_path, "-c:v", "libx264", "-pix_fmt", "yuv420p",
+def encode_frames(frames, audio_path, out_path, duration, tmpdir):
+    # PNG sequence, never a stdin pipe: a mid-encode pipe break truncates the
+    # video silently. The frame count is asserted before ffmpeg runs.
+    expected = max(1, int(round(duration * FPS)))
+    if len(frames) != expected:
+        raise SystemExit(f"{out_path}: built {len(frames)} frames, want {expected}")
+    seqdir = tempfile.mkdtemp(prefix="seg-", dir=tmpdir)
+    for index, frame in enumerate(frames):
+        frame.convert("RGB").save(os.path.join(seqdir, f"f-{index:05d}.png"))
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS),
+         "-i", os.path.join(seqdir, "f-%05d.png"), "-i", audio_path,
+         "-c:v", "libx264", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "128k", "-af", "apad", "-t", f"{duration:.2f}",
          out_path],
-        stdin=subprocess.PIPE)
-    try:
-        for frame in frames:
-            video.stdin.write(frame.convert("RGB").tobytes())
-    except BrokenPipeError:
-        pass
-    try:
-        video.stdin.close()
-    except BrokenPipeError:
-        pass
-    if video.wait() != 0:
-        raise SystemExit(f"ffmpeg failed for {out_path}")
+        check=True)
+    shutil.rmtree(seqdir, ignore_errors=True)
 
 
 def scale1080(image):
     return image.resize((WIDTH, HEIGHT), resample=2)  # BILINEAR; cards upscale cleanly
 
 
+def check_segment(part):
+    def probe(stream):
+        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", stream,
+                              "-show_entries", "stream=duration,nb_frames", "-of", "csv=p=0",
+                              part], capture_output=True, text=True, check=True)
+        return out.stdout.strip().split(",")
+
+    video_dur, frames = probe("v:0")
+    audio_dur = probe("a:0")[0]
+    print(f"{os.path.basename(part)}: video={video_dur}s/{frames}f audio={audio_dur}s")
+    if abs(float(video_dur) - float(audio_dur)) > 0.6:
+        raise SystemExit(f"A/V MISMATCH in {part}: video {video_dur}s vs audio {audio_dur}s")
+
+
 def main():
+    for stale in glob.glob(os.path.join(HERE, "siz-*.mp4")):
+        os.remove(stale)
     tmpdir = tempfile.mkdtemp(prefix="sizzle-")
     narration = read_sizzle_narration()
     total_new = sum(len(text) for text in narration.values())
@@ -231,7 +246,7 @@ def main():
         frames = render_video.hold_frames(
             render_video.card_frame(title_lines, body_lines), duration)
         out = os.path.join(HERE, f"siz-{seg_id}.mp4")
-        encode_frames([scale1080(frame) for frame in frames], audio[seg_id], out, duration)
+        encode_frames([scale1080(frame) for frame in frames], audio[seg_id], out, duration, tmpdir)
         parts.append(out)
 
     shown = []
@@ -248,7 +263,7 @@ def main():
                                       state))
         shown = shown + lines
         out = os.path.join(HERE, f"siz-{beat}.mp4")
-        encode_frames(frames, audio[voice], out, duration)
+        encode_frames(frames, audio[voice], out, duration, tmpdir)
         parts.append(out)
 
     # Resmgr proof: full-width console + IDENTICAL stamp on the last third.
@@ -269,7 +284,7 @@ def main():
             draw.text((640 - width / 2, 648), stamp, font=font, fill=(126, 231, 135))
         frames.append(scale1080(frame))
     out = os.path.join(HERE, "siz-resmgr.mp4")
-    encode_frames(frames, audio["resmgr"], out, duration)
+    encode_frames(frames, audio["resmgr"], out, duration, tmpdir)
     parts.append(out)
 
     # Enterprise flow overlay.
@@ -277,7 +292,7 @@ def main():
     count = max(1, int(round(duration * FPS)))
     frames = [flow_frame(index / max(1, count - 1)) for index in range(count)]
     out = os.path.join(HERE, "siz-enterprise.mp4")
-    encode_frames(frames, audio["enterprise"], out, duration)
+    encode_frames(frames, audio["enterprise"], out, duration, tmpdir)
     parts.append(out)
 
     title_lines, body_lines = render_video.CARDS["evidence"]
@@ -285,9 +300,11 @@ def main():
     frames = render_video.hold_frames(
         render_video.card_frame(title_lines, body_lines), duration)
     out = os.path.join(HERE, "siz-evidence.mp4")
-    encode_frames(frames, audio["evidence"], out, duration)
+    encode_frames(frames, audio["evidence"], out, duration, tmpdir)
     parts.append(out)
 
+    for part in parts:
+        check_segment(part)
     concat_path = os.path.join(HERE, "siz-concat.txt")
     with open(concat_path, "w", encoding="utf-8") as handle:
         for part in parts:

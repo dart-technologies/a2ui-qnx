@@ -1,0 +1,16 @@
+# Local secrets. Never commit. See .env.example for the template.
+.env
+
+# Build outputs.
+build/
+images/*.bin
+images/*.ifs
+*.log
+
+# Python.
+__pycache__/
+*.pyc
+.venv/
+
+# macOS.
+.DS_Store

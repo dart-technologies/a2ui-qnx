@@ -28,7 +28,9 @@ thin QNX seams (channel server, `/dev/a2ui` resource manager) in `qnx/`.
 
 ## 1. Provision the host [TO-VERIFY on first boot]
 
-Any x86_64 Ubuntu 24.04 box with 8 GB RAM works; ours is a cloud VM:
+Any x86_64 Ubuntu 24.04 box with 8 GB RAM works; ours is a cloud VM. Steps
+1–3 plus the SDP install are automated by `scripts/provision-qnx-host.sh`
+(fill `.env` from `.env.example` first); what follows is what the script does:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y \

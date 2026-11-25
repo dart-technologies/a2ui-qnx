@@ -1,0 +1,6 @@
+# Sizzle-only narration (venue-neutral drive lines + enterprise beat).
+# Total must stay under the ElevenLabs remainder (checked 2026-11-25: 1726).
+parked2|Parked: the full concierge surface — search, route preview, ordering. On the right, the same moment as the car sees it: every action decided, nothing hidden.
+driving2|Rolling now. Discovery is gone, the order refuses without a dialog — and the verdict rail shows exactly why, line by line.
+untrusted2|Lose the vehicle reading, and the service fails closed. Same projection as driving — because absence of signal is never permission.
+enterprise|Here is the part that matters to an OEM. The agent runs untrusted, in Android — but every verdict comes from QNX, beside it, never inside it. A compromise of the headunit cannot bypass the driving UI. And since this summer, Europe mandates a distraction camera in every new car. The sensor is law. What the car does with distraction — that is the product.

@@ -1,0 +1,40 @@
+# Complete QEMU serial transcript, demo image 2026-11-25 (control chars
+# stripped). The video plays from "starting a2uid" through the resmgr beat.
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+a2ui-qnx smoke: QNX 8.0 starting
+serial console up
+starting a2uid
+a2uid: resmgr frontend attached at /dev/a2ui
+a2uid: channel 'a2ui' open (chid 1)
+demo: parked via channel
+surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+mask=0x0 BASELINE trusted
+projection: Text, Image, Row, Button, Video, TextField
+  mute -> ALLOW (SAFE)
+  purchase -> CONFIRM (CONSEQUENTIAL, parked: ask the driver)
+  search -> ALLOW (TEXT_ENTRY)
+demo: driving via channel
+surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+mask=0x1ff FULLY_RESTRICTED trusted
+projection: Text, Row, Button
+  pruned: Image Video TextField
+  mute -> ALLOW (SAFE: the video yields to audio, which is not visual)
+  purchase -> REFUSE (no confirmation at speed: a dialog doubles the glances)
+demo: untrusted reading
+surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+mask=0x0 UNTRUSTED -> fail-closed, decided as 0x1ff
+projection: Text, Row, Button
+  pruned: Image Video TextField
+  mute -> ALLOW (SAFE: the video yields to audio, which is not visual)
+  purchase -> REFUSE (fail-closed: untrusted reading)
+demo: driving via resmgr
+surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+mask=0x1ff FULLY_RESTRICTED trusted
+projection: Text, Row, Button
+  pruned: Image Video TextField
+  mute -> ALLOW (SAFE: the video yields to audio, which is not visual)
+  purchase -> REFUSE (no confirmation at speed: a dialog doubles the glances)
+# 

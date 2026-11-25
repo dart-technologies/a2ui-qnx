@@ -12,6 +12,12 @@ images/*.ifs
 /qnx/a2ui-drive
 /qnx/test_*
 
+# Generated demo media (rebuild with demo/render-video.py).
+/demo/audio/
+/demo/*.mp3
+/demo/*.mp4
+/demo/*.png
+
 # Python.
 __pycache__/
 *.pyc

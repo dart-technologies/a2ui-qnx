@@ -1,9 +1,10 @@
 # Codelab: Port an Android policy engine to QNX 8.0
 
-> Status: DRAFT, authored 2026-11-25 for the QNX Global Hackathon Best
-> Codelab/Tutorial bonus. Steps tagged [TO-VERIFY] await the first SDP boot on
-> our build host; host-side code below is the real upstream logic. Submission
-> URL for this codelab is this file on GitHub.
+> Status: FINAL, verified end to end 2026-11-25 for the QNX Global Hackathon
+> Best Codelab/Tutorial bonus. Every step below ran for real: host provision,
+> SDP install, multiboot QEMU boot, the C++ port (107 tests green on Linux
+> and QEMU), both IPC seams, and the demo drive. Submission URL for this
+> codelab is this file on GitHub.
 
 ## What you'll build
 
@@ -26,11 +27,13 @@ thin QNX seams (channel server, `/dev/a2ui` resource manager) in `qnx/`.
 - CMake 3.28+, `qcc`, QEMU with x86_64 system target, git, curl.
 - Time: ~3 hours on a first run, ~1 hour to re-run.
 
-## 1. Provision the host [TO-VERIFY on first boot]
+## 1. Provision the host (verified)
 
-Any x86_64 Ubuntu 24.04 box with 8 GB RAM works; ours is a cloud VM. Steps
-1–3 plus the SDP install are automated by `scripts/provision-qnx-host.sh`
-(fill `.env` from `.env.example` first); what follows is what the script does:
+Any x86_64 Ubuntu 24.04 box with 8 GB RAM works; ours is a cloud VM (4 vCPU,
+8 GB, no nested virt — QEMU runs TCG, which is fine throughout). Steps 1–3
+plus the SDP install are automated by `scripts/provision-qnx-host.sh` (fill
+`.env` from `.env.example` first; first green run 2026-11-25); what follows
+is what the script does:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y \
@@ -41,7 +44,7 @@ nproc && free -g | head -1 && qemu-system-x86_64 --version | head -1
 
 Checkpoint: QEMU prints a version; `free` shows ~8 GB.
 
-## 2. Install SDP 8.0 [TO-VERIFY]
+## 2. Install SDP 8.0 (verified: `com.qnx.qnx800` 8.0.0.00141, `qcc` 12.2.0)
 
 Register at qnx.com (Everywhere edition, free non-commercial), download the
 Linux-x86_64 SDP 8.0 installer, and run it per the quickstart. Then:
@@ -55,18 +58,25 @@ echo $QNX_TARGET     # expect .../qnx800/target/qnx
 Checkpoint: `qcc` resolves only after sourcing the env script; never put it on
 `PATH` permanently — host builds must keep using host gcc.
 
-## 3. Boot QNX in QEMU [TO-VERIFY]
+## 3. Boot QNX in QEMU (verified, ~1 minute under TCG)
 
-Build the stock x86_64 QEMU IFS per the SDP quickstart, then:
+Skip the stock-IFS detour: there is no prebuilt BIOS image in base SDP, and
+the `mkqnximage` disk hangs its bootloader under TCG (see
+`images/BOOT-NOTES.md` for the full attempt log). Instead build the minimal
+multiboot image in `images/x86_64-qemu.bld` and boot it directly:
 
 ```bash
-qemu-system-x86_64 -m 2048 -nographic \
-  -drive file=$QNX_TARGET/x86_64/boot/sys/bios.ifs,format=raw,if=ide
-# at the QNX shell: pidin | head; uname -a
+mkifs images/x86_64-qemu.bld images/x86_64-qemu.ifs
+qemu-system-x86_64 -cpu max -smp 1 -m 2048 -display none \
+  -kernel images/x86_64-qemu.ifs -serial file:boot.log
+# boot.log ends with: serial console up / #  (full tape: images/boot-transcript.txt)
 ```
 
-Checkpoint: a QNX shell prompt. Screenshot it — this is the "nothing
-QNX-specific can start on a Mac" milestone behind you.
+The three load-bearing details (each cost us a boot cycle): the buildfile
+says `[virtual=x86_64,multiboot]` (a `bios` image hangs at "Booting from
+ROM"), `startup-x86 -D 8250` aims the debug channel at COM1, and QEMU gets
+`-cpu max`. Checkpoint: a `#` prompt on serial — the "nothing QNX-specific
+can start on a Mac" milestone behind you.
 
 ## 4. Isolate the portable logic (the one rule)
 
@@ -264,36 +274,62 @@ per-level prune cases, the corpus export, the gateway schema. The same
 assertions, different platform.
 
 Checkpoint: green on Linux with zero QNX headers in `core/` (step 4's grep).
+Ours: 107 cases across 13 binaries, `-Wall -Wextra -Werror`, GCC 13.
 
-## 9. Add the channel server [TO-VERIFY]
+## 9. Add the channel server (verified: `qnx/channel_server.cc`)
 
-Thin adapter only: `ChannelCreate`, a `MsgReceive` loop, `MsgReply` with the
-projection + verdicts. No policy code here — it calls into `core/`. Compile
-with the QNX toolchain (`cmake -DCMAKE_TOOLCHAIN_FILE=...` per the SDP docs).
+Thin adapter only: `name_attach("a2ui")`, a `MsgReceive` loop, `MsgReply` with
+the projection + verdicts. No policy code here — it calls into `core/`. Two
+details that bite: `MsgSend` returns the *status*, not a byte count, so the
+server NUL-terminates replies and the client reads to the terminator; and
+oversize messages are refused, never truncated (64 KiB cap).
 
-Checkpoint: client sends the parked snapshot, gets 5/5 + CONFIRM/CONFIRM/ALLOW.
+Checkpoint: client sends the parked snapshot, gets the full projection with
+CONFIRM/CONFIRM/ALLOW. Ours prints it; see `demo/transcript.txt`.
 
-## 10. Add the `/dev/a2ui` frontend [TO-VERIFY]
+## 10. Add the `/dev/a2ui` frontend (verified: `qnx/resmgr_frontend.cc`)
 
 `resmgr_attach` presenting the same contract as a device node, so shell
 pipelines can drive verdicts. Same `core/` calls as step 9; the video shows
-both seams returning identical verdicts for the same input.
+both seams returning identical verdicts for the same input. Three more details
+that bite (all observed): the reply *status* carries the byte count for both
+`_IO_READ` and `_IO_WRITE` (EOK + data reads back as zero bytes);
+`iofunc_*_verify` reports EOK but zeroes `nbytes` on a char device (take the
+count from the wire message instead); and a write advances the OCB offset, so
+a fresh reply must reset it to zero before the first read.
 
 Checkpoint: `--via /dev/a2ui` output is byte-identical to the channel output.
 
-## 11. Build the image and run the demo [TO-VERIFY]
+## 11. Build the image and run the demo (verified)
 
-Write the mkifs buildfile (`images/`), build the IFS, boot it in QEMU, and
-replay `demo/VIDEO-SCRIPT.md` over the serial console. Record it in one take.
+`images/x86_64-qemu.bld` is the demo image: service, drive client, all 13
+test binaries, and the vector JSON, with the four-beat drive baked into the
+startup script. Build with plain `make -f Makefile.qnx` (`qcc`, not CMake —
+full control over the cross invocation), assemble with `mkifs`, boot with the
+step-3 command. Replay `demo/VIDEO-SCRIPT.md` over the serial console; ours
+is `demo/transcript.txt` verbatim.
 
-Checkpoint: the tape matches the script's transcript; total under 3:00.
+Checkpoint: the tape matches the script's transcript; total under 3:00. Ours
+renders to 99 seconds (see `demo/render-video.py`).
 
-## 12. What breaks (field notes — fill during the port)
+## 12. What breaks (field notes, filled during the port)
 
-- `qcc` strictness vs host gcc: record every new warning-as-error here.
-- JSON on target: decide between a vendored single-header parser and the
-  SDP-shipped option; record binary-size cost either way.
-- Serial-console pacing: note the actual beats-per-minute the console sustains.
+- Never name a header `strings.h`: with `-Icore` on the path it hijacks
+  POSIX `<strings.h>` from inside glibc's `extern "C"` block, silently giving
+  your functions C linkage (hours of link errors; ours is `text_util.h` now).
+- `qcc` needs `-std=gnu++17`, not strict `-std=c++17`, or POSIX declarations
+  (`read`/`write`/etc.) vanish under `-Werror`.
+- JSON on target: vendored nlohmann single header (3.12.0, MIT); zero
+  porting risk (`a2uid` links at 395 KB total). The conformance YAML converts
+  to JSON at build time so the target never parses YAML.
+- Base SDP 8.0 ships no `reopen`, `ls`, `uname`, or `tinit` (despite the docs
+  using `reopen`); `on -t` replaces `reopen`, `pidin` is the inspector.
+- Missing shared libs fail spawns with error 83 (`ELIBACC`); the runtime
+  linker must sit at `/usr/lib/ldqnx-64.so.2` in the image. Verify with
+  `dumpifs`.
+- Serial-console pacing under TCG: boot to shell ~1 minute; each drive beat
+  lands in seconds. The 13 test binaries run to completion in one piped
+  session.
 
 ## Cleanup
 

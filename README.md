@@ -26,9 +26,9 @@ codelab/   tutorial: the port, step by step
 
 ## Status
 
-Week 2 in progress: `qnx/` serves the portable endpoint over native IPC
-(channel server) and `/dev/a2ui` (resmgr) with byte-identical verdicts;
-`a2ui-drive` prints the VIDEO-SCRIPT transcript. Week 1 done: `core/` ports
-all 16 policy/protocol/model files to C++17 (zero QNX headers, enforced by
-test), `tests/` replays the vendored vectors — 14/14 ctest suites green on
-Linux. Sprint plan: `docs/PRD-A2UI-QNX-HACKATHON.md`. License: Apache-2.0.
+Submission-ready: `core/` ports all 16 policy/protocol/model files (zero
+QNX headers, enforced by test); `qnx/` serves them over channel IPC and
+`/dev/a2ui` with byte-identical verdicts; 107 tests green on Linux and QEMU;
+99-second demo video (`demo/render-video.py`); final codelab (`codelab/`) and
+submission package (`docs/SUBMISSION.md`, `docs/CATEGORY-STRATEGY.md`).
+Sprint plan: `docs/PRD-A2UI-QNX-HACKATHON.md`. License: Apache-2.0.

@@ -1,7 +1,9 @@
 # Upstream pin
 
 - Upstream: https://github.com/dart-technologies/aaos-car-libs (referenced, not forked)
-- Pinned commit: `58fdcfb73` (`main`, 2026-11-24)
+- Pinned commit: `20a66cbee` (`main`, 2026-11-25; moved from `58fdcfb73`, which
+  left `main` when its PRD moved into this repo — all seven vector hashes
+  re-verified identical)
 - Pinned by: seed commit of this repo
 
 ## Vendored files

@@ -50,7 +50,7 @@ echo "--- shipping credentials (root-only, stdin, deleted on success) ---"
   printf 'MYQNX_PASSWORD=%q\n' "$MYQNX_PASSWORD"
   printf 'QNX_LICENSE_KEY=%q\n' "$QNX_LICENSE_KEY"
   printf 'QNX_SETUP_URL=%q\n' "$QNX_SETUP_URL"
-  printf 'QNX_SETUP_SHA256=%q\n' "${QNX_SETUP_SHA256:-}"
+  printf 'QNX_SETUP_MD5=%q\n' "${QNX_SETUP_MD5:-}"
 } | sshq 'cat > ~/.qnx-provision.env && chmod 600 ~/.qnx-provision.env && echo shipped'
 
 # All remote work below. Quoted heredoc: nothing expands locally, so no secret
@@ -80,12 +80,12 @@ if [[ ! -x "$CLT" ]]; then
   rm -f ~/qnx-setup-lin.run
   curl -sS --fail -L --cookie ~/.qnx/myqnxcookies.auth "$QNX_SETUP_URL" -o ~/qnx-setup-lin.run
   echo downloaded
-  GOT="$(sha256sum ~/qnx-setup-lin.run | cut -d' ' -f1)"
-  if [[ -n "${QNX_SETUP_SHA256:-}" ]]; then
-    [[ "$GOT" == "$QNX_SETUP_SHA256" ]] || { echo "SHA256 MISMATCH (got $GOT)"; exit 1; }
-    echo "sha256 match"
+  GOT="$(md5sum ~/qnx-setup-lin.run | cut -d' ' -f1)"
+  if [[ -n "${QNX_SETUP_MD5:-}" ]]; then
+    [[ "$GOT" == "$QNX_SETUP_MD5" ]] || { echo "MD5 MISMATCH (got $GOT)"; exit 1; }
+    echo "md5 match"
   else
-    echo "WARN: no QNX_SETUP_SHA256 in .env; got $GOT - compare with qnx.com"
+    echo "WARN: no QNX_SETUP_MD5 in .env; got $GOT - compare with qnx.com"
   fi
   chmod +x ~/qnx-setup-lin.run
   echo "--- remote: unattended Software Center install ---"

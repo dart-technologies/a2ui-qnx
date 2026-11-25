@@ -29,9 +29,10 @@ carries patches/porting layer + QNX build files + instructions + docs.
 
 ## Category 2: Automotive & Mobility ($4,000 + $2,000 runner-up)
 
-The same repo framed as a product: an in-vehicle AI concierge (NYC scenarios:
-coffee order, Met visit + charge, Fifth House concierge) whose QNX service
-projects safe surfaces and decides actions per display.
+The same repo framed as a product: an in-vehicle AI concierge (NYC trip: Hudson
+Yards to the Queens Center Samsung store, charge, Taiwanese dinner, top-rated
+coffee — all real venues) whose QNX service projects safe surfaces and decides
+actions per display.
 
 | Criterion | Our case | Risk |
 |---|---|---|

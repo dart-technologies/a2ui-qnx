@@ -5,10 +5,12 @@ target (QEMU x86_64, QNX 8.0). Narration is TTS rendered from this script; no
 music, no third-party marks. The console transcript below is the CLI contract
 for week 2: implement `a2uid`/`a2ui-drive` until the tape matches.
 
-Spine scenario: `nyc_poi_order` (vectors/a2ui-automotive/demo/nyc-scenarios-v1.json):
-coffee discovery + route preview + ordering, parked at Hudson Yards, bound for
-the Brooklyn Museum. (Merchants are marked fictional in the vector's own
-narration; keep that line.)
+Spine scenario: `nyc_qnx_concierge` (`demo/nyc-qnx-concierge.json`): a
+Hudson Yards to Queens Center Samsung run — route preview, store card, Dart's
+own Disco video queued en route; charging, Taiwanese dinner, and top-rated
+coffee on arrival. Every venue is real and verified (see the vector's
+parameterRationale). The video plays the policy story (parked → driving →
+untrusted → second seam); the vector carries the full trip including arrival.
 
 ## Beats
 
@@ -32,8 +34,8 @@ you get glances — and dangerous actions don't get a dialog, they get a refusal
 ```
 $ a2uid &
 [chan] a2uid: channel open (chid 3), /dev/a2ui attached
-$ a2ui-drive --scenario nyc_poi_order --mask 0x0 --trust yes
-surface: poi_order.coffee (Text, Image, Row, Button, TextField)
+$ a2ui-drive --scenario nyc_qnx_concierge --mask 0x0 --trust yes
+surface: qnx_concierge.samsung_run (Text, Image, Row, Button, Video)
 mask=0x000 BASELINE trusted
 projection: 5/5 components
   search   -> CONFIRM  (TEXT_ENTRY, parked: ask the driver)
@@ -41,30 +43,32 @@ projection: 5/5 components
   mute     -> ALLOW    (SAFE)
 ```
 
-Narration: "Parked at Hudson Yards. No restrictions, so the coffee surface
-projects whole. Ordering asks first — consequential actions always confirm
-when the car allows asking at all."
+Narration: "Parked at Hudson Yards, bound for the Samsung store at Queens
+Center. No restrictions, so the surface projects whole — route, store card,
+and Dart's own video queued. Ordering asks first: consequential actions
+always confirm when the car allows asking at all."
 
 ### 1:15–2:00 — Driving (console, mask 0x1ff)
 
 ```
-$ a2ui-drive --scenario nyc_poi_order --mask 0x1ff --trust yes
+$ a2ui-drive --scenario nyc_qnx_concierge --mask 0x1ff --trust yes
 mask=0x1ff FULLY_RESTRICTED trusted
 projection: 3/5 (Text, Row, Button)
-  pruned: Image (dwell target), TextField (NO_KEYBOARD)
+  pruned: Image (dwell target), Video (NO_VIDEO)
   search   -> REFUSE  (no confirmation at speed: a dialog doubles the glances)
   purchase -> REFUSE
-  mute     -> ALLOW   (SAFE: audio is not a visual distraction)
+  mute     -> ALLOW   (SAFE: the video yields to audio, which is not visual)
 ```
 
-Narration: "Rolling now — fully restricted. The image and the keyboard are
-gone; three glanceable components survive. Search and buy are refused outright,
-because a confirmation dialog at speed is a second glance. Mute still works."
+Narration: "Rolling now — fully restricted. The image and the video are gone;
+three glanceable components survive. But the video's audio continues, because
+muting it is not what the restriction asks for. Search and buy are refused
+outright — a confirmation dialog at speed is a second glance."
 
 ### 2:00–2:20 — Untrusted reading (console, trust no)
 
 ```
-$ a2ui-drive --scenario nyc_poi_order --mask 0x0 --trust no
+$ a2ui-drive --scenario nyc_qnx_concierge --mask 0x0 --trust no
 mask=0x000 UNTRUSTED -> fail-closed, decided as 0x1ff
   search -> REFUSE   purchase -> REFUSE   mute -> ALLOW
 ```
@@ -76,7 +80,7 @@ as driving."
 ### 2:20–2:40 — Second seam (console, resmgr)
 
 ```
-$ a2ui-drive --scenario nyc_poi_order --mask 0x1ff --trust yes --via /dev/a2ui
+$ a2ui-drive --scenario nyc_qnx_concierge --mask 0x1ff --trust yes --via /dev/a2ui
 via=resmgr /dev/a2ui
 projection: 3/5 (Text, Row, Button)
   search -> REFUSE   purchase -> REFUSE   mute -> ALLOW

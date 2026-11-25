@@ -26,5 +26,8 @@ codelab/   tutorial: the port, step by step
 
 ## Status
 
-Seed: repo skeleton, upstream pin, and vendored vectors. Sprint plan:
-`docs/PRD-A2UI-QNX-HACKATHON.md`. License: Apache-2.0.
+Sprint 0: repo skeleton, upstream pin, vendored vectors, sprint plan
+(`docs/PRD-A2UI-QNX-HACKATHON.md`), category strategy
+(`docs/CATEGORY-STRATEGY.md`), demo video script (`demo/VIDEO-SCRIPT.md`),
+and codelab draft (`codelab/`). `core/`/`qnx/`/`tests/`/`images/` are
+scaffolded READMEs; code lands in weeks 1–2. License: Apache-2.0.

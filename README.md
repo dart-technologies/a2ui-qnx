@@ -27,4 +27,4 @@ codelab/   tutorial: the port, step by step
 ## Status
 
 Seed: repo skeleton, upstream pin, and vendored vectors. Sprint plan:
-`docs/PRD-A2UI-QNX-HACKATHON.md` in aaos-car-libs. License: Apache-2.0.
+`docs/PRD-A2UI-QNX-HACKATHON.md`. License: Apache-2.0.

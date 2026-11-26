@@ -26,6 +26,10 @@ drivers and OEMs.
   + redteam 125 = 522 chars). No new TTS after the Dec-4 deferral:
   Queens-specific narration waits for the ElevenLabs reset; the shipped
   lines stay venue-neutral and true of the Queens pixels.
+- Brand: QNX Brand Guidelines v2.0 per `docs/DESIGN-PRINCIPLES.md` —
+  Onest cards (bundled `demo/fonts/`), Coral product moments, Gain /
+  Orange / Loss verdict hues, Dark `#181C1E` base, mono rails. Headunit
+  footage carries the matching in-app QNX theme pack (aaos).
 
 ## Beats
 

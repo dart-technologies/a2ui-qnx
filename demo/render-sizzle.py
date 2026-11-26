@@ -27,15 +27,16 @@ _spec = importlib.util.spec_from_file_location(
 render_video = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(render_video)
 
-BG = (13, 17, 23)
-FG = (230, 237, 243)
-GREEN = (126, 231, 135)
-AMBER = (255, 191, 102)
-RED = (255, 123, 114)
-DIM = (139, 148, 158)
+BG = (24, 28, 30)
+FG = (255, 255, 255)
+DIM = (143, 143, 139)
+CORAL = (255, 68, 58)
+GAIN = (6, 202, 95)
+LOSS = (228, 32, 60)
+ORANGE = (255, 190, 91)
 
-STATE_COLORS = {"PARKED": (35, 134, 54), "DRIVING": (158, 106, 3),
-                "UNTRUSTED": (176, 44, 38), "PROOF": (31, 111, 235)}
+STATE_COLORS = {"PARKED": (6, 202, 95), "DRIVING": (255, 190, 91),
+                "UNTRUSTED": (228, 32, 60), "PROOF": (192, 192, 187)}
 
 
 def sizzle_audio(seg_id, text_by_id):
@@ -66,15 +67,14 @@ def read_sizzle_narration():
 
 def rail_frame(lines, state_label):
     from PIL import Image, ImageDraw
-    image = Image.new("RGB", (RAIL_W, HEIGHT), (0, 0, 0))
+    image = Image.new("RGB", (RAIL_W, HEIGHT), BG)
     draw = ImageDraw.Draw(image)
     bar_color = STATE_COLORS.get(state_label, (60, 60, 60))
-    draw.rectangle([0, 0, RAIL_W, 64], fill=bar_color)
-    font = render_video.load_font(24)
-    small = render_video.load_font(20)
-    draw.text((20, 16), state_label, font=font, fill=(255, 255, 255))
+    font = render_video.load_font(26, 600)
+    small = render_video.load_font(20, 500)
+    draw.text((20, 14), state_label, font=font, fill=bar_color)
     draw.text((20, 76), "QNX LAYER — LIVE VERDICTS", font=small, fill=DIM)
-    small = render_video.load_font(18)
+    small = render_video.load_mono(18)
     line_height = 28
     max_lines = (HEIGHT - 130) // line_height
     wrapped = []
@@ -90,14 +90,17 @@ def rail_frame(lines, state_label):
     y = 120
     for line in lines[-max_lines:]:
         color = FG
-        if line.startswith("demo: ") or line.startswith("a2uid: "):
-            color = GREEN
+        zone = " -> " in line or line.startswith("a2uid: ")
+        if zone and "REFUSE" in line:
+            color = LOSS
+        elif zone and "CONFIRM" in line:
+            color = ORANGE
+        elif zone and "ALLOW" in line:
+            color = GAIN
+        elif line.startswith("demo: "):
+            color = CORAL
         elif line.startswith("mask="):
-            color = AMBER
-        elif "REFUSE" in line:
-            color = RED
-        elif "CONFIRM" in line:
-            color = AMBER
+            color = ORANGE
         draw.text((20, y), line[:62], font=small, fill=color)
         y += line_height
     return image
@@ -126,9 +129,9 @@ def split_frame(headunit, rail_lines, state_label):
     fitted = headunit.resize((LEFT_W, 648))
     canvas.paste(fitted, (0, (HEIGHT - 648) // 2))
     draw = ImageDraw.Draw(canvas)
-    font = render_video.load_font(22)
+    font = render_video.load_font(22, 500)
     draw.text((24, 18), "HEADUNIT — AAOS", font=font, fill=DIM)
-    draw.rectangle([LEFT_W, 0, LEFT_W + DIVIDER, HEIGHT], fill=(48, 54, 61))
+    draw.rectangle([LEFT_W, 0, LEFT_W + DIVIDER, HEIGHT], fill=(44, 48, 50))
     canvas.paste(rail_frame(rail_lines, state_label), (LEFT_W + DIVIDER, 0))
     return canvas
 
@@ -138,14 +141,14 @@ def flow_frame(progress):
     from PIL import Image, ImageDraw
     image = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(image)
-    title_font = render_video.load_font(40)
-    body_font = render_video.load_font(26)
-    small_font = render_video.load_font(22)
-    boxes = [("AGENT SURFACE", 260, GREEN), ("a2uid  •  QNX", 810, AMBER),
+    title_font = render_video.load_font(40, 600)
+    body_font = render_video.load_font(26, 500)
+    small_font = render_video.load_font(22, 400)
+    boxes = [("AGENT SURFACE", 260, DIM), ("a2uid  •  QNX", 810, CORAL),
              ("HEADUNIT", 1360, FG)]
     box_w, box_h, box_y = 300, 150, 285
     for label, x, color in boxes:
-        draw.rounded_rectangle([x, box_y, x + box_w, box_y + box_h], radius=18,
+        draw.rounded_rectangle([x, box_y, x + box_w, box_y + box_h], radius=4,
                                outline=color, width=3)
         width = draw.textlength(label, font=body_font)
         draw.text((x + (box_w - width) / 2, box_y + 58), label, font=body_font, fill=color)
@@ -161,11 +164,11 @@ def flow_frame(progress):
         for dot in range(3):
             phase = (progress * 2 + dot / 3.0 + hop * 0.5) % 1.0
             draw.ellipse([x0 + phase * (x1 - x0) - 9, y - 9, x0 + phase * (x1 - x0) + 9, y + 9],
-                         fill=AMBER if hop == 0 else GREEN)
+                         fill=ORANGE if hop == 0 else GAIN)
     if progress > 0.4:
         for index, (verdict, color) in enumerate(
-                [("ALLOW", GREEN), ("CONFIRM", AMBER), ("REFUSE", RED)]):
-            draw.rounded_rectangle([715 + index * 170, 540, 865 + index * 170, 590], radius=12,
+                [("ALLOW", GAIN), ("CONFIRM", ORANGE), ("REFUSE", LOSS)]):
+            draw.rounded_rectangle([715 + index * 170, 540, 865 + index * 170, 590], radius=4,
                                    outline=color, width=2)
             width = draw.textlength(verdict, font=small_font)
             draw.text((715 + index * 170 + (150 - width) / 2, 552), verdict, font=small_font,
@@ -276,12 +279,12 @@ def main():
         if index > count * 2 // 3:
             from PIL import ImageDraw
             draw = ImageDraw.Draw(frame)
-            font = render_video.load_font(34)
+            font = render_video.load_font(34, 600)
             stamp = "IDENTICAL VERDICTS — CHANNEL ≡ RESMGR"
             width = draw.textlength(stamp, font=font)
             draw.rounded_rectangle([640 - width / 2 - 24, 640, 640 + width / 2 + 24, 694],
-                                   radius=14, outline=(126, 231, 135), width=3)
-            draw.text((640 - width / 2, 648), stamp, font=font, fill=(126, 231, 135))
+                                   radius=4, outline=(6, 202, 95), width=3)
+            draw.text((640 - width / 2, 648), stamp, font=font, fill=(6, 202, 95))
         frames.append(scale1080(frame))
     out = os.path.join(HERE, "siz-resmgr.mp4")
     encode_frames(frames, audio["resmgr"], out, duration, tmpdir)

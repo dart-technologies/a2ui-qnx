@@ -30,12 +30,13 @@ def load_module(name, filename):
 rv = load_module("render_video", "render-video.py")
 v2 = load_module("render_sizzle", "render-sizzle.py")
 
-BG = (13, 17, 23)
-FG = (230, 237, 243)
-GREEN = (126, 231, 135)
-AMBER = (255, 191, 102)
-RED = (255, 123, 114)
-DIM = (139, 148, 158)
+BG = (24, 28, 30)
+FG = (255, 255, 255)
+DIM = (143, 143, 139)
+CORAL = (255, 68, 58)
+GAIN = (6, 202, 95)
+LOSS = (228, 32, 60)
+ORANGE = (255, 190, 91)
 
 
 def problem_frame():
@@ -43,12 +44,12 @@ def problem_frame():
     from PIL import Image, ImageDraw
     image = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(image)
-    title_font, row_font = rv.load_font(44), rv.load_font(30)
-    draw.line([WIDTH // 2, 120, WIDTH // 2, HEIGHT - 120], fill=(48, 54, 61), width=3)
-    columns = [(90, "TODAY: UNGOVERNED", RED,
+    title_font, row_font = rv.load_font(44, 600), rv.load_font(30, 400)
+    draw.line([WIDTH // 2, 120, WIDTH // 2, HEIGHT - 120], fill=(44, 48, 50), width=3)
+    columns = [(90, "TODAY: UNGOVERNED", LOSS,
                 ["AI proposes, car allows everything", "full video at speed",
                  "buy without asking", "no record of why"]),
-               (1010, "WITH a2ui-qnx", GREEN,
+               (1010, "WITH a2ui-qnx", GAIN,
                 ["every surface decided", "glances at speed",
                  "consequential refused outright", "verdict log as evidence"])]
     for x, title, color, rows in columns:
@@ -65,9 +66,9 @@ def grid_rail(lines):
     """Compact rail still sized exactly for a grid quadrant (no distortion)."""
     from PIL import Image, ImageDraw
     qw, qh = WIDTH // 2, HEIGHT // 2
-    image = Image.new("RGB", (qw - 24, qh - 70), (0, 0, 0))
+    image = Image.new("RGB", (qw - 24, qh - 70), BG)
     draw = ImageDraw.Draw(image)
-    font = rv.load_font(19)
+    font = rv.load_mono(19)
     wrapped = []
     for line in lines[-14:]:
         while len(line) > 56:
@@ -81,21 +82,24 @@ def grid_rail(lines):
     y = 8
     for line in lines[-14:]:
         color = FG
-        if line.startswith("demo: ") or line.startswith("a2uid: "):
-            color = GREEN
+        zone = " -> " in line or line.startswith("a2uid: ")
+        if zone and "REFUSE" in line:
+            color = LOSS
+        elif zone and "CONFIRM" in line:
+            color = ORANGE
+        elif zone and "ALLOW" in line:
+            color = GAIN
+        elif line.startswith("demo: "):
+            color = CORAL
         elif line.startswith("mask="):
-            color = AMBER
-        elif "REFUSE" in line:
-            color = RED
-        elif "CONFIRM" in line:
-            color = AMBER
+            color = ORANGE
         draw.text((8, y), line[:74], font=font, fill=color)
         y += 30
     return image
 
 
 REPO_URL = "https://github.com/dart-technologies/a2ui-qnx"
-FLOW_COLORS = [(255, 191, 102), (255, 191, 102), (126, 231, 135), (63, 185, 80)]
+FLOW_COLORS = [(255, 190, 91), (255, 190, 91), (6, 202, 95), (192, 192, 187)]
 FLOW_PERIODS = [2.4, 1.6, 2.8, 3.2]
 
 
@@ -157,10 +161,10 @@ def qr_frame():
     frame = Image.new("RGB", (WIDTH, HEIGHT), BG)
     frame.paste(code, ((WIDTH - code.size[0]) // 2, 200))
     draw = ImageDraw.Draw(frame)
-    title_font, body_font = rv.load_font(54), rv.load_font(30)
+    title_font, body_font = rv.load_font(54, 600), rv.load_font(30, 400)
     title = "SCAN TO EXPLORE"
     width = draw.textlength(title, font=title_font)
-    draw.text(((WIDTH - width) / 2, 90), title, font=title_font, fill=FG)
+    draw.text(((WIDTH - width) / 2, 90), title, font=title_font, fill=CORAL)
     width = draw.textlength(REPO_URL, font=body_font)
     draw.text(((WIDTH - width) / 2, 200 + code.size[1] + 30), REPO_URL,
               font=body_font, fill=DIM)
@@ -172,7 +176,7 @@ def grid_frame(hu_parked, hu_driving, rail_parked, rail_driving):
     from PIL import Image, ImageDraw
     canvas = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(canvas)
-    label_font = rv.load_font(24)
+    label_font = rv.load_font(24, 600)
     qw, qh = WIDTH // 2, HEIGHT // 2
     cells = [(hu_parked, "PARKED — HEADUNIT"), (rail_parked, "PARKED — VERDICTS"),
              (hu_driving, "DRIVING — HEADUNIT"), (rail_driving, "DRIVING — VERDICTS")]
@@ -182,8 +186,8 @@ def grid_frame(hu_parked, hu_driving, rail_parked, rail_driving):
         y = (index // 2) * qh + 12
         canvas.paste(fitted, (x, y + 34))
         draw.text((x + 4, y), label, font=label_font, fill=DIM)
-    draw.line([qw, 0, qw, HEIGHT], fill=(48, 54, 61), width=3)
-    draw.line([0, qh, WIDTH, qh], fill=(48, 54, 61), width=3)
+    draw.line([qw, 0, qw, HEIGHT], fill=(44, 48, 50), width=3)
+    draw.line([0, qh, WIDTH, qh], fill=(44, 48, 50), width=3)
     return canvas
 
 
@@ -286,12 +290,12 @@ def main():
         if index > count * 2 // 3:
             from PIL import ImageDraw
             draw = ImageDraw.Draw(frame)
-            font = rv.load_font(34)
+            font = rv.load_font(34, 600)
             stamp = "IDENTICAL VERDICTS — CHANNEL ≡ RESMGR"
             width = draw.textlength(stamp, font=font)
             draw.rounded_rectangle([640 - width / 2 - 24, 640, 640 + width / 2 + 24, 694],
-                                   radius=14, outline=(126, 231, 135), width=3)
-            draw.text((640 - width / 2, 648), stamp, font=font, fill=(126, 231, 135))
+                                   radius=4, outline=(6, 202, 95), width=3)
+            draw.text((640 - width / 2, 648), stamp, font=font, fill=(6, 202, 95))
         frames.append(frame.resize((WIDTH, HEIGHT)))
     out = os.path.join(HERE, "s3-resmgr.mp4")
     v2.encode_frames(frames, audio["resmgr"], out, duration, tmpdir)

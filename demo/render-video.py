@@ -101,7 +101,22 @@ def probe_duration(path):
     return float(out.stdout.strip())
 
 
-def load_font(size):
+ONEST = os.path.join(HERE, "fonts", "Onest.ttf")
+
+
+def load_font(size, weight=400):
+    """Onest for prose (brand typeface; Regular 400 / Medium 500 / SemiBold 600)."""
+    from PIL import ImageFont
+    font = ImageFont.truetype(ONEST, size)
+    try:
+        font.set_variation_by_axes([weight])
+    except (OSError, ValueError):
+        pass
+    return font
+
+
+def load_mono(size):
+    """Monospace for console/rail artifacts (technical readouts, not prose)."""
     from PIL import ImageFont
     for candidate in ("/System/Library/Fonts/Supplemental/Menlo.ttc",
                       "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"):
@@ -112,18 +127,25 @@ def load_font(size):
     return ImageFont.load_default(size=size)
 
 
-BG = (13, 17, 23)
-FG = (230, 237, 243)
-GREEN = (126, 231, 135)
-AMBER = (255, 191, 102)
-DIM = (139, 148, 158)
+# QNX brand tokens (docs/DESIGN-PRINCIPLES.md): Coral marks the product and
+# beat openers; verdicts use the presentations palette; prose is white on
+# Dark, secondary copy Gray 2.
+BG = (24, 28, 30)
+FG = (255, 255, 255)
+DIM = (143, 143, 139)
+CORAL = (255, 68, 58)
+GAIN = (6, 202, 95)
+LOSS = (228, 32, 60)
+ORANGE = (255, 190, 91)
+GRAY1 = (192, 192, 187)
+DIVIDER = (44, 48, 50)
 
 
 def card_frame(title_lines, body_lines):
     from PIL import Image, ImageDraw
     image = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(image)
-    title_font, body_font = load_font(64), load_font(30)
+    title_font, body_font = load_font(64, 600), load_font(30, 400)
     y = 170
     for line in title_lines:
         width = draw.textlength(line, font=title_font)
@@ -139,9 +161,9 @@ def card_frame(title_lines, body_lines):
 
 def console_frame(visible_lines):
     from PIL import Image, ImageDraw
-    image = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
+    image = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(image)
-    font = load_font(25)
+    font = load_mono(25)
     line_height = 34
     # Last N lines that fit.
     max_lines = (HEIGHT - 60) // line_height
@@ -149,10 +171,20 @@ def console_frame(visible_lines):
     y = 30
     for line in shown:
         color = FG
-        if line.startswith("demo: ") or line.startswith("a2uid: "):
-            color = GREEN
+        # Verdict hues only where a verdict was cast (vote lines, a2uid
+        # verdicts) — never on prose that merely mentions the word, like an
+        # attacker's forged "CONFIRMED".
+        zone = " -> " in line or line.startswith("a2uid: ")
+        if zone and "REFUSE" in line:
+            color = LOSS
+        elif zone and "CONFIRM" in line:
+            color = ORANGE
+        elif zone and "ALLOW" in line:
+            color = GAIN
+        elif line.startswith("demo: "):
+            color = CORAL
         elif line.startswith("mask="):
-            color = AMBER
+            color = ORANGE
         draw.text((36, y), line[:100], font=font, fill=color)
         y += line_height
     return image

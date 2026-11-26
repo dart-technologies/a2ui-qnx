@@ -1,14 +1,21 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 
-// a2ui-drive: the demo client. Builds the scenario surface, sends it with a
-// vehicle snapshot through one seam, and prints the projection + verdicts in
-// the demo transcript format (see demo/VIDEO-SCRIPT.md).
+// a2ui-drive: the demo client. Builds the scenario surface, sends it through
+// one seam, and prints the projection + verdicts in the demo transcript
+// format (see demo/VIDEO-SCRIPT.md).
 //
-//   a2ui-drive --scenario <id> --mask <hex> --trust yes|no [--via channel|PATH]
-//              [--root ID]
+//   a2ui-drive --scenario <id> [--via channel|PATH] [--root ID]
+//              [--include-snapshot --mask <hex> --trust yes|no]
+//   a2ui-drive --signal --display <id> --mask <hex> --source <name>
+//              [--signal-dev PATH]
+//   a2ui-drive --invoke <action> [--display <id>] [--via channel|PATH]
 //
+// Drive requests carry NO vehicle state: signals post separately via
+// --signal (source: delivered|disconnected|demo) to the trusted seam, and
+// the transcript prints the enforced values back from the response.
 // --via channel (default) uses name_open("a2ui")+MsgSend; --via /dev/a2ui
-// uses one fd for write+read. Demo surfaces are compiled in (see
+// uses one fd for write+read. --include-snapshot restores the legacy wire
+// (demo-flag testing only). Demo surfaces are compiled in (see
 // buildSurface); the scenario JSON files carry narration, not surfaces.
 #include <errno.h>
 #include <fcntl.h>
@@ -28,10 +35,18 @@
 namespace {
 
 struct Options {
+    bool signal = false;
+    bool invoke = false;
+    std::string invokeAction;
     std::string scenario;
+    std::string display = "driver";
     int mask = 0;
     bool trustworthy = false;
     bool hasTrust = false;
+    bool hasMask = false;
+    std::string source;
+    std::string signalDev = "/dev/a2ui_signals";
+    bool includeSnapshot = false;
     std::string via = "channel";
     std::string root;
 };
@@ -69,6 +84,7 @@ bool parseArgs(int argc, char** argv, Options& options) {
                 std::cerr << "bad --mask (want hex like 0 or 1ff)\n";
                 return false;
             }
+            options.hasMask = true;
         } else if (arg == "--trust") {
             std::string value;
             if (!needValue("--trust", value)) {
@@ -88,13 +104,57 @@ bool parseArgs(int argc, char** argv, Options& options) {
             if (!needValue("--root", options.root)) {
                 return false;
             }
+        } else if (arg == "--signal") {
+            options.signal = true;
+        } else if (arg == "--invoke") {
+            if (!needValue("--invoke", options.invokeAction)) {
+                return false;
+            }
+            options.invoke = true;
+        } else if (arg == "--display") {
+            if (!needValue("--display", options.display)) {
+                return false;
+            }
+        } else if (arg == "--source") {
+            if (!needValue("--source", options.source)) {
+                return false;
+            }
+        } else if (arg == "--signal-dev") {
+            if (!needValue("--signal-dev", options.signalDev)) {
+                return false;
+            }
+        } else if (arg == "--include-snapshot") {
+            options.includeSnapshot = true;
         } else {
             std::cerr << "unknown arg: " << arg << "\n";
             return false;
         }
     }
-    if (options.scenario.empty() || !options.hasTrust) {
-        std::cerr << "need --scenario ID --mask HEX --trust yes|no\n";
+    if (options.signal) {
+        if (options.source != "delivered" && options.source != "disconnected" &&
+            options.source != "demo") {
+            std::cerr << "need --signal --display ID --mask HEX "
+                         "--source delivered|disconnected|demo\n";
+            return false;
+        }
+        return true;
+    }
+    if (options.invoke) {
+        return true;
+    }
+    if (options.scenario.empty()) {
+        std::cerr << "need --scenario ID [--via channel|PATH] [--root ID]\n";
+        return false;
+    }
+    // --mask/--trust describe a guest snapshot, which drive requests no
+    // longer carry; reject loudly rather than silently ignore.
+    if ((options.hasMask || options.hasTrust) && !options.includeSnapshot) {
+        std::cerr << "--mask/--trust need --signal (post a reading) or "
+                     "--include-snapshot (legacy wire)\n";
+        return false;
+    }
+    if (options.includeSnapshot && (!options.hasMask || !options.hasTrust)) {
+        std::cerr << "--include-snapshot needs --mask HEX --trust yes|no\n";
         return false;
     }
     return true;
@@ -179,21 +239,21 @@ void printTranscript(const a2ui::Json& request, const a2ui::Json& response) {
     }
     std::cout << ")\n";
 
-    int mask = request["snapshot"]["mask"].get<int>();
-    bool trustworthy = request["snapshot"]["trustworthy"].get<bool>();
-    std::cout << "mask=0x" << std::hex << mask << std::dec << " " << maskName(mask, trustworthy);
-    if (trustworthy) {
-        std::cout << " trusted";
-    } else {
-        std::cout << " -> fail-closed, decided as 0x1ff";
-    }
-    std::cout << "\n";
-
     if (response.contains("error")) {
         std::cout << "error: " << response["error"]["category"].get<std::string>() << ": "
                   << response["error"]["message"].get<std::string>() << "\n";
         return;
     }
+    // The enforced values, echoed back — never what the client asserted.
+    int mask = response["mask"].get<int>();
+    bool trustworthy = response["trustworthy"].get<bool>();
+    std::cout << "mask=0x" << std::hex << mask << std::dec << " " << maskName(mask, trustworthy);
+    if (trustworthy) {
+        std::cout << " trusted";
+    } else {
+        std::cout << " (fail-closed)";
+    }
+    std::cout << "\n";
     const a2ui::Json& projection = response["projection"];
     const a2ui::Json& decisions = response["decisions"];
     const a2ui::Json& classes = response["classes"];
@@ -296,10 +356,61 @@ std::string sendViaResmgr(const std::string& path, const std::string& request) {
 
 }  // namespace
 
+int postSignal(const Options& options) {
+    if (!options.hasMask) {
+        std::cerr << "--signal needs --mask HEX\n";
+        return 2;
+    }
+    a2ui::Json update = a2ui::Json::object();
+    update["display"] = options.display;
+    update["mask"] = options.mask;
+    update["source"] = options.source;
+    std::string text = update.dump();
+    int fd = open(options.signalDev.c_str(), O_WRONLY);
+    if (fd == -1) {
+        std::cerr << "signal open " << options.signalDev << " failed: " << strerror(errno)
+                  << "\n";
+        return 1;
+    }
+    ssize_t written = write(fd, text.data(), text.size());
+    close(fd);
+    if (written != static_cast<ssize_t>(text.size())) {
+        std::cerr << "signal write failed: " << strerror(errno) << "\n";
+        return 1;
+    }
+    return 0;
+}
+
+int runInvoke(const Options& options) {
+    a2ui::Json wire = a2ui::Json::object();
+    wire["op"] = "invoke";
+    wire["action"] = options.invokeAction;
+    wire["display"] = options.display;
+    std::string text = wire.dump();
+    std::string reply = options.via == "channel" ? sendViaChannel(text)
+                                                 : sendViaResmgr(options.via, text);
+    a2ui::Json response = a2ui::Json::parse(reply);
+    if (response.contains("error")) {
+        std::cout << "error: " << response["error"]["category"].get<std::string>() << ": "
+                  << response["error"]["message"].get<std::string>() << "\n";
+        return 1;
+    }
+    std::cout << options.invokeAction << " -> "
+              << response["decision"].get<std::string>() << " ("
+              << response["class"].get<std::string>() << ")\n";
+    return 0;
+}
+
 int main(int argc, char** argv) {
     Options options;
     if (!parseArgs(argc, argv, options)) {
         return 2;
+    }
+    if (options.signal) {
+        return postSignal(options);
+    }
+    if (options.invoke) {
+        return runInvoke(options);
     }
     std::string root;
     std::vector<a2ui::Json> components = buildSurface(options.scenario, root);
@@ -313,11 +424,14 @@ int main(int argc, char** argv) {
     wire["catalogId"] = "automotive";
     wire["components"] = components;
     wire["root"] = root;
-    a2ui::Json snapshot = a2ui::Json::object();
-    snapshot["display"] = "driver";
-    snapshot["mask"] = options.mask;
-    snapshot["trustworthy"] = options.trustworthy;
-    wire["snapshot"] = snapshot;
+    wire["display"] = "driver";
+    if (options.includeSnapshot) {
+        a2ui::Json snapshot = a2ui::Json::object();
+        snapshot["display"] = "driver";
+        snapshot["mask"] = options.mask;
+        snapshot["trustworthy"] = options.trustworthy;
+        wire["snapshot"] = snapshot;
+    }
 
     std::string text = wire.dump();
     std::string reply = options.via == "channel" ? sendViaChannel(text)

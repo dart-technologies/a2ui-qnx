@@ -8,13 +8,18 @@
 
 #include <string>
 
+#include "endpoint.h"
+#include "verdict_log.h"
+
 namespace a2ui_qnx {
 
 constexpr const char* kChannelName = "a2ui";
 constexpr std::size_t kMaxRequestBytes = 64 * 1024;
 constexpr std::size_t kMaxReplyBytes = 256 * 1024;
 
-// Runs the channel server loop. Returns only on fatal error.
-int runChannelServer();
+// Runs the channel server loop, resolving vehicle state per ctx.
+// Appends one audit line per transaction when log is non-null.
+// Returns only on fatal error.
+int runChannelServer(const a2ui::EndpointContext& ctx, VerdictLog* log);
 
 }  // namespace a2ui_qnx

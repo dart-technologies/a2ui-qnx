@@ -13,7 +13,9 @@ INCLUDES = -I../core -I../third-party
 
 CORE_SRCS = \
 	../core/action_class.cc \
+	../core/action_registry.cc \
 	../core/action_policy.cc \
+	../core/bounded_json.cc \
 	../core/component.cc \
 	../core/component_type.cc \
 	../core/display_binder.cc \
@@ -23,6 +25,7 @@ CORE_SRCS = \
 	../core/message_processor.cc \
 	../core/pruner.cc \
 	../core/restriction_policy.cc \
+	../core/signal_registry.cc \
 	../core/surface.cc \
 	../core/text_util.cc \
 	../core/value_limits.cc \
@@ -32,12 +35,12 @@ CORE_OBJS = $(CORE_SRCS:.cc=.o)
 TEST_SRCS = $(wildcard ../tests/test_*.cc)
 TEST_BINS = $(patsubst ../tests/%.cc,%,$(TEST_SRCS))
 
-all: a2uid a2ui-drive jitter_probe
+all: a2uid a2ui-drive jitter_probe fault_probe
 
 libcore_qnx.a: $(CORE_OBJS)
 	$(AR) rcs $@ $^
 
-a2uid: a2uid.cc channel_server.cc resmgr_frontend.cc libcore_qnx.a
+a2uid: a2uid.cc channel_server.cc resmgr_frontend.cc verdict_log.o libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
 
 a2ui-drive: drive.cc
@@ -46,16 +49,27 @@ a2ui-drive: drive.cc
 jitter_probe: jitter_probe.cc libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
 
+fault_probe: fault_probe.cc
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+
+# test_verdict_log needs the real verdict_log.o alongside libcore.
+test_verdict_log: ../tests/test_verdict_log.cc libcore_qnx.a verdict_log.o
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I. -I../tests -o $@ $^
+
+verdict_log.o: verdict_log.cc
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+
 # Same test files as the host build, cross-compiled for QEMU.
+# (filter-out keeps the generic pattern from also matching test_verdict_log.)
 tests: libcore_qnx.a $(TEST_BINS)
 
-$(TEST_BINS): %: ../tests/%.cc libcore_qnx.a
+$(filter-out test_verdict_log,$(TEST_BINS)): %: ../tests/%.cc libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I../tests -o $@ $^
 
 %.o: %.cc
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -f *.o ../core/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe $(TEST_BINS)
+	rm -f *.o ../core/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe fault_probe $(TEST_BINS)
 
 .PHONY: all tests clean

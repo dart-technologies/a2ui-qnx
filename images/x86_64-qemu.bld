@@ -16,21 +16,30 @@
     waitfor /dev/ser1 4
     display_msg "serial console up"
     display_msg "starting a2uid"
-    /proc/boot/a2uid &
+    /proc/boot/a2uid --verdict-log /tmp/a2ui-verdicts.jsonl &
     waitfor /dev/a2ui 4
     # The demo drive, baked in: boot transcript doubles as the video take.
     display_msg "demo: parked via channel"
-    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust yes
+    /proc/boot/a2ui-drive --signal --display driver --mask 0 --source delivered
+    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge
     display_msg "demo: driving via channel"
-    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 1ff --trust yes
+    /proc/boot/a2ui-drive --signal --display driver --mask 1ff --source delivered
+    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge
     display_msg "demo: untrusted reading"
-    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust no
+    /proc/boot/a2ui-drive --signal --display driver --mask 0 --source disconnected
+    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge
     display_msg "demo: driving via resmgr"
-    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 1ff --trust yes --via /dev/a2ui
+    /proc/boot/a2ui-drive --signal --display driver --mask 1ff --source delivered
+    /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --via /dev/a2ui
     # RT isolation probe: flood the engine while a FIFO watchdog holds 1kHz.
     # After the demo beats so demo/transcript.txt keeps its four-beat shape.
     display_msg "demo: jitter probe (RT isolation)"
     /proc/boot/jitter_probe
+    # Fault-injection regression: malformed input on both seams must shape
+    # errors, never crash or truncate. Own transcript chunk after the demo.
+    # The probe also dumps the audit trail itself (no cat in the image).
+    display_msg "demo: fault probe (malformed input)"
+    /proc/boot/fault_probe
     # No `reopen` ships in SDP 8.0 base; `on -t` attaches the shell instead.
     # `on` wants the absolute binary path, not a PATH lookup. -d matches the
     # mkqnximage-generated config (daemonize onto the tty).
@@ -62,8 +71,10 @@ pidin
 a2uid=/root/a2ui-qnx/qnx/a2uid
 a2ui-drive=/root/a2ui-qnx/qnx/a2ui-drive
 jitter_probe=/root/a2ui-qnx/qnx/jitter_probe
+fault_probe=/root/a2ui-qnx/qnx/fault_probe
 test_action_class=/root/a2ui-qnx/qnx/test_action_class
 test_action_policy=/root/a2ui-qnx/qnx/test_action_policy
+test_bounded_json=/root/a2ui-qnx/qnx/test_bounded_json
 test_component_type=/root/a2ui-qnx/qnx/test_component_type
 test_conformance_vectors=/root/a2ui-qnx/qnx/test_conformance_vectors
 test_corpus_vectors=/root/a2ui-qnx/qnx/test_corpus_vectors
@@ -72,8 +83,10 @@ test_handoff=/root/a2ui-qnx/qnx/test_handoff
 test_message_processor=/root/a2ui-qnx/qnx/test_message_processor
 test_pruner=/root/a2ui-qnx/qnx/test_pruner
 test_restriction_policy=/root/a2ui-qnx/qnx/test_restriction_policy
+test_signal_registry=/root/a2ui-qnx/qnx/test_signal_registry
 test_surface=/root/a2ui-qnx/qnx/test_surface
 test_value_limits=/root/a2ui-qnx/qnx/test_value_limits
+test_verdict_log=/root/a2ui-qnx/qnx/test_verdict_log
 test_visible_tree=/root/a2ui-qnx/qnx/test_visible_tree
 conformance.json=/root/a2ui-qnx/build/tests/conformance.json
 use-case-corpus.json=/root/a2ui-qnx/vectors/a2ui-automotive/demo/use-case-corpus.json

@@ -8,14 +8,21 @@
 // Wire request (JSON):
 //   {"surfaceId": "s", "version": "1.0", "catalogId": "automotive",
 //    "components": [{"id": "...", "component": "Text", ...}],
-//    "dataModel": {...}, "root": "rootId",
-//    "snapshot": {"display": "driver", "mask": 511, "trustworthy": true,
-//                 "maxString": 60, "maxItems": 6, "maxDepth": 2}}
-// Only components/root/snapshot{mask,trustworthy} are required; absent vehicle
-// numbers behave as 0, which sanitises to the conservative fallback.
+//    "dataModel": {...}, "root": "rootId", "display": "driver"}
+// Vehicle state is NEVER guest-supplied in production: it resolves from the
+// trusted SignalRegistry (fail-closed default when no reading exists). A
+// "snapshot" object is accepted only behind allowClientSnapshot (demo
+// loopback), with the legacy shape {"display", "mask", "trustworthy",
+// "maxString", "maxItems", "maxDepth"}; absent vehicle numbers behave as 0,
+// which sanitises to the conservative fallback.
+// version: "v0.9" (legacy surface via the versioned update path, catalogId
+// required) or "1.0" (extended payload, catalogId optional incl. explicit
+// null); anything else rejects.
+// Unknown top-level keys reject (closed wire shape). Negative masks reject;
+// non-positive vehicle budgets sanitise to the conservative fallback.
 //
-// Wire response: {"display", "mask", "trustworthy", "projection": {...nested
-// tree...}, "decisions": {componentId: "ALLOW"|"CONFIRM"|"REFUSE"},
+// Wire response: {"display", "mask", "trustworthy", "source", "projection":
+// {...nested tree...}, "decisions": {componentId: "ALLOW"|"CONFIRM"|"REFUSE"},
 // "classes": {componentId: "SAFE"|...}, "removed": [{"id","type"}...]}.
 // Failures throw ProtocolException; seams render them as
 // {"error": {"category", "message"}}.
@@ -25,6 +32,7 @@
 #include <vector>
 
 #include "json.h"
+#include "signal_registry.h"
 
 namespace a2ui {
 
@@ -35,6 +43,19 @@ struct DriveSnapshot {
     int maxString = 0;
     int maxItems = 0;
     int maxDepth = 0;
+    // Provenance of the resolved reading (never guest-asserted except demo).
+    RestrictionsSource source = RestrictionsSource::NeverDelivered;
+};
+
+// How a transaction resolves vehicle state. Production: guest payloads carry
+// no snapshot; readings come from the trusted registry. Demo loopback keeps
+// the legacy guest-supplied snapshot behind an explicit flag. The registry
+// pointer is mutable because the signal seam writes through the same context
+// the drive path reads through (SignalRegistry is internally locked).
+struct EndpointContext {
+    bool allowClientSnapshot = false;
+    bool allowDemoSignals = false;
+    SignalRegistry* signals = nullptr;
 };
 
 struct DriveRequest {
@@ -45,10 +66,18 @@ struct DriveRequest {
     Json dataModel = Json::object();
     std::string root;
     DriveSnapshot snapshot;
+    // Operation: "drive" (full projection, default) or "invoke" (stateless
+    // policy question: what would this action decide?). Stateful confirm
+    // sessions are a documented follow-up, not speculative code: no client
+    // consumes them yet, so no session state machine ships here.
+    std::string op = "drive";
+    std::string invokeAction;
 };
 
 // Parses and validates a wire request. Throws MALFORMED on any shape error.
-DriveRequest driveRequestFromJson(const Json& wire);
+// A guest-supplied snapshot parses only when ctx allows client snapshots;
+// otherwise the snapshot resolves from ctx.signals (or fail-closed default).
+DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx = EndpointContext());
 
 // Runs the full path: ingest -> project -> prune -> limit -> decide.
 Json processDriveRequest(const DriveRequest& request);
@@ -56,5 +85,6 @@ Json processDriveRequest(const DriveRequest& request);
 // Parses text, processes, and renders either the response or the error shape.
 // Never throws.
 std::string driveTransaction(const std::string& requestText);
+std::string driveTransaction(const std::string& requestText, const EndpointContext& ctx);
 
 }  // namespace a2ui

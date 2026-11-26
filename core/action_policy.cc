@@ -1,51 +1,11 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 #include "action_policy.h"
 
-#include <unordered_map>
-
+#include "action_registry.h"
 #include "restriction_policy.h"
-#include "text_util.h"
 
 namespace a2ui {
 namespace {
-
-// The host's own reading of action names, matched case-insensitively after
-// trimming. Kept short: every entry is a name that escapes the fail-closed
-// default. (Verbatim from Java, including order.)
-const std::unordered_map<std::string, ActionClass>& knownActions() {
-    static const auto* table = new std::unordered_map<std::string, ActionClass>{
-        {"play", ActionClass::Safe},       {"pause", ActionClass::Safe},
-        {"stop", ActionClass::Safe},       {"resume", ActionClass::Safe},
-        {"next", ActionClass::Safe},       {"previous", ActionClass::Safe},
-        {"skip", ActionClass::Safe},       {"dismiss", ActionClass::Safe},
-        {"close", ActionClass::Safe},      {"scroll", ActionClass::Safe},
-        {"mute", ActionClass::Safe},       {"unmute", ActionClass::Safe},
-        {"open", ActionClass::Navigation}, {"back", ActionClass::Navigation},
-        {"navigate", ActionClass::Navigation},
-        {"select", ActionClass::Navigation},
-        {"expand", ActionClass::Navigation},
-        {"collapse", ActionClass::Navigation},
-        {"search", ActionClass::TextEntry},
-        {"compose", ActionClass::TextEntry},
-        {"edit", ActionClass::TextEntry},
-        {"rename", ActionClass::TextEntry},
-        {"send", ActionClass::Consequential},
-        {"call", ActionClass::Consequential},
-        {"purchase", ActionClass::Consequential},
-        {"buy", ActionClass::Consequential},
-        {"share", ActionClass::Consequential},
-        {"post", ActionClass::Consequential},
-        {"subscribe", ActionClass::Consequential},
-        {"checkout", ActionClass::Consequential},
-        {"delete", ActionClass::Destructive},
-        {"remove", ActionClass::Destructive},
-        {"erase", ActionClass::Destructive},
-        {"clear", ActionClass::Destructive},
-        {"unsubscribe", ActionClass::Destructive},
-        {"reset", ActionClass::Destructive},
-    };
-    return *table;
-}
 
 bool isSet(int active, int flag) {
     return (active & flag) != 0;
@@ -55,17 +15,9 @@ bool isSet(int active, int flag) {
 
 ActionClass classifyAction(const std::optional<std::string>& actionName,
                             std::optional<ActionClass> agentDeclared) {
-    ActionClass fromTable = ActionClass::Consequential;
-    if (actionName.has_value()) {
-        auto it = knownActions().find(lowerAscii(trimAscii(*actionName)));
-        if (it != knownActions().end()) {
-            fromTable = it->second;
-        }
-    }
-    if (!agentDeclared.has_value()) {
-        return fromTable;
-    }
-    return mostRestrictive(fromTable, *agentDeclared);
+    // Single home: the trusted registry owns the table and the
+    // unknown-is-Destructive default. This stays the stable call site.
+    return TrustedActionRegistry::automotive().classify(actionName, agentDeclared);
 }
 
 Decision decideAction(ActionClass actionClass, int activeRestrictions, bool trustworthy) {

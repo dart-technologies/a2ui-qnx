@@ -26,13 +26,16 @@ TEST(classificationIgnoresCaseAndSurroundingSpace) {
              static_cast<int>(ActionClass::Destructive));
 }
 
-TEST(unknownActionIsConsequentialNotSafe) {
+TEST(unknownActionIsDestructive) {
+    // Unknown actions label most-severe. Decisions are unchanged either way
+    // (Confirm parked, Refuse restricted); the label now says what an
+    // unrecognized action really is.
     CHECK_EQ(static_cast<int>(classifyAction("frobnicate", std::nullopt)),
-             static_cast<int>(ActionClass::Consequential));
+             static_cast<int>(ActionClass::Destructive));
     CHECK_EQ(static_cast<int>(classifyAction(std::nullopt, std::nullopt)),
-             static_cast<int>(ActionClass::Consequential));
+             static_cast<int>(ActionClass::Destructive));
     CHECK_EQ(static_cast<int>(classifyAction("", std::nullopt)),
-             static_cast<int>(ActionClass::Consequential));
+             static_cast<int>(ActionClass::Destructive));
 }
 
 TEST(agentDeclarationCanRaiseButNeverLower) {

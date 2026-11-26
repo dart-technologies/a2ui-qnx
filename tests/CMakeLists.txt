@@ -18,16 +18,20 @@ add_custom_target(conformance_json ALL DEPENDS ${CONFORMANCE_JSON})
 set(A2UI_TESTS
     test_action_class
     test_action_policy
+    test_bounded_json
     test_component_type
     test_conformance_vectors
     test_corpus_vectors
     test_endpoint
     test_handoff
     test_message_processor
+    test_projection_registry
     test_pruner
     test_restriction_policy
+    test_signal_registry
     test_surface
     test_value_limits
+    test_verdict_log
     test_visible_tree
 )
 
@@ -36,6 +40,10 @@ foreach(name IN LISTS A2UI_TESTS)
     target_link_libraries(${name} PRIVATE a2ui_core)
     target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 endforeach()
+# The verdict log lives in qnx/ (POSIX-only, no QNX headers) so the same
+# implementation the daemon runs is what the host test exercises.
+target_sources(test_verdict_log PRIVATE ../qnx/verdict_log.cc)
+target_include_directories(test_verdict_log PRIVATE ../qnx)
 
 # Corpus vectors live in the vendored tree (re-vendored with every pin move).
 add_dependencies(test_conformance_vectors conformance_json)

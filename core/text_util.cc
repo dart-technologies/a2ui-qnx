@@ -5,8 +5,9 @@ namespace a2ui {
 namespace {
 
 bool isTrimmed(char c) {
-    unsigned char u = static_cast<unsigned char>(c);
-    return u <= 0x20 && (u == ' ' || u == '\t' || u == '\n' || u == '\r' || u == '\f' || u == '\v');
+    // Matches text_util.h: every byte at or below 0x20 trims, not just the
+    // six C whitespace bytes (control bytes must not survive into layout).
+    return static_cast<unsigned char>(c) <= 0x20;
 }
 
 // Length in bytes of the UTF-8 sequence starting at lead, or 1 for a lone

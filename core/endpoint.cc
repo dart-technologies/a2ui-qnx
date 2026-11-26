@@ -4,6 +4,9 @@
 #include <functional>
 #include <map>
 
+#include <chrono>
+
+#include "bounded_json.h"
 #include "handoff.h"
 #include "message.h"
 #include "message_processor.h"
@@ -70,6 +73,13 @@ Json componentToJson(const Component& component) {
     if (component.action().has_value()) {
         out["action"] = *component.action();
     }
+    // Already clamped by the pruner against ValueLimits; emit, don't recompute.
+    if (component.voicePhrase().has_value()) {
+        out["voicePhrase"] = *component.voicePhrase();
+    }
+    if (component.actionClass().has_value()) {
+        out["actionClass"] = className(*component.actionClass());
+    }
     Json children = Json::array();
     for (const Component& child : component.children()) {
         children.push_back(componentToJson(child));
@@ -101,11 +111,38 @@ int optionalInt(const Json& object, const char* key) {
 
 }  // namespace
 
-DriveRequest driveRequestFromJson(const Json& wire) {
+DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) {
     if (!wire.is_object()) {
         throw ProtocolException(ProtocolCategory::Malformed, "request must be an object");
     }
+    // Closed wire shape (additionalProperties: false): unknown top-level keys
+    // reject rather than slide past into a newer/older peer's semantics.
+    for (auto it = wire.begin(); it != wire.end(); ++it) {
+        const std::string& key = it.key();
+        if (key != "surfaceId" && key != "version" && key != "catalogId" &&
+            key != "components" && key != "dataModel" && key != "root" &&
+            key != "snapshot" && key != "display" && key != "op" && key != "action") {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "unknown request field: " + key);
+        }
+    }
     DriveRequest request;
+    if (wire.contains("op")) {
+        if (!wire["op"].is_string()) {
+            throw ProtocolException(ProtocolCategory::Malformed, "op must be a string");
+        }
+        request.op = wire["op"].get<std::string>();
+        if (request.op != "drive" && request.op != "invoke") {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "unknown op: " + request.op);
+        }
+    }
+    if (wire.contains("display")) {
+        if (!wire["display"].is_string()) {
+            throw ProtocolException(ProtocolCategory::Malformed, "display must be a string");
+        }
+        request.snapshot.display = wire["display"].get<std::string>();
+    }
     if (wire.contains("surfaceId")) {
         if (!wire["surfaceId"].is_string()) {
             throw ProtocolException(ProtocolCategory::Malformed, "surfaceId must be a string");
@@ -119,64 +156,154 @@ DriveRequest driveRequestFromJson(const Json& wire) {
         request.version = wire["version"].get<std::string>();
     }
     if (wire.contains("catalogId")) {
-        if (!wire["catalogId"].is_string()) {
-            throw ProtocolException(ProtocolCategory::Malformed, "catalogId must be a string");
+        // v1.0 declares catalogId optional (catalogId?); explicit null means
+        // "no catalog", exactly as upstream. v0.9 requires it. Only
+        // non-string non-null rejects.
+        if (wire["catalogId"].is_null()) {
+            if (request.version == "v0.9") {
+                throw ProtocolException(ProtocolCategory::Malformed,
+                                        "catalogId is required on v0.9");
+            }
+            request.catalogId = std::nullopt;
+        } else {
+            if (!wire["catalogId"].is_string()) {
+                throw ProtocolException(ProtocolCategory::Malformed,
+                                        "catalogId must be a string");
+            }
+            request.catalogId = wire["catalogId"].get<std::string>();
         }
-        request.catalogId = wire["catalogId"].get<std::string>();
     }
-    auto componentsIt = wire.find("components");
-    if (componentsIt == wire.end() || !componentsIt->is_array()) {
-        throw ProtocolException(ProtocolCategory::Malformed, "components must be an array");
-    }
-    for (const Json& entry : *componentsIt) {
-        if (!entry.is_object()) {
-            throw ProtocolException(ProtocolCategory::Malformed, "component must be an object");
+    if (request.op == "invoke") {
+        auto actionIt = wire.find("action");
+        if (actionIt == wire.end() || !actionIt->is_string()) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "invoke needs an action string");
         }
-        request.components.push_back(entry);
-    }
-    if (wire.contains("dataModel")) {
-        if (!wire["dataModel"].is_object()) {
-            throw ProtocolException(ProtocolCategory::Malformed, "dataModel must be an object");
+        request.invokeAction = actionIt->get<std::string>();
+    } else {
+        auto componentsIt = wire.find("components");
+        if (componentsIt == wire.end() || !componentsIt->is_array()) {
+            throw ProtocolException(ProtocolCategory::Malformed, "components must be an array");
         }
-        request.dataModel = wire["dataModel"];
+        for (const Json& entry : *componentsIt) {
+            if (!entry.is_object()) {
+                throw ProtocolException(ProtocolCategory::Malformed,
+                                        "component must be an object");
+            }
+            request.components.push_back(entry);
+        }
+        if (wire.contains("dataModel")) {
+            if (!wire["dataModel"].is_object()) {
+                throw ProtocolException(ProtocolCategory::Malformed,
+                                        "dataModel must be an object");
+            }
+            request.dataModel = wire["dataModel"];
+        }
+        auto rootIt = wire.find("root");
+        if (rootIt == wire.end() || !rootIt->is_string()) {
+            throw ProtocolException(ProtocolCategory::Malformed, "root must be a string");
+        }
+        request.root = rootIt->get<std::string>();
     }
-    auto rootIt = wire.find("root");
-    if (rootIt == wire.end() || !rootIt->is_string()) {
-        throw ProtocolException(ProtocolCategory::Malformed, "root must be a string");
-    }
-    request.root = rootIt->get<std::string>();
     auto snapshotIt = wire.find("snapshot");
-    if (snapshotIt == wire.end() || !snapshotIt->is_object()) {
-        throw ProtocolException(ProtocolCategory::Malformed, "snapshot must be an object");
-    }
-    const Json& snapshot = *snapshotIt;
-    if (snapshot.contains("display")) {
-        if (!snapshot["display"].is_string()) {
-            throw ProtocolException(ProtocolCategory::Malformed, "display must be a string");
+    if (snapshotIt != wire.end()) {
+        // Guest-supplied vehicle state: demo loopback only. Production guests
+        // send surfaces; the snapshot always resolves from the registry.
+        if (!ctx.allowClientSnapshot) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "client snapshots disabled (demo loopback only)");
         }
-        request.snapshot.display = snapshot["display"].get<std::string>();
+        if (!snapshotIt->is_object()) {
+            throw ProtocolException(ProtocolCategory::Malformed, "snapshot must be an object");
+        }
+        const Json& snapshot = *snapshotIt;
+        if (snapshot.contains("display")) {
+            if (!snapshot["display"].is_string()) {
+                throw ProtocolException(ProtocolCategory::Malformed, "display must be a string");
+            }
+            request.snapshot.display = snapshot["display"].get<std::string>();
+        }
+        auto maskIt = snapshot.find("mask");
+        auto trustIt = snapshot.find("trustworthy");
+        if (maskIt == snapshot.end() || !maskIt->is_number_integer()) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "snapshot.mask must be an integer");
+        }
+        if (trustIt == snapshot.end() || !trustIt->is_boolean()) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "snapshot.trustworthy must be a bool");
+        }
+        // Negative masks happen to fail closed via two's-complement bit tests;
+        // reject explicitly so the guarantee never depends on that accident.
+        if (maskIt->get<int>() < 0) {
+            throw ProtocolException(ProtocolCategory::Malformed, "snapshot.mask must be >= 0");
+        }
+        request.snapshot.mask = maskIt->get<int>();
+        request.snapshot.trustworthy = trustIt->get<bool>();
+        request.snapshot.maxString = optionalInt(snapshot, "maxString");
+        request.snapshot.maxItems = optionalInt(snapshot, "maxItems");
+        request.snapshot.maxDepth = optionalInt(snapshot, "maxDepth");
+        request.snapshot.source = RestrictionsSource::Demo;
+        return request;
     }
-    auto maskIt = snapshot.find("mask");
-    auto trustIt = snapshot.find("trustworthy");
-    if (maskIt == snapshot.end() || !maskIt->is_number_integer()) {
-        throw ProtocolException(ProtocolCategory::Malformed, "snapshot.mask must be an integer");
-    }
-    if (trustIt == snapshot.end() || !trustIt->is_boolean()) {
-        throw ProtocolException(ProtocolCategory::Malformed, "snapshot.trustworthy must be a bool");
-    }
-    request.snapshot.mask = maskIt->get<int>();
-    request.snapshot.trustworthy = trustIt->get<bool>();
-    request.snapshot.maxString = optionalInt(snapshot, "maxString");
-    request.snapshot.maxItems = optionalInt(snapshot, "maxItems");
-    request.snapshot.maxDepth = optionalInt(snapshot, "maxDepth");
+    // Production path: resolve from trusted signals (fail-closed default when
+    // no registry is wired, so a bare driveTransaction can never self-certify).
+    int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                        std::chrono::steady_clock::now().time_since_epoch())
+                        .count();
+    ResolvedSignals resolved = ctx.signals == nullptr
+                                   ? ResolvedSignals::neverDelivered()
+                                   : ctx.signals->resolve(request.snapshot.display, nowNs,
+                                                          ctx.allowDemoSignals);
+    request.snapshot.mask = resolved.mask;
+    request.snapshot.trustworthy = resolved.trustworthy;
+    request.snapshot.maxString = resolved.maxString;
+    request.snapshot.maxItems = resolved.maxItems;
+    request.snapshot.maxDepth = resolved.maxDepth;
+    request.snapshot.source = resolved.source;
     return request;
 }
 
+Json processInvokeRequest(const DriveRequest& request) {
+    ActionClass cls =
+        classifyAction(request.invokeAction, std::nullopt);
+    Decision decision = request.snapshot.trustworthy
+                            ? decideAction(cls, request.snapshot.mask, true)
+                            : decideAction(cls, kFullyRestricted, true);
+    Json response = Json::object();
+    response["display"] = request.snapshot.display;
+    response["mask"] = request.snapshot.mask;
+    response["trustworthy"] = request.snapshot.trustworthy;
+    response["source"] = sourceName(request.snapshot.source);
+    response["action"] = request.invokeAction;
+    response["class"] = className(cls);
+    response["decision"] = decisionName(decision);
+    return response;
+}
+
 Json processDriveRequest(const DriveRequest& request) {
+    if (request.op == "invoke") {
+        return processInvokeRequest(request);
+    }
     MessageProcessor processor("automotive", {"v0.9", "1.0"});
-    processor.process(Message::createSurfaceV1(request.surfaceId, request.catalogId,
-                                               request.components, request.dataModel,
-                                               Json::object(), false));
+    // Honor the negotiated version: v0.9 surfaces carry no extended payload,
+    // so their one-shot ingests components through the versioned update path
+    // (dataModel stays empty, exactly as a v0.9 client would send). Anything
+    // outside the negotiated set fails closed before surface creation
+    // (previously every version silently executed as v1.0).
+    if (request.version == "v0.9") {
+        processor.process(Message::createSurface(request.version, request.surfaceId,
+                                                 request.catalogId.value_or("automotive")));
+        processor.process(Message::updateComponents(request.version, request.surfaceId,
+                                                   request.components));
+    } else if (request.version == "1.0") {
+        processor.process(Message::createSurfaceV1(request.surfaceId, request.catalogId,
+                                                   request.components, request.dataModel,
+                                                   Json::object(), false));
+    } else {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "unsupported version: " + request.version);
+    }
     const Surface* surface = processor.surface(request.surfaceId);
     Component projected = surface->project(request.root);
 
@@ -231,6 +358,7 @@ Json processDriveRequest(const DriveRequest& request) {
     response["display"] = request.snapshot.display;
     response["mask"] = request.snapshot.mask;
     response["trustworthy"] = request.snapshot.trustworthy;
+    response["source"] = sourceName(request.snapshot.source);
     response["projection"] = finalTree.has_value() ? componentToJson(*finalTree) : Json(nullptr);
     response["decisions"] = std::move(decisions);
     response["classes"] = std::move(classes);
@@ -239,9 +367,13 @@ Json processDriveRequest(const DriveRequest& request) {
 }
 
 std::string driveTransaction(const std::string& requestText) {
+    return driveTransaction(requestText, EndpointContext());
+}
+
+std::string driveTransaction(const std::string& requestText, const EndpointContext& ctx) {
     try {
-        Json wire = Json::parse(requestText);
-        return processDriveRequest(driveRequestFromJson(wire)).dump() + "\n";
+        Json wire = BoundedJsonParser::parse(requestText);
+        return processDriveRequest(driveRequestFromJson(wire, ctx)).dump() + "\n";
     } catch (const ProtocolException& e) {
         Json error = Json::object();
         error["error"] = {{"category", categoryName(e.category())}, {"message", e.what()}};

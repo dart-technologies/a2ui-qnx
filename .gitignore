@@ -10,7 +10,10 @@ images/*.ifs
 *.a
 /qnx/a2uid
 /qnx/a2ui-drive
+/qnx/jitter_probe
 /qnx/test_*
+/build*/
+/qnx/libcore_qnx.a
 
 # Generated demo media (rebuild with demo/render-video.py).
 /demo/audio/

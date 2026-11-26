@@ -1,0 +1,81 @@
+# Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host-tests:
+    name: Host build and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure and build (strict warnings)
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_CXX_FLAGS="-Wall -Wextra -Wpedantic -Werror" &&
+          cmake --build build -j
+
+      - name: Run ctest
+        run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    name: ASan and UBSan unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure and build with sanitizers
+        run: >
+          cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Wpedantic -Werror" &&
+          cmake --build build-asan -j
+
+      - name: Run ctest under sanitizers
+        run: ctest --test-dir build-asan --output-on-failure
+
+  python-gates:
+    name: Vectors, conformance, and mutation gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install gate dependencies
+        run: >
+          python3 -m pip install --quiet --require-hashes
+          -r scripts/requirements-conformance-py312-linux.txt
+
+      - name: Vendored vectors match the pin
+        run: python3 scripts/revendor-upstream.py check
+
+      - name: Conformance schemas validate
+        run: python3 scripts/check-a2ui-conformance.py
+
+      - name: Mutation gate (every fail-closed default bites)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build build -j
+          python3 scripts/check-gate-sensitivity.py

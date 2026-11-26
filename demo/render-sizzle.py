@@ -123,7 +123,7 @@ def headunit_frames(src, start, end, count, tmpdir):
     return frames[:count]
 
 
-def split_frame(headunit, rail_lines, state_label):
+def split_frame(headunit, rail_lines, state_label, banner=None, progress=1.0):
     from PIL import Image, ImageDraw
     canvas = Image.new("RGB", (WIDTH, HEIGHT), BG)
     fitted = headunit.resize((LEFT_W, 648))
@@ -133,6 +133,15 @@ def split_frame(headunit, rail_lines, state_label):
     draw.text((24, 18), "HEADUNIT — AAOS", font=font, fill=DIM)
     draw.rectangle([LEFT_W, 0, LEFT_W + DIVIDER, HEIGHT], fill=(44, 48, 50))
     canvas.paste(rail_frame(rail_lines, state_label), (LEFT_W + DIVIDER, 0))
+    if banner is not None:
+        text, color, show_from = banner
+        if progress >= show_from:
+            stamp_font = render_video.load_font(28, 600)
+            width = draw.textlength(text, font=stamp_font)
+            x0 = (LEFT_W - width) / 2 - 20
+            draw.rounded_rectangle([x0, 788, x0 + width + 40, 838], radius=4,
+                                   fill=(24, 28, 30), outline=color, width=2)
+            draw.text((x0 + 20, 794), text, font=stamp_font, fill=color)
     return canvas
 
 

@@ -2,7 +2,7 @@
 
 > Status: FINAL, verified end to end 2026-11-25 for the QNX Global Hackathon
 > Best Codelab/Tutorial bonus. Every step below ran for real: host provision,
-> SDP install, multiboot QEMU boot, the C++ port (107 tests green on Linux
+> SDP install, multiboot QEMU boot, the C++ port (143 tests green on Linux
 > and QEMU), both IPC seams, and the demo drive. Submission URL for this
 > codelab is this file on GitHub.
 
@@ -274,7 +274,7 @@ per-level prune cases, the corpus export, the gateway schema. The same
 assertions, different platform.
 
 Checkpoint: green on Linux with zero QNX headers in `core/` (step 4's grep).
-Ours: 107 cases across 13 binaries, `-Wall -Wextra -Werror`, GCC 13.
+Ours: 143 cases across 16 binaries, `-Wall -Wextra -Werror`, GCC 13.
 
 ## 9. Add the channel server (verified: `qnx/channel_server.cc`)
 
@@ -303,14 +303,16 @@ Checkpoint: `--via /dev/a2ui` output is byte-identical to the channel output.
 ## 11. Build the image and run the demo (verified)
 
 `images/x86_64-qemu.bld` is the demo image: service, drive client, jitter
-probe, all 13 test binaries, and the vector JSON, with the four-beat drive
+probe, all 16 test binaries, and the vector JSON, with the four-beat drive
 plus the RT isolation probe baked into the startup script. Build from `qnx/`
 with plain `make -f Makefile.qnx` (`qcc`, not CMake — full control over the
 cross invocation; the Makefile assumes `qnx/` as cwd), assemble with `mkifs`
 from the repo root, boot with the step-3 command. Replay
 `demo/VIDEO-SCRIPT.md` over the serial console; ours is `demo/transcript.txt`
 verbatim, with the `jitter_probe` chunk after the four beats (100Hz x 1000,
-~19k flood transactions, max 1.1ms, 0 missed on TCG).
+~19k flood transactions, max 0.6ms, 0 missed on TCG). Guest requests carry
+no vehicle state: each beat posts its reading to `/dev/a2ui_signals` first
+(`core/signal_registry.*`), and client snapshots reject by default.
 
 Checkpoint: the tape matches the script's transcript; total under 3:00. Ours
 renders to 136.6 seconds (see `demo/render-sizzle-v3.py`).
@@ -331,7 +333,7 @@ renders to 136.6 seconds (see `demo/render-sizzle-v3.py`).
   linker must sit at `/usr/lib/ldqnx-64.so.2` in the image. Verify with
   `dumpifs`.
 - Serial-console pacing under TCG: boot to shell ~1 minute; each drive beat
-  lands in seconds. The 13 test binaries run to completion in one piped
+  lands in seconds. The 16 test binaries run to completion in one piped
   session.
 
 ## Cleanup

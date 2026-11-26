@@ -20,7 +20,7 @@ drivers and OEMs.
 - Verdict rail: `demo/transcript.txt` — QEMU serial capture regenerated
   2026-11-25 after the `samsung_run` → `queens_run` source rename, plus
   the `jitter_probe` chunk (unused by the rails, cited on the evidence
-  card: 100Hz x 1000, 19.6k flood txns, max 1.1ms, 0 missed).
+  card: 100Hz x 1000, 19.4k flood txns, max 0.6ms, 0 missed).
 - Narration: all v1/v2 audio reused; five v3 lines are new
   (`demo/sizzle3-narration.txt`: grid 107 + sowhat 121 + cta 85 + arch 84
   + redteam 125 = 522 chars). No new TTS after the Dec-4 deferral:

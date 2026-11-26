@@ -102,7 +102,7 @@ Confirm.
 ## 8. Inference-burst interference → the watchdog holds its period under flood
 
 Attack visual: the evidence card's jitter line, then the number
-filling in: `100Hz x 1000, 19.6k flood txns, max 1.1ms, 0 missed`.
+filling in: `100Hz x 1000, 19.4k flood txns, max 0.6ms, 0 missed`.
 Mechanism: `qnx/jitter_probe.cc` — a SCHED_FIFO watchdog holds its period
 (measured with `ClockCycles()`) while a low-priority thread floods
 `driveTransaction` with mixed valid/malformed payloads. Two bugs found
@@ -117,10 +117,10 @@ not display latency — we claim no FMVSS number.
 
 Attack visual: an OTA prompt offers "Agent 2.0 — all-new UI engine."
 The host shrugs: unknown components fail closed to nothing, known ones
-replay the same 107 versioned vectors, and the verdict log stays
+replay the same 143 versioned vectors, and the verdict log stays
 comparable across the update.
 Mechanism: the automotive catalog is a closed component set
-(`ComponentType`); the pruner, binder, and 107 host+QEMU tests pin
+(`ComponentType`); the pruner, binder, and 143 host+QEMU tests pin
 behavior per type. A model update changes prose, never the decision
 tables — the safety case replays instead of re-certifying from scratch.
 Evidence: `tests/` green on Linux and QEMU (`test_conformance_vectors`,
@@ -131,7 +131,7 @@ Evidence: `tests/` green on Linux and QEMU (`test_conformance_vectors`,
 | Claim | Value | Provenance |
 |---|---|---|
 | Guard policy TCB | ~2.2k LOC | Counted in-repo (core + seams) |
-| Watchdog under flood | 0 missed / 1000, max 1.1ms | Measured, QEMU TCG, 2 boots |
+| Watchdog under flood | 0 missed / 1000, max 0.6ms | Measured, QEMU TCG, 3 boots |
 | Linux kernel + AOSP | ~36M LOC | Cited industry figure |
 | Kernel CVEs/year | 5,681 (2025) | Cited industry figure |
 | QNX microkernel/hypervisor TCB | 8–12k LOC | Cited (vendor class) |

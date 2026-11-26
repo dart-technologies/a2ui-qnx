@@ -302,15 +302,18 @@ Checkpoint: `--via /dev/a2ui` output is byte-identical to the channel output.
 
 ## 11. Build the image and run the demo (verified)
 
-`images/x86_64-qemu.bld` is the demo image: service, drive client, all 13
-test binaries, and the vector JSON, with the four-beat drive baked into the
-startup script. Build with plain `make -f Makefile.qnx` (`qcc`, not CMake —
-full control over the cross invocation), assemble with `mkifs`, boot with the
-step-3 command. Replay `demo/VIDEO-SCRIPT.md` over the serial console; ours
-is `demo/transcript.txt` verbatim.
+`images/x86_64-qemu.bld` is the demo image: service, drive client, jitter
+probe, all 13 test binaries, and the vector JSON, with the four-beat drive
+plus the RT isolation probe baked into the startup script. Build from `qnx/`
+with plain `make -f Makefile.qnx` (`qcc`, not CMake — full control over the
+cross invocation; the Makefile assumes `qnx/` as cwd), assemble with `mkifs`
+from the repo root, boot with the step-3 command. Replay
+`demo/VIDEO-SCRIPT.md` over the serial console; ours is `demo/transcript.txt`
+verbatim, with the `jitter_probe` chunk after the four beats (100Hz x 1000,
+~19k flood transactions, max 1.1ms, 0 missed on TCG).
 
 Checkpoint: the tape matches the script's transcript; total under 3:00. Ours
-renders to 99 seconds (see `demo/render-video.py`).
+renders to 136.6 seconds (see `demo/render-sizzle-v3.py`).
 
 ## 12. What breaks (field notes, filled during the port)
 

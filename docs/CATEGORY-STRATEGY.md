@@ -1,9 +1,14 @@
 # Category strategy: Ports (5) vs Automotive & Mobility (2)
 
-Decided at submission time, on grading strength. The four Stage-Two criteria are
-equally weighted (rules §6), so the category is won on the weakest criterion,
-not the strongest. Both framings below describe the same repo; the submission
-text, video emphasis, and evidence map differ.
+DECIDED 2026-11-25: **Automotive & Mobility (2)**, per owner direction. The
+decision rule below fired: the video lands as a product story (one Queens
+Center trip, parked → driving, transition on tape) and the why-QNX sentence
+is the jitter probe (SCHED_FIFO watchdog vs flood, 0 missed, on QEMU), not
+hand-waving. The Ports analysis stays for reference; the submission text,
+video, and evidence map all follow framing 2 now.
+
+Background: the four Stage-Two criteria are equally weighted (rules §6), so
+the category is won on the weakest criterion, not the strongest.
 
 ## The criteria (verbatim core)
 
@@ -29,10 +34,9 @@ carries patches/porting layer + QNX build files + instructions + docs.
 
 ## Category 2: Automotive & Mobility ($4,000 + $2,000 runner-up)
 
-The same repo framed as a product: an in-vehicle AI concierge (NYC trip: Hudson
-Yards to the Queens Center Samsung store, charge, Taiwanese dinner, top-rated
-coffee — all real venues) whose QNX service projects safe surfaces and decides
-actions per display.
+The same repo framed as a product: an in-vehicle AI concierge (NYC trip:
+Hudson Yards to Queens Center — real mall, no merchant brands) whose QNX
+service projects safe surfaces and decides actions per display.
 
 | Criterion | Our case | Risk |
 |---|---|---|

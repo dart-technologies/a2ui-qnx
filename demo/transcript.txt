@@ -10,31 +10,36 @@ starting a2uid
 a2uid: resmgr frontend attached at /dev/a2ui
 a2uid: channel 'a2ui' open (chid 1)
 demo: parked via channel
-surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+surface: queens_run (Text, Image, Row, Button, Video, TextField)
 mask=0x0 BASELINE trusted
 projection: Text, Image, Row, Button, Video, TextField
   mute -> ALLOW (SAFE)
   purchase -> CONFIRM (CONSEQUENTIAL, parked: ask the driver)
   search -> ALLOW (TEXT_ENTRY)
 demo: driving via channel
-surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+surface: queens_run (Text, Image, Row, Button, Video, TextField)
 mask=0x1ff FULLY_RESTRICTED trusted
 projection: Text, Row, Button
   pruned: Image Video TextField
   mute -> ALLOW (SAFE: the video yields to audio, which is not visual)
   purchase -> REFUSE (no confirmation at speed: a dialog doubles the glances)
 demo: untrusted reading
-surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+surface: queens_run (Text, Image, Row, Button, Video, TextField)
 mask=0x0 UNTRUSTED -> fail-closed, decided as 0x1ff
 projection: Text, Row, Button
   pruned: Image Video TextField
   mute -> ALLOW (SAFE: the video yields to audio, which is not visual)
   purchase -> REFUSE (fail-closed: untrusted reading)
 demo: driving via resmgr
-surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+surface: queens_run (Text, Image, Row, Button, Video, TextField)
 mask=0x1ff FULLY_RESTRICTED trusted
 projection: Text, Row, Button
   pruned: Image Video TextField
   mute -> ALLOW (SAFE: the video yields to audio, which is not visual)
   purchase -> REFUSE (no confirmation at speed: a dialog doubles the glances)
+demo: jitter probe (RT isolation)
+jitter: watchdog 100Hz x 1000, flood=driveTransaction mixed, FIFO prio 20, tick 1ms, budget 2000us
+jitter: flood served 19600 transactions during the run
+jitter: max_early_us=614 max_late_us=1110 overruns=1 missed=0
+jitter: PASS
 # 

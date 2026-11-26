@@ -1,24 +1,31 @@
-# Sizzle v3: "Two screens, one decision" (under 3:00, 114.9 s)
+# Sizzle v3: "Two screens, one decision" (under 3:00, 136.6 s)
 
-Consumer-facing cut. Problem/solution contrast first, then split-screen
-(Host B headunit left, live QNX verdict rail right), a 2x2 parked-vs-driving
-comparison grid, resmgr byte-identity proof, animated flow overlay, SO WHAT
-distillation, evidence card.
+Automotive product cut: one Queens Center trip, told parked → driving.
+Problem/solution contrast first, then split-screen (Host B headunit left,
+live QNX verdict rail right) with the driving beat spanning the actual
+parked-to-driving transition, a 2x2 comparison grid, resmgr byte-identity
+proof, animated flow overlay, SO WHAT distillation, evidence card with
+jitter numbers, red-team spike, architecture loop, QR close.
 
-Supersedes v2 (`render-sizzle.py` kept reproducible): Host B footage replaces
-Host A templates, the problem beat is visual contrast instead of a paragraph,
-and the story lands on SO WHAT for drivers and OEMs.
+Supersedes v2 (`render-sizzle.py` kept reproducible): Host B Queens footage
+replaces the Fifth House coffee story, and the story lands on SO WHAT for
+drivers and OEMs.
 
 ## Sources (all real, nothing staged)
 
-- Headunit: `demo/footage/poi-hostb-raw.mp4` — Host B `nyc_poi_order` on
-  AAOS_35 (1080x600), recorded 2026-11-25 via `run-nyc-demo.py` after the
-  tap-text fix. Parked window 20→30 s, driving window 55→59 s.
-- Verdict rail: `demo/transcript.txt` (verified QEMU tape), same four beats.
-- Narration: all v1/v2 audio reused; only `grid` + `sowhat` are new
-  (`demo/sizzle3-narration.txt`, 228 chars). Drive lines stay venue-neutral:
-  the headunit shows the Brooklyn coffee story while the rail shows the
-  Queens verdicts — same policy, same moment type, different trip.
+- Headunit: `demo/footage/queens-hostb-raw.mp4` — Host B `nyc_queens`
+  (Hudson Yards → Queens Center) on AAOS_35 (1080x600), recorded
+  2026-11-25 via `run-nyc-demo.py`. Parked window 22→33.5 s, driving
+  window 54→62 s (spans the transition strip), untrusted 58→66 s.
+- Verdict rail: `demo/transcript.txt` — QEMU serial capture regenerated
+  2026-11-25 after the `samsung_run` → `queens_run` source rename, plus
+  the `jitter_probe` chunk (unused by the rails, cited on the evidence
+  card: 100Hz x 1000, 19.6k flood txns, max 1.1ms, 0 missed).
+- Narration: all v1/v2 audio reused; five v3 lines are new
+  (`demo/sizzle3-narration.txt`: grid 107 + sowhat 121 + cta 85 + arch 84
+  + redteam 125 = 522 chars). No new TTS after the Dec-4 deferral:
+  Queens-specific narration waits for the ElevenLabs reset; the shipped
+  lines stay venue-neutral and true of the Queens pixels.
 
 ## Beats
 
@@ -34,9 +41,10 @@ and the story lands on SO WHAT for drivers and OEMs.
 | 8 | ENTERPRISE flow overlay | enterprise (reuse) | 25 |
 | 9 | SO WHAT (drivers + OEMs) | sowhat (new) | 9 |
 | 10 | Evidence card | evidence (reuse) | 8 |
-| 11 | Architecture loop (animated data flows) | arch (new) | 6 |
-| 12 | QR close: repo + pilot | cta (reuse) | 6 |
+| 11 | Red-team spike: forged surface refused | redteam (new) | 9 |
+| 12 | Architecture loop (animated data flows) | arch (new) | 6 |
+| 13 | QR close: repo | cta (reuse) | 6 |
 
 Build: `demo/render-sizzle-v3.py` (needs ELEVENLABS_API_KEY for new lines only:
-grid, sowhat, cta, arch). Outputs `demo/a2ui-qnx-sizzle-v3.mp4`
+grid, sowhat, cta, arch, redteam). Outputs `demo/a2ui-qnx-sizzle-v3.mp4`
 (gitignored).

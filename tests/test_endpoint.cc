@@ -19,7 +19,7 @@ Json driveRequest(int mask, bool trustworthy) {
     wire["version"] = "1.0";
     wire["catalogId"] = "automotive";
     Json store = Message::componentEntry("store", "Button");
-    store["title"] = "Samsung Experience Store";
+    store["title"] = "Queens Center pickup";
     store["action"] = "purchase";
     Json clip = Message::componentEntry("clip", "Video");
     clip["title"] = "Dart Disco NYC";

@@ -2,33 +2,40 @@
 
 ## Category
 
-Open-Source Contribution & Ports (default per `docs/CATEGORY-STRATEGY.md`;
-revisit on submission day against the decision rule there).
+Automotive & Mobility (decided 2026-11-25 per `docs/CATEGORY-STRATEGY.md`:
+the video lands as a product story — one Queens Center trip, parked →
+driving — and the why-QNX sentence is the jitter probe, not hand-waving).
 
 ## Title
 
-a2ui-qnx: a QNX-native A2UI policy service
+a2ui-qnx: the AI concierge your safety OS approves
 
 ## Tagline
 
-Fail-closed AI interface policy for the software-defined vehicle, ported from
-Android to QNX 8.0 with reusable versioned tests.
+An in-vehicle AI concierge for the Queens Center run — every surface and
+action decided by a fail-closed policy service on QNX 8.0.
 
 ## Description (paste-ready draft)
 
 An agent proposes an interface. The car reports its state. a2ui-qnx returns
-only what the state allows — over native QNX IPC.
+only what the state allows — over native QNX IPC, enforced below the
+hypervisor trust boundary where a compromised Android guest cannot bypass it.
 
-This is a port of Dart's working AAOS A2UI policy layer (restriction
-bitmasks, action verdicts, surface pruning) to portable C++17 with zero QNX
-headers in `core/`, fronted by two thin QNX-native seams: a channel server
-(`name_attach` + `MsgReceive`/`MsgReply`) and a resource-manager frontend
-(`/dev/a2ui`). The same 107 tests replay the same vendored vectors on the
-Linux host and on QEMU. The demo drives a real cross-borough concierge trip
-(Hudson Yards to the Queens Center Samsung store — every venue verified):
-parked, the surface projects whole; driving, it degrades to glances and
-consequential actions refuse without a dialog; an untrusted reading fails
-closed.
+The product is a complete concierge trip: parked at Hudson Yards, the driver
+searches Queens Center, previews the pickup route, and confirms an
+order-ahead; rolling, discovery and purchase refuse without a dialog while
+the route stays glanceable; an untrusted vehicle reading fails closed to the
+same restricted projection. Every place on screen is real (Queens Center and
+Queens Place, Elmhurst — no merchant brands); the route and order stay marked
+DEMO.
+
+Under the hood is a port of Dart's working AAOS A2UI policy layer to
+portable C++17 with zero QNX headers in `core/`, fronted by two thin
+QNX-native seams: a channel server (`name_attach` + `MsgReceive`/`MsgReply`)
+and a resource-manager frontend (`/dev/a2ui`). The same 107 tests replay the
+same vendored vectors on the Linux host and on QEMU, and a boot-time jitter
+probe floods the engine with ~19k mixed transactions while a SCHED_FIFO
+watchdog holds 100Hz with 0 missed 2ms deadlines on QEMU TCG.
 
 Upstream: `github.com/dart-technologies/aaos-car-libs` (referenced by URL and
 commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
@@ -39,19 +46,26 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
   (TCG is fine; no KVM needed). Toolchain: `qcc` 12.2.0 (`-Vgcc_ntox86_64`).
 - Host build: `cmake -S . -B build && cmake --build build && ctest
   --test-dir build` (GCC/Clang, Python 3 + PyYAML for the vector export).
-- Target build: `source ~/qnx800/qnxsdp-env.sh && make -f qnx/Makefile.qnx`
-  (also `make -f Makefile.qnx tests` for the cross-compiled suites).
+- Target build: `source ~/qnx800/qnxsdp-env.sh && cd qnx && make -f
+  Makefile.qnx` (the Makefile assumes `qnx/` as cwd; also `make -f
+  Makefile.qnx tests` for the cross-compiled suites).
 - Image: `mkifs images/x86_64-qemu.bld images/x86_64-qemu.ifs`; boot:
   `qemu-system-x86_64 -cpu max -smp 1 -m 2048 -display none -kernel
-  images/x86_64-qemu.ifs -serial file:boot.log`. The four-beat demo runs at
-  boot; the transcript is `demo/transcript.txt` verbatim.
+  images/x86_64-qemu.ifs -serial file:boot.log`. The four-beat demo plus the
+  jitter probe run at boot; the transcript is `demo/transcript.txt` verbatim
+  (video rails play the four beats; the probe chunk is cited on the
+  evidence card).
+- No keys needed: the build, boot, demo, and probe run fully offline. The
+  only paid service in the repo is ElevenLabs narration for the sizzle
+  video (dev-only; cached MP3s are gitignored build artifacts).
 
 ## Evidence map (QNX use)
 
 | Claim | Evidence |
 |---|---|
 | Builds for QNX 8.0 | `qnx/Makefile.qnx` (`qcc`), `images/x86_64-qemu.bld`, this section |
-| Runs on QNX (QEMU x86_64) | Video 0:30–2:20; `demo/transcript.txt`; `images/boot-transcript.txt` |
+| Runs on QNX (QEMU x86_64) | Video splits + grid + resmgr; `demo/transcript.txt`; `images/boot-transcript.txt` |
+| RT isolation under AI load | `qnx/jitter_probe.cc`: FIFO watchdog vs flood; 0 missed, on the evidence card |
 | Native message passing | `qnx/channel_server.cc`: `name_attach`, `MsgReceive`, `MsgReply` |
 | Resource manager | `qnx/resmgr_frontend.cc`: `resmgr_attach` as `/dev/a2ui` |
 | Portable policy | `core/`: restriction bitmask, GLANCEABLE set, ALLOW/CONFIRM/REFUSE |
@@ -68,7 +82,7 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
 
 - [ ] Flip this repo to public (Settings → Change visibility) and confirm the
   Apache-2.0 license shows in About.
-- [ ] Upload `demo/a2ui-qnx-demo.mp4` (99 s) to YouTube as public; paste the
-  link (video must stay up through judging, end of Jan 2027).
+- [ ] Upload `demo/a2ui-qnx-sizzle-v3.mp4` (136.6 s) to YouTube as public;
+  paste the link (video must stay up through judging, end of Jan 2027).
 - [ ] Submit the Devpost form with the text above + category + links.
 - [ ] Keep the repo + video available, free of charge, until judging ends.

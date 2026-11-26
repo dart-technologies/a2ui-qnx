@@ -27,6 +27,10 @@
     /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust no
     display_msg "demo: driving via resmgr"
     /proc/boot/a2ui-drive --scenario nyc_qnx_concierge --mask 1ff --trust yes --via /dev/a2ui
+    # RT isolation probe: flood the engine while a FIFO watchdog holds 1kHz.
+    # After the demo beats so demo/transcript.txt keeps its four-beat shape.
+    display_msg "demo: jitter probe (RT isolation)"
+    /proc/boot/jitter_probe
     # No `reopen` ships in SDP 8.0 base; `on -t` attaches the shell instead.
     # `on` wants the absolute binary path, not a PATH lookup. -d matches the
     # mkqnximage-generated config (daemonize onto the tty).
@@ -57,6 +61,7 @@ pidin
 # demo image on the build host; see images/README.md).
 a2uid=/root/a2ui-qnx/qnx/a2uid
 a2ui-drive=/root/a2ui-qnx/qnx/a2ui-drive
+jitter_probe=/root/a2ui-qnx/qnx/jitter_probe
 test_action_class=/root/a2ui-qnx/qnx/test_action_class
 test_action_policy=/root/a2ui-qnx/qnx/test_action_policy
 test_component_type=/root/a2ui-qnx/qnx/test_component_type

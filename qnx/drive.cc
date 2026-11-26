@@ -110,8 +110,8 @@ std::vector<a2ui::Json> buildSurface(const std::string& scenario, std::string& r
         return e;
     };
     if (scenario == "nyc_qnx_concierge") {
-        root = "samsung_run";
-        a2ui::Json col = entry("samsung_run", "Column");
+        root = "queens_run";
+        a2ui::Json col = entry("queens_run", "Column");
         col["children"] = a2ui::Json::array({"route", "art", "row", "store", "clip", "search"});
         a2ui::Json route = entry("route", "Text");
         route["title"] = "Queens Center via I-495";
@@ -121,7 +121,7 @@ std::vector<a2ui::Json> buildSurface(const std::string& scenario, std::string& r
         a2ui::Json row = entry("row", "Row");
         row["title"] = "Route";
         a2ui::Json store = entry("store", "Button");
-        store["title"] = "Samsung Experience Store";
+        store["title"] = "Queens Center pickup";
         store["action"] = "purchase";
         a2ui::Json clip = entry("clip", "Video");
         clip["title"] = "Dart Disco NYC";

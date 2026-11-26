@@ -6,7 +6,7 @@ music, no third-party marks. The console transcript below is the CLI contract
 for week 2: implement `a2uid`/`a2ui-drive` until the tape matches.
 
 Spine scenario: `nyc_qnx_concierge` (`demo/nyc-qnx-concierge.json`): a
-Hudson Yards to Queens Center Samsung run — route preview, store card, Dart's
+Hudson Yards to Queens Center pickup run — route preview, pickup card, Dart's
 own Disco video queued en route; charging, Taiwanese dinner, and top-rated
 coffee on arrival. Every venue is real and verified (see the vector's
 parameterRationale). The video plays the policy story (parked → driving →
@@ -33,7 +33,7 @@ you get glances — and dangerous actions don't get a dialog, they get a refusal
 
 ```
 $ a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust yes
-surface: samsung_run (Text, Image, Row, Button, Video, TextField)
+surface: queens_run (Text, Image, Row, Button, Video, TextField)
 mask=0x0 BASELINE trusted
 projection: Text, Image, Row, Button, Video, TextField
   mute     -> ALLOW    (SAFE)
@@ -41,8 +41,8 @@ projection: Text, Image, Row, Button, Video, TextField
   search   -> ALLOW    (TEXT_ENTRY)
 ```
 
-Narration: "Parked at Hudson Yards, bound for the Samsung store at Queens
-Center. No restrictions, so the surface projects whole — route, store card,
+Narration: "Parked at Hudson Yards, bound for Queens Center.
+No restrictions, so the surface projects whole — route, pickup card,
 search, and Dart's own video queued. Ordering asks first: consequential
 actions always confirm when the car allows asking at all."
 

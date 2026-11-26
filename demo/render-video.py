@@ -211,6 +211,7 @@ CARDS = {
                   "qnx/resmgr_frontend.cc — resmgr_attach as /dev/a2ui",
                   "core/ — bitmask policy, ALLOW / CONFIRM / REFUSE",
                   "tests/ — 107 cases green on Linux and QEMU",
+                  "jitter: 100Hz x 1000, 19.6k flood txns, max 1.1ms, 0 missed",
                   "Built: qcc 12.2, QNX 8.0, QEMU x86_64 (TCG)"]),
 }
 

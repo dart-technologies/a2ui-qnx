@@ -3,7 +3,7 @@
 # Total: keep well under the free-tier remainder (check before regenerating).
 title|AI is coming to the dashboard. This is the service that decides what it may show, and what it may do — running on QNX.
 problem|An agent proposes a surface. The car reports its state. The service returns only what the state allows. Parked, you get the full surface. Driving, you get glances — and dangerous actions don't get a dialog, they get a refusal.
-parked|Parked at Hudson Yards, bound for the Samsung store at Queens Center. No restrictions, so the surface projects whole — route, store card, search, and Dart's own video queued. Ordering asks first: consequential actions always confirm when the car allows asking at all.
+parked|Parked at Hudson Yards, bound for Queens Center. No restrictions, so the surface projects whole — route, pickup card, search, and Dart's own video queued. Ordering asks first: consequential actions always confirm when the car allows asking at all.
 driving|Rolling now — fully restricted. The image, the video, and the search field are gone; three glanceable components survive. But the video's audio continues, because muting it is not what the restriction asks for. And notice what's missing: search has no line at all. A pruned component carries no verdict — while buying is refused outright, because a confirmation dialog at speed is a second glance.
 untrusted|And when the reading can't be trusted — a stale snapshot is byte-identical to 'no restrictions' — the service fails closed. Same projection as driving, same verdicts, different reason.
 resmgr|Same policy, second seam: the verdicts through the resource manager are identical to the channel's. One engine, two QNX-native doors.

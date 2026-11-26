@@ -57,7 +57,7 @@ Each decision appends one JSON line (transport-provided sink in production;
 the demo prints to serial):
 
 ```json
-{"t": "2026-11-25T12:00:00Z", "display": "driver", "surface": "samsung_run",
+{"t": "2026-11-25T12:00:00Z", "display": "driver", "surface": "queens_run",
  "mask": "0x1ff", "trustworthy": true, "component": "store",
  "action": "purchase", "class": "CONSEQUENTIAL", "verdict": "REFUSE",
  "reason": "restricted-consequential"}

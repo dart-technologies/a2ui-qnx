@@ -32,7 +32,7 @@ CORE_OBJS = $(CORE_SRCS:.cc=.o)
 TEST_SRCS = $(wildcard ../tests/test_*.cc)
 TEST_BINS = $(patsubst ../tests/%.cc,%,$(TEST_SRCS))
 
-all: a2uid a2ui-drive
+all: a2uid a2ui-drive jitter_probe
 
 libcore_qnx.a: $(CORE_OBJS)
 	$(AR) rcs $@ $^
@@ -41,6 +41,9 @@ a2uid: a2uid.cc channel_server.cc resmgr_frontend.cc libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
 
 a2ui-drive: drive.cc
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+
+jitter_probe: jitter_probe.cc libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
 
 # Same test files as the host build, cross-compiled for QEMU.
@@ -53,6 +56,6 @@ $(TEST_BINS): %: ../tests/%.cc libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -f *.o ../core/*.o libcore_qnx.a a2uid a2ui-drive $(TEST_BINS)
+	rm -f *.o ../core/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe $(TEST_BINS)
 
 .PHONY: all tests clean

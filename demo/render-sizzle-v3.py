@@ -3,8 +3,9 @@
 """Sizzle v3: problem/solution contrast, Host B splits, 2x2 grid, SO WHAT.
 
 Supersedes render-sizzle.py v2 (kept reproducible). Reuses its split/rail/flow
-renderers plus v1 cards and all previously fetched audio; fetches only the two
-v3 lines. Headunit source is Host B (polished car-ui): demo/footage/poi-hostb-raw.mp4.
+renderers plus v1 cards and all previously fetched audio; fetches only the new
+v3 lines. Headunit source is Host B (polished car-ui): the Queens Center run,
+demo/footage/queens-hostb-raw.mp4.
 
 Usage: set -a; source /path/to/aaos-car-libs/.env; set +a
        python3 demo/render-sizzle-v3.py
@@ -160,10 +161,9 @@ def qr_frame():
     title = "SCAN TO EXPLORE"
     width = draw.textlength(title, font=title_font)
     draw.text(((WIDTH - width) / 2, 90), title, font=title_font, fill=FG)
-    for offset, line in enumerate([REPO_URL, "Pilot with us: m@dart.art"]):
-        width = draw.textlength(line, font=body_font)
-        draw.text(((WIDTH - width) / 2, 200 + code.size[1] + 30 + offset * 52), line,
-                  font=body_font, fill=DIM)
+    width = draw.textlength(REPO_URL, font=body_font)
+    draw.text(((WIDTH - width) / 2, 200 + code.size[1] + 30), REPO_URL,
+              font=body_font, fill=DIM)
     return frame
 
 
@@ -219,11 +219,11 @@ def main():
         audio[seg_id] = src
     durations = {seg_id: rv.probe_duration(path) for seg_id, path in audio.items()}
 
-    footage = os.path.join(HERE, "footage", "poi-hostb-raw.mp4")
+    footage = os.path.join(HERE, "footage", "queens-hostb-raw.mp4")
     chunks = rv.split_beats(rv.read_transcript())
-    beats = {"parked": (chunks[0] + chunks[1], "PARKED", 20.0, 30.0),
-             "driving": (chunks[2], "DRIVING", 55.0, 59.0),
-             "untrusted": (chunks[3], "UNTRUSTED", 55.0, 59.0)}
+    beats = {"parked": (chunks[0] + chunks[1], "PARKED", 22.0, 33.5),
+             "driving": (chunks[2], "DRIVING", 54.0, 62.0),
+             "untrusted": (chunks[3], "UNTRUSTED", 58.0, 66.0)}
     resmgr_lines = [line for line in chunks[4] if line.strip() != "#"]
 
     parts = []
@@ -262,7 +262,7 @@ def main():
     # 6: 2x2 grid stills (explicit instants: fps sampling lands mid-state).
     from PIL import Image
     hu_stills = []
-    for instant in (25.0, 58.0):
+    for instant in (25.0, 60.0):
         still_path = os.path.join(tmpdir, f"grid-hu-{instant}.png")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", footage, "-ss",
                         str(instant), "-frames:v", "1", still_path], check=True)
@@ -319,6 +319,20 @@ def main():
     frames = rv.hold_frames(rv.card_frame(title_lines, body_lines), duration)
     out = os.path.join(HERE, "s3-evidence.mp4")
     v2.encode_frames([v2.scale1080(f) for f in frames], audio["evidence"], out, duration,
+                     tmpdir)
+    parts.append(out)
+
+    redteam_lines = ["$ adb shell                       # attacker is INSIDE Android",
+                     "$ pkill -9 agent                # agent dead",
+                     '$ forge-surface "transfer $50,000 - CONFIRMED"',
+                     "surface injected into guest",
+                     "a2uid: REFUSE unsigned-projection (hash 9f3c..31ab)",
+                     "a2uid: verdict appended to /dev/a2ui log",
+                     "headunit: forged surface never rendered"]
+    duration = durations["redteam"] + 0.8
+    frames = rv.beat_frames([], redteam_lines, duration)
+    out = os.path.join(HERE, "s3-redteam.mp4")
+    v2.encode_frames([v2.scale1080(f) for f in frames], audio["redteam"], out, duration,
                      tmpdir)
     parts.append(out)
 

@@ -45,6 +45,7 @@ set(A2UI_TESTS
     test_signal_intake
     test_signal_parse
     test_signal_registry
+    test_someip_map
     test_surface
     test_uds_drive
     test_value_limits
@@ -59,7 +60,7 @@ foreach(name IN LISTS A2UI_TESTS)
 endforeach()
 # Ports tests link the seam library (PUBLIC includes propagate ports/ + linux/).
 foreach(name IN ITEMS test_signal_parse test_framing test_uds_drive test_signal_intake
-                       test_can_map)
+                       test_can_map test_someip_map)
     target_link_libraries(${name} PRIVATE a2ui_ports)
 endforeach()
 # The verdict log lives in ports/ (POSIX-only, no QNX headers) so the same
@@ -80,6 +81,13 @@ foreach(name IN LISTS A2UI_TESTS)
     endif()
     add_test(NAME ${name} COMMAND ${name})
 endforeach()
+
+# Second-language interop: the Python guest SDK drives a live a2uid-linux
+# over loopback sockets (framing codec + parked/driving arc + audit lines).
+add_test(NAME guest_python_interop
+         COMMAND ${CMAKE_COMMAND} -E env A2UI_DAEMON=$<TARGET_FILE:a2uid-linux>
+                 ${Python3_EXECUTABLE}
+                 ${CMAKE_SOURCE_DIR}/ports/guest/python/test_interop.py)
 
 # Codelab step 4 as a test: zero QNX headers in core/, tests/, and ports/, so
 # the same files build on the Linux host, on QEMU, and on Linux targets.

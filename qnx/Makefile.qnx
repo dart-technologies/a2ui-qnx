@@ -38,6 +38,7 @@ CORE_OBJS = $(CORE_SRCS:.cc=.o)
 # the host tests cover.
 PORTS_SRCS = \
 	../ports/adapters/can_map.cc \
+	../ports/adapters/someip_map.cc \
 	../ports/signal_parse.cc \
 	../ports/framing.cc \
 	../ports/fd_stream.cc \

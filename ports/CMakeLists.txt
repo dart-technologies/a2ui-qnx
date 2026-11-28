@@ -5,6 +5,8 @@
 add_library(a2ui_ports STATIC
     adapters/can_map.cc
     adapters/can_map.h
+    adapters/someip_map.cc
+    adapters/someip_map.h
     signal_parse.cc
     signal_parse.h
     transaction_server.h
@@ -34,6 +36,27 @@ target_include_directories(a2ui_ports PUBLIC
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_executable(can_bridge adapters/can_bridge.cc)
     target_link_libraries(can_bridge PRIVATE a2ui_ports a2ui_core)
+endif()
+
+# someip_bridge/stub need vsomeip3: Linux targets with the library installed
+# (pkg-config; /usr/local/lib/pkgconfig may need PKG_CONFIG_PATH). Absent the
+# library the rule tests still run everywhere; the binaries just don't build.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(VSOMEIP QUIET vsomeip3)
+    endif()
+    if(VSOMEIP_FOUND)
+        foreach(target IN ITEMS someip_bridge someip_stub)
+            add_executable(${target} adapters/${target}.cc)
+            target_link_libraries(${target} PRIVATE a2ui_ports a2ui_core
+                                  ${VSOMEIP_LIBRARIES} pthread)
+            target_include_directories(${target} PRIVATE ${VSOMEIP_INCLUDE_DIRS})
+            target_link_directories(${target} PRIVATE ${VSOMEIP_LIBRARY_DIRS})
+        endforeach()
+    else()
+        message(STATUS "vsomeip3 not found: skipping someip_bridge/someip_stub")
+    endif()
 endif()
 
 # a2uid-linux: the Linux/AGL policy daemon.

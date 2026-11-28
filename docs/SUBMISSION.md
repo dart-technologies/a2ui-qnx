@@ -68,7 +68,7 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
 | Runs on QNX (QEMU x86_64) | Video splits + grid + resmgr; `demo/transcript.txt`; `images/boot-transcript.txt` |
 | RT isolation under AI load | `qnx/jitter_probe.cc`: FIFO watchdog vs flood; 0 missed, on the evidence card |
 | Split trust boundary | `core/signal_registry.*`: guest sends surfaces only; state resolves from `/dev/a2ui_signals`; client snapshots reject by default |
-| Audit trail + policy queries | `qnx/verdict_log.*` (JSONL, fsync/line, dumped on tape); `invoke` verb answers decisions without a surface |
+| Audit trail + policy queries | `ports/verdict_log.*` (JSONL, fsync/line, dumped on tape); `invoke` verb answers decisions without a surface |
 | Native message passing | `qnx/channel_server.cc`: `name_attach`, `MsgReceive`, `MsgReply` |
 | Resource manager | `qnx/resmgr_frontend.cc`: `resmgr_attach` as `/dev/a2ui` |
 | Portable policy | `core/`: restriction bitmask, GLANCEABLE set, ALLOW/CONFIRM/REFUSE |

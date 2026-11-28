@@ -12,7 +12,7 @@ Coupling map (measured 2026-11-27):
 | Component | Lines | OS needs | Portable? |
 |---|---|---|---|
 | core/ (engine) | ~all | C++17 STL, mutex, steady_clock | yes, as-is |
-| qnx/verdict_log | 141 | POSIX file append | yes (Linux/RTOS) |
+| ports/verdict_log | 141 | POSIX file append | yes (Linux/RTOS) |
 | qnx/channel_server | 91 | MsgReceive/MsgReply | no (QNX-only) |
 | qnx/resmgr_frontend | 327 | resmgr API | no (QNX-only) |
 | qnx/drive, probes | 764 | name_open, priorities, ClockCycles | no (tooling) |
@@ -70,15 +70,17 @@ guard inverts both: the OEM owns the catalog AND the policy module runs in
 the OEM's safety domain on the OEM's OS choice. Portability is the wedge —
 one module, every deployment, enforced below whatever the guest is.
 
-## Status (2026-11-27): S1/S2/S4 wired, QNX refactored onto shared seams
+## Status (2026-11-28): S1/S2/S4 wired, QNX re-verified on Linode
 
 - S1: `a2ui_ports` lib + this doc + docs/WIRE-SCHEMA.md (v1.0 contract).
 - S2: Linux UDS drive server + signal intake + `a2uid-linux` daemon; QNX
   channel/resmgr refactored onto the shared limits, error shapes, and
-  signal parser (behavior-neutral; QNX build needs Linode verify: no qcc
-  on this machine). 22/22 ctest green, incl. ASan+UBSan.
-- S3: intake protocol + `postSignalUpdate` adapter helper shipped; real
-  vehicle adapters (vSOMEIP/CAN/ADDW) remain per-program work.
+  signal parser. Linode SDP 8.0: daemons + 22/22 cross tests build clean
+  (-Werror); QEMU boot verdicts byte-identical to the taped transcript.
+  23/23 ctest green on host and Linux, incl. ASan+UBSan.
+- S3: intake protocol + `postSignalUpdate` helper + SocketCAN bring-up
+  scaffold (`ports/adapters/`, rule table + `can_bridge`, vcan-verified:
+  CAN bit flips drive verdicts). DBC mapping + vSOMEIP/ADDW per program.
 - S4: portable framing + fd-stream core shipped and tested; per-guest SDK
   bindings (AAOS Kotlin, AGL Qt/C++) still to do.
 - Not started: VxWorks shim (needs toolchain), per-OS probe ports.

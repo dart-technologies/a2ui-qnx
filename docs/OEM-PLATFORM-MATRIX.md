@@ -9,12 +9,12 @@ reported (reputable press), inferred (reference-design fit), unknown.
 | Group | Brands | Guest | Safety RTOS | Hypervisor | SoC | Fit |
 |---|---|---|---|---|---|---|
 | Volvo/Geely | Volvo, Polestar | AAOS (HaleyTek) | QNX (reported) | QNX Hyp (inferred) | Snapdragon (confirmed) | T1 reference |
-| GM Ultifi | Chevy, GMC, Cadillac, Buick | AAOS alongside | Red Hat IV-OS Linux (confirmed) | unknown | unknown | T2 — needs Linux backend |
-| Alliance | Renault, Nissan, Infiniti, Mitsu, Alpine | AAOS alliance-wide | unknown | unknown | Snapdragon Gen3 (confirmed, Megane) | T1-likely, unconfirmed |
+| GM Ultifi | Chevy, GMC, Cadillac, Buick | AAOS alongside | Red Hat IV-OS Linux (confirmed) | unknown (Digital Chassis ref) | Snapdragon Cockpit Gen3 (confirmed) | T2 — Linux backend fits |
+| Alliance | Renault, Nissan, Infiniti, Mitsu, Alpine | AAOS alliance-wide; Ampere SDV 2026 | unknown | unknown | Snapdragon Digital Chassis (confirmed) | T1-likely, unconfirmed |
 | Honda | Honda, Acura | AAOS+GAS | QNX (reported supplier) | unknown | Snapdragon (reported) | T1-likely |
-| Ford | Ford, Lincoln | AAOS (Panasonic DX) | QNX legacy/cluster | unknown | unknown | mixed, unconfirmed |
+| Ford | Ford, Lincoln | AAOS (Panasonic DX) | QNX legacy/cluster | unknown | Snapdragon (inferred via Panasonic) | mixed, unconfirmed |
 | Mazda | Mazda | Google built-in (CX-5 26) | unknown | unknown | unknown | AGL-guest case |
-| BYD | BYD | DiLink Android + Google | in-house | unknown | in-house | T3 at best, low prio |
+| BYD | BYD | dual-stack: DiLink AOSP + Google built-in (EU 25+) | in-house | unknown | Snapdragon 6xx (reported) | T3; DiLink takes the guest SDK |
 
 ## Key findings
 

@@ -36,6 +36,24 @@ display/mask/source required; source in delivered|disconnected|demo.
 Negative masks reject. Cap: 4 KiB each side. UDS senders get "ok\n" or
 "error: <reason>\n". Guests never hold this path.
 
+## Projection admission (v1.1 planned; v1.0 has no tokens on the wire)
+
+The display path admits only projections the daemon computed. Planned shape:
+
+- Issue: every `drive` reply carries `"token": {"id": N, "tag": H}` (tag =
+  FNV-1a over salt || id || projection bytes; see
+  `core/projection_registry.h`). The daemon holds the per-boot salt; guests
+  never see it.
+- Admit check: the renderer sends `{"op": "admit", "token": {...},
+  "projection": {...}}` and gets `{"admit": "allow"}` or `{"admit":
+  "unsigned-projection" | "projection-tampered", "reason": ...}`.
+- Renderer rule: render only `allow` projections. A renderer that cannot
+  reach the daemon fails closed (renders nothing new).
+
+Status: registry + token math shipped and unit-tested; the daemon-side
+`admit` verb and the AAOS renderer check are phase-2 work. Until they land,
+forgery refusal is daemon-side only (see PILOT-RUNBOOK §6).
+
 ## Backend parity rule
 
 Same request + same registry state = byte-identical reply on every

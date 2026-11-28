@@ -51,11 +51,11 @@ int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
     Transaction& txn = transactions()[ocb];
     if (!txn.computed) {
         txn.reply = a2ui::driveTransaction(txn.request, *g_ctx);
-        if (g_log != nullptr) {
-            g_log->append(txn.request, txn.reply);
-        }
         if (txn.reply.size() > a2ui::kMaxReplyBytes) {
             txn.reply = a2ui::replyTooLargeError();
+        }
+        if (g_log != nullptr) {
+            g_log->append(txn.request, txn.reply);  // what was sent
         }
         txn.computed = true;
         // A fresh reply always reads from zero: the writes that built the

@@ -81,8 +81,13 @@ one module, every deployment, enforced below whatever the guest is.
 - S3: intake protocol + `postSignalUpdate` helper + SocketCAN bring-up
   scaffold (`ports/adapters/`, rule table + `can_bridge`, vcan-verified:
   CAN bit flips drive verdicts). DBC mapping + vSOMEIP/ADDW per program.
-- S4: portable framing + fd-stream core shipped and tested; per-guest SDK
-  bindings (AAOS Kotlin, AGL Qt/C++) still to do.
+- S4: portable framing + fd-stream core shipped and tested, plus a Python
+  reference SDK (`ports/guest/python/`) proven against a live daemon under
+  ctest (`guest_python_interop`). AAOS Kotlin / AGL Qt bindings mirror it
+  (deferred: no JVM toolchain on the build host; low marginal proof).
+- S3b: SOME/IP rule table + `someip_bridge`/`someip_stub` (vsomeip3),
+  host-tested mapping, Linode loop e2e PASS (stub events flip drive
+  verdicts REFUSE/CONFIRM). vsomeip traps documented in adapters/README.
 - Not started: VxWorks shim (needs toolchain), per-OS probe ports.
 
 ## Phased plan (remaining)

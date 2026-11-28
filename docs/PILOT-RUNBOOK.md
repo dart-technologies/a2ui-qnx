@@ -81,10 +81,11 @@ Keep logs for the soak; they are the replay input for any disputed verdict.
   pilot phase 1, not a prerequisite.
 - Hypervisor transport: virtio-serial is designed (`docs/VIRTIO-DESIGN.md`)
   and unbuilt; channel + resmgr are proven, virtio is not.
-- Vehicle feed: SocketCAN bring-up scaffold shipped (`ports/adapters/`,
-  rule-table + `can_bridge`, vcan-verified end-to-end on Linux: CAN bit flips
-  drive verdicts). Programs replace the rule table with their DBC mapping;
-  vSOMEIP/SOME-IP and ADDW adapters remain per-program phase-2 work.
+- Vehicle feed: SocketCAN + SOME/IP bring-up scaffolds shipped
+  (`ports/adapters/`, rule tables + `can_bridge` + `someip_bridge`/stub;
+  both verified end-to-end on Linux: bus events flip drive verdicts).
+  Programs replace the rule tables with their DBC / service-catalog
+  mapping; ADDW adapters remain per-program phase-2 work.
 - ASIL: no assessment started; the decomposition memo is a phase-3
   deliverable, and nothing here claims a safety level.
 - Scale validation: the single-display soak is in the acceptance list; multi-week

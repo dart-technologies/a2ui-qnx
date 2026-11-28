@@ -70,14 +70,25 @@ guard inverts both: the OEM owns the catalog AND the policy module runs in
 the OEM's safety domain on the OEM's OS choice. Portability is the wedge —
 one module, every deployment, enforced below whatever the guest is.
 
-## Phased plan (rough, no commitments)
+## Status (2026-11-27): S1/S2/S4 wired, QNX refactored onto shared seams
 
-1. Package S1 (days): lib target + versioned wire-schema doc + guest-SDK
-   framing spec from VIRTIO-DESIGN.
-2. Linux backend for S2 (~1–2 wks): UDS/vsock daemon, same vectors green.
-3. First guest SDK (~1 wk each, thin): AAOS Kotlin stays the reference.
-4. Signal adapters per program need (vSOMEIP/CAN/ADDW).
-5. VxWorks shim when toolchain access exists; probes ported per OS.
+- S1: `a2ui_ports` lib + this doc + docs/WIRE-SCHEMA.md (v1.0 contract).
+- S2: Linux UDS drive server + signal intake + `a2uid-linux` daemon; QNX
+  channel/resmgr refactored onto the shared limits, error shapes, and
+  signal parser (behavior-neutral; QNX build needs Linode verify: no qcc
+  on this machine). 22/22 ctest green, incl. ASan+UBSan.
+- S3: intake protocol + `postSignalUpdate` adapter helper shipped; real
+  vehicle adapters (vSOMEIP/CAN/ADDW) remain per-program work.
+- S4: portable framing + fd-stream core shipped and tested; per-guest SDK
+  bindings (AAOS Kotlin, AGL Qt/C++) still to do.
+- Not started: VxWorks shim (needs toolchain), per-OS probe ports.
+
+## Phased plan (remaining)
+
+1. Guest SDK bindings (~1 wk each, thin): AAOS Kotlin is the reference.
+2. Signal adapters per program need (vSOMEIP/CAN/ADDW).
+3. VxWorks shim when toolchain access exists; probes ported per OS.
+4. QNX build + QEMU re-verify on Linode (mechanical Makefile changes).
 
 ## Open questions
 

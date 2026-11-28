@@ -1,0 +1,110 @@
+// Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
+// Loopback tests for the Linux signal intake: post updates over UDS
+// datagrams, verify acks and registry state.
+#include <stdio.h>
+#include <unistd.h>
+
+#include <string>
+#include <thread>
+
+#include "a2ui_test.h"
+#include "signal_intake.h"
+#include "signal_post.h"
+#include "signal_registry.h"
+
+using namespace a2ui;
+
+namespace {
+
+std::string socketPath() {
+    char buf[128];
+    snprintf(buf, sizeof(buf), "/tmp/a2ui-test-signals-%d.sock", static_cast<int>(getpid()));
+    return std::string(buf);
+}
+
+SignalRegistry* registry() {
+    static SignalRegistry registry;
+    return &registry;
+}
+
+void startIntake(const std::string& path) {
+    static bool started = false;
+    if (!started) {
+        started = true;
+        std::thread(ports::runSignalIntake, registry(), path).detach();
+        usleep(100000);  // let bind complete
+    }
+}
+
+ResolvedSignals resolveNow(const std::string& display) {
+    return registry()->resolve(display, 9000000000LL, false);
+}
+
+}  // namespace
+
+TEST(validUpdateAcksAndResolves) {
+    startIntake(socketPath());
+    std::string ack = ports::postSignalUpdate(
+        socketPath(), R"({"display":"driver","mask":0,"source":"delivered"})");
+    CHECK_EQ(ack, "ok\n");
+    ResolvedSignals resolved = resolveNow("driver");
+    CHECK_EQ(resolved.mask, 0);
+    CHECK(resolved.source == RestrictionsSource::Delivered);
+}
+
+TEST(disconnectedFailsClosed) {
+    startIntake(socketPath());
+    std::string ack = ports::postSignalUpdate(
+        socketPath(), R"({"display":"passenger","mask":0,"source":"disconnected"})");
+    CHECK_EQ(ack, "ok\n");
+    // Posted mask 0 is discarded: disconnect resolves fail-closed.
+    ResolvedSignals resolved = resolveNow("passenger");
+    CHECK(!resolved.trustworthy);
+    CHECK_EQ(resolved.mask, 0x1ff);
+}
+
+TEST(garbageLeavesRegistryUntouched) {
+    startIntake(socketPath());
+    CHECK_EQ(ports::postSignalUpdate(socketPath(), "not json").substr(0, 6), "error:");
+    CHECK_EQ(ports::postSignalUpdate(socketPath(), R"({"display":"ghost"})").substr(0, 6), "error:");
+    CHECK_EQ(ports::postSignalUpdate(socketPath(),
+                              R"({"display":"ghost","mask":-1,"source":"delivered"})")
+                 .substr(0, 6),
+             "error:");
+    ResolvedSignals resolved = resolveNow("ghost");
+    CHECK(resolved.source == RestrictionsSource::NeverDelivered);
+}
+
+TEST(oversizeNeverHitsTheWire) {
+    startIntake(socketPath());
+    // Client-side refusal: identical on every OS (macOS datagrams cap at
+    // 2048 B, so wire delivery of over-cap updates is OS-dependent).
+    CHECK(ports::postSignalUpdate(socketPath(), std::string(5000, 'x')).empty());
+}
+
+TEST(handlerRefusesOversizeDirectly) {
+    SignalRegistry local;
+    CHECK_EQ(ports::handleSignalDatagram(&local, std::string(5000, 'x')),
+             "error: update exceeds 4KiB\n");
+    CHECK(local.resolve("driver", 9000000000LL, false).source ==
+          RestrictionsSource::NeverDelivered);
+}
+
+TEST(handlerAckShapes) {
+    SignalRegistry local;
+    CHECK_EQ(ports::handleSignalDatagram(&local, "not json"), "error: malformed JSON\n");
+    CHECK_EQ(ports::handleSignalDatagram(&local, R"({"display":"d"})"),
+             "error: malformed update\n");
+    CHECK_EQ(ports::handleSignalDatagram(
+                 &local, R"({"display":"driver","mask":0,"source":"delivered"})"),
+             "ok\n");
+    ResolvedSignals resolved = local.resolve("driver", 9000000000LL, false);
+    CHECK_EQ(resolved.mask, 0);
+    CHECK(resolved.source == RestrictionsSource::Delivered);
+}
+
+TEST(unknownSocketTimesOut) {
+    CHECK(ports::postSignalUpdate("/tmp/a2ui-test-nowhere-9.sock", "{}").empty());
+}
+
+A2UI_TEST_MAIN()

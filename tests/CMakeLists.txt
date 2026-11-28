@@ -1,5 +1,17 @@
 # Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+# The conformance export needs PyYAML at build time. Fail fast with a hint
+# instead of a mid-build ModuleNotFoundError (a venv python usually has it).
+execute_process(
+    COMMAND ${Python3_EXECUTABLE} -c "import yaml"
+    RESULT_VARIABLE _yaml_missing
+    OUTPUT_QUIET ERROR_QUIET)
+if(_yaml_missing)
+    message(FATAL_ERROR
+        "Python3 (${Python3_EXECUTABLE}) has no PyYAML, needed to export "
+        "conformance vectors. Reconfigure with -DPython3_EXECUTABLE=<venv python> "
+        "or pip install pyyaml for that interpreter.")
+endif()
 
 # Conformance YAML -> JSON at build time (core/ stays JSON-only so the QNX
 # target needs no YAML parser). Reruns whenever the vectors change.
@@ -19,6 +31,7 @@ set(A2UI_TESTS
     test_action_class
     test_action_policy
     test_bounded_json
+    test_can_map
     test_component_type
     test_conformance_vectors
     test_corpus_vectors
@@ -45,13 +58,13 @@ foreach(name IN LISTS A2UI_TESTS)
     target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 endforeach()
 # Ports tests link the seam library (PUBLIC includes propagate ports/ + linux/).
-foreach(name IN ITEMS test_signal_parse test_framing test_uds_drive test_signal_intake)
+foreach(name IN ITEMS test_signal_parse test_framing test_uds_drive test_signal_intake
+                       test_can_map)
     target_link_libraries(${name} PRIVATE a2ui_ports)
 endforeach()
-# The verdict log lives in qnx/ (POSIX-only, no QNX headers) so the same
+# The verdict log lives in ports/ (POSIX-only, no QNX headers) so the same
 # implementation the daemon runs is what the host test exercises.
-target_sources(test_verdict_log PRIVATE ../qnx/verdict_log.cc)
-target_include_directories(test_verdict_log PRIVATE ../qnx)
+target_link_libraries(test_verdict_log PRIVATE a2ui_ports)
 
 # Corpus vectors live in the vendored tree (re-vendored with every pin move).
 add_dependencies(test_conformance_vectors conformance_json)

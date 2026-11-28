@@ -9,9 +9,6 @@
 #include <string>
 #include <thread>
 
-// verdict_log.h lives in qnx/ (POSIX-only, no QNX headers); the -I path is
-// wired in ports/CMakeLists.txt. Follow-up: move it under ports/ so the
-// packaging matches the portability.
 #include "verdict_log.h"
 
 // a2uid-linux: the Linux/AGL policy service. Same engine and flags as the QNX

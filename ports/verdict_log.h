@@ -6,6 +6,8 @@
 // headers) so the host unit tests exercise the real code. fsync per line:
 // slow enough to notice in benchmarks, correct enough for an audit trail.
 // Internally locked: the channel and resmgr threads share one instance.
+// Lives in ports/ (portable); the a2ui_qnx namespace marks it as the
+// daemon-layer type, shared by the QNX and Linux daemons.
 #include <mutex>
 #include <string>
 

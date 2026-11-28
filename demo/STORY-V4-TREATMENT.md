@@ -1,5 +1,10 @@
 # Story v4 treatment: show the differentiation, not just the guard
 
+> Implemented 2026-11-28 as `demo/render-sizzle-v4.py` (163.4 s) with changes:
+> no enterprise trim (headroom allowed), 7 chapter cards added, QR retargeted
+> to the codelab, title card reframed for Automotive. Cold-open voice is a
+> `say` placeholder pending the Dec 4 reset.
+
 ## Diagnosis (v3)
 
 v3 answers "why a guard?" (parked/driving splits, red-team, audit) but never

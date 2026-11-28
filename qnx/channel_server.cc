@@ -24,7 +24,7 @@ int runChannelServer(const a2ui::EndpointContext& ctx, VerdictLog* log) {
     printf("a2uid: channel '%s' open (chid %d)\n", kChannelName, attach->chid);
     fflush(stdout);
 
-    std::vector<char> receive(kMaxRequestBytes);
+    std::vector<char> receive(a2ui::kMaxRequestBytes);
     for (;;) {
         _msg_info info;
         int rcvid = MsgReceive(attach->chid, receive.data(), receive.size(), &info);
@@ -44,14 +44,14 @@ int runChannelServer(const a2ui::EndpointContext& ctx, VerdictLog* log) {
         // reject — the safe direction.)
         if (static_cast<std::size_t>(info.srcmsglen) > receive.size() ||
             static_cast<std::size_t>(info.msglen) > receive.size()) {
-            reply = "{\"error\":{\"category\":\"malformed\",\"message\":\"request exceeds 64KiB\"}}\n";
+            reply = a2ui::requestTooLargeError();
         } else {
             reply = a2ui::driveTransaction(std::string(receive.data(), info.msglen), ctx);
         }
         // >= : the reply goes out with a trailing NUL, so size+1 must fit the
         // client's 256 KiB buffer; == without the fix overflows by one.
-        if (reply.size() >= kMaxReplyBytes) {
-            reply = "{\"error\":{\"category\":\"integrity\",\"message\":\"reply exceeds 256KiB\"}}\n";
+        if (reply.size() >= a2ui::kMaxReplyBytes) {
+            reply = a2ui::replyTooLargeError();
         }
         if (log != nullptr) {
             log->append(std::string(receive.data(), info.msglen), reply);

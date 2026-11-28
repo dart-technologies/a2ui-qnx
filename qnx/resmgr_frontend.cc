@@ -16,6 +16,8 @@
 
 #include "bounded_json.h"
 #include "endpoint.h"
+#include "signal_parse.h"
+#include "transaction_server.h"
 
 namespace a2ui_qnx {
 namespace {
@@ -43,9 +45,7 @@ std::map<void*, Transaction>& transactions() {
     return txns;
 }
 
-constexpr std::size_t kMaxRequestBytes = 64 * 1024;
-constexpr std::size_t kMaxReplyBytes = 256 * 1024;
-
+// Limits resolve as a2ui:: constants from ports/transaction_server.h.
 int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
     auto* o = reinterpret_cast<iofunc_ocb_t*>(ocb);
     Transaction& txn = transactions()[ocb];
@@ -54,10 +54,8 @@ int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
         if (g_log != nullptr) {
             g_log->append(txn.request, txn.reply);
         }
-        if (txn.reply.size() > kMaxReplyBytes) {
-            txn.reply =
-                "{\"error\":{\"category\":\"integrity\","
-                "\"message\":\"reply exceeds 256KiB\"}}\n";
+        if (txn.reply.size() > a2ui::kMaxReplyBytes) {
+            txn.reply = a2ui::replyTooLargeError();
         }
         txn.computed = true;
         // A fresh reply always reads from zero: the writes that built the
@@ -104,7 +102,7 @@ int ioWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
         txn.reply.clear();
         txn.computed = false;
     }
-    if (txn.request.size() + nbytes > kMaxRequestBytes) {
+    if (txn.request.size() + nbytes > a2ui::kMaxRequestBytes) {
         return EFBIG;
     }
     std::string chunk(nbytes, '\0');
@@ -126,52 +124,8 @@ int closeOcb(resmgr_context_t* ctp, void* reserved, RESMGR_OCB_T* ocb) {
     return iofunc_close_ocb_default(ctp, reserved, reinterpret_cast<iofunc_ocb_t*>(ocb));
 }
 
-constexpr std::size_t kMaxSignalBytes = 4 * 1024;
-
-bool parseSignalUpdate(const a2ui::Json& wire, std::string& display, int& mask,
-                       a2ui::RestrictionsSource& source, int& maxString, int& maxItems,
-                       int& maxDepth, int64_t& staleNs) {
-    if (!wire.is_object() || !wire.contains("display") || !wire["display"].is_string() ||
-        !wire.contains("mask") || !wire["mask"].is_number_integer() ||
-        !wire.contains("source") || !wire["source"].is_string()) {
-        return false;
-    }
-    int rawMask = wire["mask"].get<int>();
-    if (rawMask < 0) {
-        return false;
-    }
-    const std::string& name = wire["source"].get<std::string>();
-    if (name == "delivered") {
-        source = a2ui::RestrictionsSource::Delivered;
-    } else if (name == "disconnected") {
-        source = a2ui::RestrictionsSource::Disconnected;
-    } else if (name == "demo") {
-        source = a2ui::RestrictionsSource::Demo;
-    } else {
-        return false;
-    }
-    auto optInt = [&](const char* key, int& out) {
-        if (!wire.contains(key)) {
-            out = 0;
-            return true;
-        }
-        if (!wire[key].is_number_integer()) {
-            return false;
-        }
-        out = wire[key].get<int>();
-        return true;
-    };
-    int staleMs = 0;
-    if (!optInt("maxString", maxString) || !optInt("maxItems", maxItems) ||
-        !optInt("maxDepth", maxDepth) || !optInt("maxStalenessMs", staleMs) || staleMs < 0) {
-        return false;
-    }
-    display = wire["display"].get<std::string>();
-    mask = rawMask;
-    staleNs = static_cast<int64_t>(staleMs) * 1000000;
-    return true;
-}
-
+// Signal cap and parser live in ports/ (transaction_server.h, signal_parse.h),
+// shared with the Linux intake.
 int64_t steadyNs() {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(
                std::chrono::steady_clock::now().time_since_epoch())
@@ -181,7 +135,7 @@ int64_t steadyNs() {
 int ioSignalWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
     auto* o = reinterpret_cast<iofunc_ocb_t*>(ocb);
     std::size_t nbytes = msg->i.nbytes;
-    if (nbytes > kMaxSignalBytes) {
+    if (nbytes > a2ui::kMaxSignalBytes) {
         return EINVAL;
     }
     int ignored = 0;
@@ -206,8 +160,8 @@ int ioSignalWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
     int64_t staleNs = 0;
     a2ui::RestrictionsSource source = a2ui::RestrictionsSource::NeverDelivered;
     if (g_registry == nullptr ||
-        !parseSignalUpdate(wire, display, mask, source, maxString, maxItems, maxDepth,
-                           staleNs)) {
+        !a2ui::parseSignalUpdate(wire, display, mask, source, maxString, maxItems, maxDepth,
+                               staleNs)) {
         return EINVAL;
     }
     g_registry->update(display, mask, source, maxString, maxItems, maxDepth, steadyNs(),

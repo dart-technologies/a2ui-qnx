@@ -9,13 +9,14 @@
 #include <string>
 
 #include "endpoint.h"
+#include "transaction_server.h"
 #include "verdict_log.h"
 
 namespace a2ui_qnx {
 
 constexpr const char* kChannelName = "a2ui";
-constexpr std::size_t kMaxRequestBytes = 64 * 1024;
-constexpr std::size_t kMaxReplyBytes = 256 * 1024;
+// Limits and error shapes live in ports/transaction_server.h, shared by every
+// backend. kMaxRequestBytes/kMaxReplyBytes resolve as a2ui:: constants.
 
 // Runs the channel server loop, resolving vehicle state per ctx.
 // Appends one audit line per transaction when log is non-null.

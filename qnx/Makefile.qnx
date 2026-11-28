@@ -9,7 +9,7 @@ QCC ?= qcc
 QFLAGS ?= -Vgcc_ntox86_64
 # gnu++17 (not strict c++17): the QNX binaries need POSIX-visible headers.
 CXXFLAGS ?= -O2 -Wall -Wextra -Werror -std=gnu++17
-INCLUDES = -I../core -I../third-party
+INCLUDES = -I../core -I../ports -I../third-party
 
 CORE_SRCS = \
 	../core/action_class.cc \
@@ -32,12 +32,24 @@ CORE_SRCS = \
 	../core/visible_tree.cc
 CORE_OBJS = $(CORE_SRCS:.cc=.o)
 
+# Portable seams shared with the Linux backend (signal parser, framing,
+# fd stream). Compiled for QNX so the resmgr intake links the same parser
+# the host tests cover.
+PORTS_SRCS = \
+	../ports/signal_parse.cc \
+	../ports/framing.cc \
+	../ports/fd_stream.cc \
+	../ports/linux/uds_server.cc \
+	../ports/linux/signal_intake.cc \
+	../ports/linux/signal_post.cc
+PORTS_OBJS = $(PORTS_SRCS:.cc=.o)
+
 TEST_SRCS = $(wildcard ../tests/test_*.cc)
 TEST_BINS = $(patsubst ../tests/%.cc,%,$(TEST_SRCS))
 
 all: a2uid a2ui-drive jitter_probe fault_probe
 
-libcore_qnx.a: $(CORE_OBJS)
+libcore_qnx.a: $(CORE_OBJS) $(PORTS_OBJS)
 	$(AR) rcs $@ $^
 
 a2uid: a2uid.cc channel_server.cc resmgr_frontend.cc verdict_log.o libcore_qnx.a
@@ -70,6 +82,6 @@ $(filter-out test_verdict_log,$(TEST_BINS)): %: ../tests/%.cc libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -f *.o ../core/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe fault_probe $(TEST_BINS)
+	rm -f *.o ../core/*.o ../ports/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe fault_probe $(TEST_BINS)
 
 .PHONY: all tests clean

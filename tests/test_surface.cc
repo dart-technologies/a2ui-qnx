@@ -124,6 +124,34 @@ TEST(unknownChildUnknownRootAndCyclesAreIntegrityErrors) {
     CHECK_THROWS_CATEGORY(loop.project("x"), ProtocolException, ProtocolCategory::Integrity);
 }
 
+TEST(diamondRepeatRejectsWithoutCycling) {
+    // Same child twice, no cycle, depth 2: only the repeat check fires (the
+    // depth cap would never trip here), so this pins repeat rejection itself.
+    Surface surface("s", "automotive");
+    surface.putComponent("root", propsWith({{"id", "root"},
+                                            {"component", "Column"},
+                                            {"children", Json::array({"a", "a"})}}));
+    surface.putComponent("a", propsWith({{"id", "a"}, {"component", "Text"}}));
+    CHECK_THROWS_CATEGORY(surface.project("root"), ProtocolException,
+                          ProtocolCategory::Integrity);
+}
+
+TEST(deepChainTripsTheDepthCap) {
+    Surface surface("s", "automotive");
+    constexpr int kChain = 70;  // over kMaxProjectionDepth (64)
+    for (int i = 0; i < kChain; ++i) {
+        std::string id = "n" + std::to_string(i);
+        std::string next = "n" + std::to_string(i + 1);
+        surface.putComponent(id, propsWith({{"id", id.c_str()},
+                                            {"component", "Column"},
+                                            {"children", Json::array({next})}}));
+    }
+    surface.putComponent("n" + std::to_string(kChain),
+                         propsWith({{"id", "leaf"}, {"component", "Text"}}));
+    CHECK_THROWS_CATEGORY(surface.project("n0"), ProtocolException,
+                          ProtocolCategory::Integrity);
+}
+
 TEST(outOfCatalogTypeIsCatalogError) {
     Surface surface("s", "automotive");
     surface.putComponent("t", propsWith({{"id", "t"}, {"component", "Frobnicate"}}));

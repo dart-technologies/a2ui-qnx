@@ -28,15 +28,18 @@ but overkill for kilobyte-scale verdict traffic and the hardest to validate).
 ```
 AAOS guest (untrusted)                QNX host (trusted)
 ─────────────────────                 ──────────────────
-A2UI agent surface ──┐
-                     ├─ a2ui-virtio client (new, thin) ── virtio-serial ──┐
-vehicle snapshot ────┘   framing + timeouts only, no policy               │
-                                                                          ▼
-                                                              a2uid virtio
-                                                              backend thread
-                                                              → driveTransaction()
-                                                                   │
-                                              verdicts ──────────────┘
+A2UI agent surface ─── a2ui-virtio client (new, thin) ── virtio-serial ──┐
+                         framing + timeouts only, no policy              │
+                                                                         ▼
+                                                             a2uid virtio
+                                                             backend thread
+                                                             → driveTransaction()
+                                                                  │
+                                             verdicts ──────────────┘
+
+Vehicle state NEVER crosses this port: restriction readings arrive over the
+trusted signal plane (`/dev/a2ui_signals`, same SignalRegistry the other
+seams resolve). A guest frame carrying `snapshot` is rejected as malformed.
 ```
 
 The backend thread joins the same process as the channel and resmgr seams;
@@ -49,23 +52,25 @@ messages.
 - Port name: `a2ui`. One outstanding request per open (same transaction
   semantics as `/dev/a2ui`); concurrent displays use separate opens.
 - Request: u32be length + request JSON (`surfaceId`, `version`, `catalogId`,
-  `components`, `dataModel`, `root`, `snapshot{mask, trustworthy, ...}`).
-- Reply: u32be length + response JSON (`projection`, `decisions`, `classes`,
-  `removed`) or `{"error": {"category", "message"}}`.
+  `components`, `dataModel`, `root`, `display`). No `snapshot` key: its
+  presence rejects (demo loopback is a daemon flag, never a guest right).
+- Reply: u32be length + response JSON (`display`, `mask`, `trustworthy`,
+  `source`, `projection`, `decisions`, `classes`, `removed`) or
+  `{"error": {"category", "message"}}`.
 - Timeouts (client-side): 250 ms per request; on timeout the renderer treats
-  the surface as untrusted (fail closed) and retries on the next snapshot.
+  the surface as untrusted (fail closed) and retries on the next signal.
 
 ## AAOS guest client (new, small)
 
 A thin Kotlin/Java module against the repo's `a2ui-model` types: builds the
-request from a projected surface + the display's `CarUxRestrictions` reading,
-frames it, and parses the reply. No policy code (policy stays QNX-side —
-that is the point). Integration notes for the OEM:
+surface-only request for its display, frames it, and parses the reply. No
+policy code and no state reporting (policy and state stay QNX-side — that
+is the point). Integration notes for the OEM:
 
 - Needs an SELinux rule for the virtio-serial port node (standard
   `allow appdomain` addition; file it with the BSP).
-- Display routing rides the existing `snapshot.display` field; one client
-  instance per display, each with its own restriction reader.
+- Display routing rides the top-level `display` field; one client instance
+  per display.
 
 ## Validation plan
 

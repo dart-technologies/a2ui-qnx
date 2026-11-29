@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 #include "display_binder.h"
 
+#include "protocol_exception.h"
+
 namespace a2ui {
 
 DisplayBinder::DisplayBinder(MessageProcessor& processor, std::string surfaceId,
@@ -9,7 +11,13 @@ DisplayBinder::DisplayBinder(MessageProcessor& processor, std::string surfaceId,
     : processor_(processor),
       surfaceId_(std::move(surfaceId)),
       reader_(std::move(reader)),
-      outcome_(std::move(outcome)) {}
+      outcome_(std::move(outcome)) {
+    // Fail fast at the boundary: every method below dereferences both, so an
+    // empty pointer here would be a segfault at decision time instead.
+    if (!reader_ || !outcome_) {
+        throw ProtocolException(ProtocolCategory::Integrity, "binder needs a reader and outcome");
+    }
+}
 
 std::optional<Decision> DisplayBinder::decisionFor(const Component& component) {
     if (!component.isInteractive()) {

@@ -1,3 +1,31 @@
+# Sizzle v4: "The safety guard for AI-designed dashboards" (163.4 s)
+
+Seven chapters with interstitial cards, a cold open that plays one request
+against fixed template cards vs the composed surface, the differentiation
+thesis as on-screen footers, an Automotive-framed title card, and a closing
+QR to the codelab. All v3 audio reused; only the cold-open line is new
+voice — a `say` placeholder until the Dec 4 ElevenLabs reset (swap
+`sizzle-audio/coldopen.mp3` and re-render). No enterprise trim was needed:
+163.4 s leaves headroom under 3:00.
+
+## v4 chapters
+
+| # | Chapter | Beats |
+|---|---|---|
+| 1 | THE REQUEST | cold open: fixed cards vs composed surface |
+| 2 | PARKED | title + problem contrast + parked split |
+| 3 | DRIVING | driving + untrusted splits |
+| 4 | ONE ENGINE | 2x2 grid + architecture loop |
+| 5 | PROOF | resmgr + enterprise + SO WHAT + evidence/audit |
+| 6 | UNDER ATTACK | red-team spike over frozen headunit |
+| 7 | BUILD IT | QR to the codelab |
+
+Build: `demo/render-sizzle-v4.py` (imports v3's frame builders; needs v3's
+cached audio + `say` for the cold open). Output
+`demo/a2ui-qnx-sizzle-v4.mp4` (gitignored).
+
+---
+
 # Sizzle v3: "Two screens, one decision" (under 3:00, 136.6 s)
 
 Automotive product cut: one Queens Center trip, told parked → driving.
@@ -20,7 +48,7 @@ drivers and OEMs.
 - Verdict rail: `demo/transcript.txt` — QEMU serial capture regenerated
   2026-11-25 after the `samsung_run` → `queens_run` source rename, plus
   the `jitter_probe` chunk (unused by the rails, cited on the evidence
-  card: 100Hz x 1000, 19.6k flood txns, max 1.1ms, 0 missed).
+  card: 100Hz x 1000, 19.4k flood txns, max 0.6ms, 0 missed).
 - Narration: all v1/v2 audio reused; five v3 lines are new
   (`demo/sizzle3-narration.txt`: grid 107 + sowhat 121 + cta 85 + arch 84
   + redteam 125 = 522 chars). No new TTS after the Dec-4 deferral:

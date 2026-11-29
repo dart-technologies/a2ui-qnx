@@ -1,0 +1,9 @@
+{
+  "unicast": "127.0.0.1",
+  "logging": {"level": "error", "console": "true"},
+  "applications": [{"name": "a2ui-stub", "id": "0x1313"}],
+  "services": [
+    {"service": "0x1234", "instance": "0x5678", "unreliable": "30509"}
+  ],
+  "routing": "a2ui-bridge"
+}

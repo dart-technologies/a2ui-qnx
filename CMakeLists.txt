@@ -13,4 +13,5 @@ add_compile_options(-Wall -Wextra -Werror)
 include(CTest)
 
 add_subdirectory(core)
+add_subdirectory(ports)
 add_subdirectory(tests)

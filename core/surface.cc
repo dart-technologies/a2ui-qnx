@@ -73,23 +73,23 @@ Surface::Surface(std::string surfaceId, std::string version, std::optional<std::
       sendDataModel_(sendDataModel) {}
 
 const Json* Surface::findComponent(const std::string& id) const {
-    for (const auto& [key, props] : components_) {
-        if (key == id) {
-            return &props;
-        }
+    auto it = index_.find(id);
+    if (it == index_.end()) {
+        return nullptr;
     }
-    return nullptr;
+    return &components_[it->second].second;
 }
 
 void Surface::putComponent(const std::string& id, const Json& props) {
-    for (auto& [key, existing] : components_) {
-        if (key == id) {
-            for (auto it = props.begin(); it != props.end(); ++it) {
-                existing[it.key()] = it.value();
-            }
-            return;
+    auto it = index_.find(id);
+    if (it != index_.end()) {
+        Json& existing = components_[it->second].second;
+        for (auto prop = props.begin(); prop != props.end(); ++prop) {
+            existing[prop.key()] = prop.value();
         }
+        return;
     }
+    index_[id] = components_.size();
     components_.emplace_back(id, props);
 }
 
@@ -149,13 +149,14 @@ Component Surface::project(const std::string& rootId) const {
         throw ProtocolException(ProtocolCategory::Integrity,
                                 "surface " + surfaceId_ + " has no component with id " + rootId);
     }
-    std::vector<std::string> seen;
+    std::unordered_set<std::string> seen;
     int expanded = 0;
     return projectOne(rootId, *root, seen, 1, expanded);
 }
 
 Component Surface::projectOne(const std::string& id, const Json& props,
-                              std::vector<std::string>& seen, int depth, int& expanded) const {
+                              std::unordered_set<std::string>& seen, int depth,
+                              int& expanded) const {
     if (depth > kMaxProjectionDepth) {
         throw ProtocolException(ProtocolCategory::Integrity,
                                 "component graph exceeds maximum depth " +
@@ -166,13 +167,13 @@ Component Surface::projectOne(const std::string& id, const Json& props,
                                 "component graph exceeds maximum size " +
                                     std::to_string(kMaxProjectedComponents));
     }
-    for (const std::string& seenId : seen) {
-        if (seenId == id) {
-            throw ProtocolException(ProtocolCategory::Integrity,
-                                    "component graph repeats or cycles through " + id);
-        }
+    // Repeat-or-cycle rejection, unchanged in meaning: projection is a
+    // strict tree, so any id seen twice anywhere in this projection rejects.
+    // (A set merely finds the repeat in O(1) instead of O(N).)
+    if (!seen.insert(id).second) {
+        throw ProtocolException(ProtocolCategory::Integrity,
+                                "component graph repeats or cycles through " + id);
     }
-    seen.push_back(id);
     ++expanded;
 
     std::string typeName = props.value("component", "");

@@ -9,11 +9,13 @@ QCC ?= qcc
 QFLAGS ?= -Vgcc_ntox86_64
 # gnu++17 (not strict c++17): the QNX binaries need POSIX-visible headers.
 CXXFLAGS ?= -O2 -Wall -Wextra -Werror -std=gnu++17
-INCLUDES = -I../core -I../third-party
+INCLUDES = -I../core -I../ports -I../third-party
 
 CORE_SRCS = \
 	../core/action_class.cc \
+	../core/action_registry.cc \
 	../core/action_policy.cc \
+	../core/bounded_json.cc \
 	../core/component.cc \
 	../core/component_type.cc \
 	../core/display_binder.cc \
@@ -22,19 +24,36 @@ CORE_SRCS = \
 	../core/message.cc \
 	../core/message_processor.cc \
 	../core/pruner.cc \
+	../core/projection_registry.cc \
 	../core/restriction_policy.cc \
+	../core/signal_registry.cc \
 	../core/surface.cc \
 	../core/text_util.cc \
 	../core/value_limits.cc \
 	../core/visible_tree.cc
 CORE_OBJS = $(CORE_SRCS:.cc=.o)
 
+# Portable seams shared with the Linux backend (signal parser, framing,
+# fd stream). Compiled for QNX so the resmgr intake links the same parser
+# the host tests cover.
+PORTS_SRCS = \
+	../ports/adapters/can_map.cc \
+	../ports/adapters/someip_map.cc \
+	../ports/signal_parse.cc \
+	../ports/framing.cc \
+	../ports/fd_stream.cc \
+	../ports/linux/uds_server.cc \
+	../ports/linux/signal_intake.cc \
+	../ports/linux/signal_post.cc \
+	../ports/verdict_log.cc
+PORTS_OBJS = $(PORTS_SRCS:.cc=.o)
+
 TEST_SRCS = $(wildcard ../tests/test_*.cc)
 TEST_BINS = $(patsubst ../tests/%.cc,%,$(TEST_SRCS))
 
-all: a2uid a2ui-drive jitter_probe
+all: a2uid a2ui-drive jitter_probe fault_probe
 
-libcore_qnx.a: $(CORE_OBJS)
+libcore_qnx.a: $(CORE_OBJS) $(PORTS_OBJS)
 	$(AR) rcs $@ $^
 
 a2uid: a2uid.cc channel_server.cc resmgr_frontend.cc libcore_qnx.a
@@ -46,16 +65,26 @@ a2ui-drive: drive.cc
 jitter_probe: jitter_probe.cc libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
 
+fault_probe: fault_probe.cc
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+
+# test_verdict_log needs the ports include for verdict_log.h (now in libcore).
+test_verdict_log: ../tests/test_verdict_log.cc libcore_qnx.a
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I. -I../tests -o $@ $^
+
 # Same test files as the host build, cross-compiled for QEMU.
+# (filter-out keeps the generic pattern from also matching test_verdict_log.)
 tests: libcore_qnx.a $(TEST_BINS)
 
-$(TEST_BINS): %: ../tests/%.cc libcore_qnx.a
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I../tests -o $@ $^
+# -lsocket: QNX keeps socket APIs out of libc; the UDS loopback tests need it
+# (harmless for tests that pull no socket objects).
+$(filter-out test_verdict_log,$(TEST_BINS)): %: ../tests/%.cc libcore_qnx.a
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I../tests -I../ports/linux -I../ports/adapters -o $@ $^ -lsocket
 
 %.o: %.cc
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -f *.o ../core/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe $(TEST_BINS)
+	rm -f *.o ../core/*.o ../ports/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe fault_probe $(TEST_BINS)
 
 .PHONY: all tests clean

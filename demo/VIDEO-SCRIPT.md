@@ -32,7 +32,8 @@ you get glances — and dangerous actions don't get a dialog, they get a refusal
 ### 0:30–1:15 — Parked (console, mask 0x0)
 
 ```
-$ a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust yes
+$ a2ui-drive --signal --display driver --mask 0 --source delivered
+$ a2ui-drive --scenario nyc_qnx_concierge
 surface: queens_run (Text, Image, Row, Button, Video, TextField)
 mask=0x0 BASELINE trusted
 projection: Text, Image, Row, Button, Video, TextField
@@ -49,7 +50,8 @@ actions always confirm when the car allows asking at all."
 ### 1:15–2:00 — Driving (console, mask 0x1ff)
 
 ```
-$ a2ui-drive --scenario nyc_qnx_concierge --mask 1ff --trust yes
+$ a2ui-drive --signal --display driver --mask 1ff --source delivered
+$ a2ui-drive --scenario nyc_qnx_concierge
 mask=0x1ff FULLY_RESTRICTED trusted
 projection: Text, Row, Button
   pruned: Image Video TextField
@@ -67,8 +69,9 @@ at speed is a second glance."
 ### 2:00–2:20 — Untrusted reading (console, trust no)
 
 ```
-$ a2ui-drive --scenario nyc_qnx_concierge --mask 0 --trust no
-mask=0x0 UNTRUSTED -> fail-closed, decided as 0x1ff
+$ a2ui-drive --signal --display driver --mask 0 --source disconnected
+$ a2ui-drive --scenario nyc_qnx_concierge
+mask=0x1ff UNTRUSTED (fail-closed)
 projection: Text, Row, Button
   pruned: Image Video TextField
   mute     -> ALLOW    (SAFE: the video yields to audio, which is not visual)
@@ -82,7 +85,8 @@ projection as driving, same verdicts, different reason."
 ### 2:20–2:40 — Second seam (console, resmgr)
 
 ```
-$ a2ui-drive --scenario nyc_qnx_concierge --mask 1ff --trust yes --via /dev/a2ui
+$ a2ui-drive --signal --display driver --mask 1ff --source delivered
+$ a2ui-drive --scenario nyc_qnx_concierge --via /dev/a2ui
 mask=0x1ff FULLY_RESTRICTED trusted
 projection: Text, Row, Button
   pruned: Image Video TextField

@@ -7,6 +7,8 @@
 - `a2uid`: both seams in one process (channel on main, resmgr on a thread).
 - `a2ui-drive`: the demo client (`--scenario/--mask/--trust/--via`); prints
   the VIDEO-SCRIPT transcript. Client-only: needs just nlohmann/json.
+- `jitter_probe`: boot-time RT isolation evidence (SCHED_FIFO watchdog vs
+  `driveTransaction` flood); numbers land in `demo/transcript.txt`.
 - `Makefile.qnx`: qcc cross builds (`a2uid`, `a2ui-drive`, `tests`).
 
 Both seams call `core/endpoint.h:driveTransaction` — no policy logic here.

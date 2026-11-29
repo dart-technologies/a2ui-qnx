@@ -269,6 +269,25 @@ TEST(voiceAmbiguityRunsNothing) {
     CHECK_EQ(sink->calls, 0);
 }
 
+TEST(displayBinderRejectsNullReaderOrOutcome) {
+    MessageProcessor processor = makeProcessor();
+    auto reader = std::make_shared<FakeReader>();
+    auto outcome = std::make_shared<FakeOutcome>();
+    bool threwReader = false, threwOutcome = false;
+    try {
+        DisplayBinder binder(processor, "s", nullptr, outcome);
+    } catch (const ProtocolException& e) {
+        threwReader = e.category() == ProtocolCategory::Integrity;
+    }
+    try {
+        DisplayBinder binder(processor, "s", reader, nullptr);
+    } catch (const ProtocolException& e) {
+        threwOutcome = e.category() == ProtocolCategory::Integrity;
+    }
+    CHECK(threwReader);
+    CHECK(threwOutcome);
+}
+
 TEST(displayBinderRereadsLiveState) {
     MessageProcessor processor = makeProcessor();
     auto reader = std::make_shared<FakeReader>();

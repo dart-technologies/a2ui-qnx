@@ -72,6 +72,12 @@ TEST(truncateKeepsEmojiWhole) {
     CHECK_EQ(truncateUtf8("abc", 0), "");
 }
 
+TEST(trimAsciiStripsAllControlBytes) {
+    CHECK_EQ(trimAscii("  padded\t"), "padded");
+    CHECK_EQ(trimAscii("\x01\x02mid\x03\x04"), "mid");
+    CHECK_EQ(trimAscii("clean"), "clean");
+}
+
 TEST(agentVoicePhraseIsClampedToTheVehicleBudget) {
     Component::Builder button(ComponentType::Button);
     button.setId("b")

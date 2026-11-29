@@ -35,7 +35,7 @@
   <g>
     <rect x="140" y="580" width="380" height="200" rx="6" fill="none" stroke="#ffbe5b" stroke-width="3"/>
     <text x="330" y="656" font-size="30" fill="#ffbe5b" text-anchor="middle">VEHICLE SIGNALS</text>
-    <text x="330" y="700" font-size="22" fill="#8f8f8b" text-anchor="middle">mask + trust</text>
+    <text x="330" y="700" font-size="22" fill="#8f8f8b" text-anchor="middle">trusted readings</text>
   </g>
   <g>
     <rect x="770" y="560" width="380" height="240" rx="6" fill="none" stroke="#ff443a" stroke-width="4"/>
@@ -57,7 +57,7 @@
     <path id="flow4" d="M1150,740 L1400,740"/>
   </g>
   <g font-size="20" fill="#8f8f8b">
-    <text x="465" y="408" text-anchor="middle">surface + snapshot</text>
+    <text x="465" y="408" text-anchor="middle">surface only</text>
     <text x="560" y="664">mask + trust</text>
     <text x="1355" y="540">projection + verdicts</text>
     <text x="1210" y="774">audit trail</text>

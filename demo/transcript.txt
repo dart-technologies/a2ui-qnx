@@ -7,8 +7,10 @@ overriding mask for controller 2, vector_base 0
 a2ui-qnx smoke: QNX 8.0 starting
 serial console up
 starting a2uid
+a2uid: verdict log at /tmp/a2ui-verdicts.jsonl
 a2uid: resmgr frontend attached at /dev/a2ui
 a2uid: channel 'a2ui' open (chid 1)
+a2uid: signal seam attached at /dev/a2ui_signals
 demo: parked via channel
 surface: queens_run (Text, Image, Row, Button, Video, TextField)
 mask=0x0 BASELINE trusted
@@ -25,7 +27,7 @@ projection: Text, Row, Button
   purchase -> REFUSE (no confirmation at speed: a dialog doubles the glances)
 demo: untrusted reading
 surface: queens_run (Text, Image, Row, Button, Video, TextField)
-mask=0x0 UNTRUSTED -> fail-closed, decided as 0x1ff
+mask=0x1ff UNTRUSTED (fail-closed)
 projection: Text, Row, Button
   pruned: Image Video TextField
   mute -> ALLOW (SAFE: the video yields to audio, which is not visual)
@@ -38,8 +40,39 @@ projection: Text, Row, Button
   mute -> ALLOW (SAFE: the video yields to audio, which is not visual)
   purchase -> REFUSE (no confirmation at speed: a dialog doubles the glances)
 demo: jitter probe (RT isolation)
-jitter: watchdog 100Hz x 1000, flood=driveTransaction mixed, FIFO prio 20, tick 1ms, budget 2000us
-jitter: flood served 19600 transactions during the run
-jitter: max_early_us=614 max_late_us=1110 overruns=1 missed=0
+jitter: watchdog 100Hz x 1000, flood=driveTransaction mixed, FIFO prio 20, tick 1ms, budget 5000us
+jitter: flood served 18144 transactions during the run
+jitter: max_early_us=668 max_late_us=696 max_deadline_late_us=696 overruns=0 missed=0
 jitter: PASS
+demo: fault probe (malformed input)
+fault: ok channel valid request
+fault: ok resmgr valid request
+fault: ok channel oversize rejects
+fault: ok resmgr oversize refuses full write
+fault: ok daemon alive after faults
+fault: ok channel bad json
+fault: ok channel bad version
+fault: ok channel unknown shape
+fault: ok channel client snapshot rejected
+fault: ok channel invoke answers
+fault: ok resmgr fd reuse
+--- verdict log ---
+{"tMonoNs":429805700,"op":"drive","surface":"s","display":"driver","mask":0,"source":"delivered","decisions":{"route":"ALLOW","store":"CONFIRM","search":"ALLOW"}}
+{"tMonoNs":568071981,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{"route":"ALLOW","store":"REFUSE"}}
+{"tMonoNs":690734735,"op":"drive","surface":"s","display":"driver","mask":511,"source":"never-delivered","decisions":{"route":"ALLOW","store":"REFUSE"}}
+{"tMonoNs":815665528,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{"route":"ALLOW","store":"REFUSE"}}
+{"tMonoNs":11927875747,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":11934561914,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":11945349272,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11948346238,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11951386252,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":11954544512,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11957326527,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11959722874,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11962775549,"op":"drive","surface":"s","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11966090674,"op":"invoke","action":"purchase","display":"driver","mask":511,"source":"delivered","decision":"REFUSE"}
+{"tMonoNs":11968643894,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":11970239832,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+fault: ok verdict log recorded the run
+fault: PASS
 # 

@@ -47,7 +47,7 @@ Design properties that matter to a safety case:
 
 ## 3. What is proven (not slides)
 
-- Policy + protocol + model ported to portable C++17; **107 tests green on
+- Policy + protocol + model ported to portable C++17; **143 tests green on
   Linux and on QEMU** (QNX 8.0, TCG), including replay of 12 upstream
   conformance cases and 18 use-case corpus cases.
 - Two QNX-native seams — channel IPC and `/dev/a2ui` resmgr — verified

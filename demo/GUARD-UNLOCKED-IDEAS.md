@@ -19,6 +19,11 @@ is untouched, and the demo replays it from `/dev/a2ui` on the projector.
 Why it lands: every other guard story is a claim; this one is a failed attack,
 live. Nothing on Android alone can survive its own compromise.
 
+Status: spiked 2026-11-26 — `core/projection_registry.{h,cc}` +
+`tests/test_projection_registry.cc` (5 tests) implement issue/admit with the
+demo vector (`61be..fdd2`) shown in the sizzle red-team beat. Headunit-side
+admission enforcement is still a pilot gap (see PILOT-RUNBOOK §6).
+
 ## 2. Passenger screen vs driver screen
 
 Visual: two headunits side by side — driver cluster and passenger display —

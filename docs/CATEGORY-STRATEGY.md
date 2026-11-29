@@ -45,16 +45,19 @@ service projects safe surfaces and decides actions per display.
 | 3. Impact | Strongest story: driver distraction is the auto industry's sharpest software problem; deterministic, fail-closed decisions are why QNX wins it | Must say why QNX specifically, not Linux + a policy file: bounded IPC latency, isolation, safety lineage |
 | 4. Innovation | Good: AI concierge that provably degrades (CONFIRM→REFUSE) with vehicle state | Crowded: every auto entry claims AI; the verdict log is the differentiator |
 
-## Decision rule (submission day)
+## Decision: Automotive & Mobility (final, 2026-11-28)
 
-- Default to **5** if the `qcc` build + QEMU drive is green: eligibility is
-  airtight and criterion 1 carries us.
-- Switch to **2** if the video lands as a product story (concierge trip plays
-  end-to-end) AND we can state the why-QNX sentence without hand-waving.
-  Criterion 3 is the tiebreaker: whichever framing makes the sharper
-  specific-market case wins.
-- Never split the difference in one submission: pick the framing whose weakest
-  criterion scores higher.
+Enter **Category 2**. Ports is too narrow and not exciting enough: it scores
+the port, while Automotive scores the product — the concierge trip, the
+OEM case, and the QNX differentiation story the demo now carries. The qcc
+build + QEMU drive is green (re-verified post-refactor 2026-11-28), so
+criterion 1 travels with us into Automotive rather than anchoring a Ports
+entry. The analysis below stays as the rationale record.
+
+Retired rule (kept for history): default to 5 on a green QEMU drive, switch
+to 2 if the video lands as a product story AND the why-QNX sentence holds
+without hand-waving. Both conditions held, and the product framing won on
+criterion 3 (sharper specific-market case).
 
 ## Two-submission option (flagged, not planned)
 

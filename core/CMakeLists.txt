@@ -5,6 +5,10 @@ add_library(a2ui_core STATIC
     action_class.h
     action_policy.cc
     action_policy.h
+    action_registry.cc
+    action_registry.h
+    bounded_json.cc
+    bounded_json.h
     component.cc
     component.h
     component_type.cc
@@ -24,8 +28,12 @@ add_library(a2ui_core STATIC
     protocol_versions.h
     pruner.cc
     pruner.h
+    projection_registry.cc
+    projection_registry.h
     restriction_policy.cc
     restriction_policy.h
+    signal_registry.cc
+    signal_registry.h
     text_util.cc
     text_util.h
     surface.cc

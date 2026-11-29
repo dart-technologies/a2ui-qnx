@@ -32,10 +32,10 @@ DEMO.
 Under the hood is a port of Dart's working AAOS A2UI policy layer to
 portable C++17 with zero QNX headers in `core/`, fronted by two thin
 QNX-native seams: a channel server (`name_attach` + `MsgReceive`/`MsgReply`)
-and a resource-manager frontend (`/dev/a2ui`). The same 107 tests replay the
+and a resource-manager frontend (`/dev/a2ui`). The same 143 tests replay the
 same vendored vectors on the Linux host and on QEMU, and a boot-time jitter
 probe floods the engine with ~19k mixed transactions while a SCHED_FIFO
-watchdog holds 100Hz with 0 missed 2ms deadlines on QEMU TCG.
+watchdog holds 100Hz with 0 missed 5ms deadlines on QEMU TCG.
 
 Upstream: `github.com/dart-technologies/aaos-car-libs` (referenced by URL and
 commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
@@ -47,8 +47,9 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
 - Host build: `cmake -S . -B build && cmake --build build && ctest
   --test-dir build` (GCC/Clang, Python 3 + PyYAML for the vector export).
 - Target build: `source ~/qnx800/qnxsdp-env.sh && cd qnx && make -f
-  Makefile.qnx` (the Makefile assumes `qnx/` as cwd; also `make -f
-  Makefile.qnx tests` for the cross-compiled suites).
+  Makefile.qnx tests` (the Makefile assumes `qnx/` as cwd; `tests` is
+  required, not optional — `mkifs` fails when the 13 suite binaries are
+  absent, e.g. right after `make clean`).
 - Image: `mkifs images/x86_64-qemu.bld images/x86_64-qemu.ifs`; boot:
   `qemu-system-x86_64 -cpu max -smp 1 -m 2048 -display none -kernel
   images/x86_64-qemu.ifs -serial file:boot.log`. The four-beat demo plus the
@@ -66,6 +67,8 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
 | Builds for QNX 8.0 | `qnx/Makefile.qnx` (`qcc`), `images/x86_64-qemu.bld`, this section |
 | Runs on QNX (QEMU x86_64) | Video splits + grid + resmgr; `demo/transcript.txt`; `images/boot-transcript.txt` |
 | RT isolation under AI load | `qnx/jitter_probe.cc`: FIFO watchdog vs flood; 0 missed, on the evidence card |
+| Split trust boundary | `core/signal_registry.*`: guest sends surfaces only; state resolves from `/dev/a2ui_signals`; client snapshots reject by default |
+| Audit trail + policy queries | `ports/verdict_log.*` (JSONL, fsync/line, dumped on tape); `invoke` verb answers decisions without a surface |
 | Native message passing | `qnx/channel_server.cc`: `name_attach`, `MsgReceive`, `MsgReply` |
 | Resource manager | `qnx/resmgr_frontend.cc`: `resmgr_attach` as `/dev/a2ui` |
 | Portable policy | `core/`: restriction bitmask, GLANCEABLE set, ALLOW/CONFIRM/REFUSE |

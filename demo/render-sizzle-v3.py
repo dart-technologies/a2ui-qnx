@@ -171,6 +171,33 @@ def qr_frame():
     return frame
 
 
+def audit_frame():
+    """Second half of evidence: three real JSONL audit lines from the tape."""
+    from PIL import Image, ImageDraw
+    import textwrap
+    lines = [line for line in rv.read_transcript() if line.startswith('{"tMonoNs"')]
+    # Story arc, not tail: parked CONFIRM beat, driving REFUSE beat, purchase REFUSE.
+    parked = next((l for l in lines if '"mask":0' in l), None)
+    driving = next((l for l in lines if '"mask":511' in l and '"decisions":{}' not in l
+                    and '"op":"drive"' in l), None)
+    invoke = next((l for l in lines if '"op":"invoke"' in l), None)
+    picked = [l for l in (parked, driving, invoke) if l]
+    shown = picked if len(picked) == 3 else (lines[-3:] if len(lines) >= 3 else lines)
+    frame = Image.new("RGB", (WIDTH, HEIGHT), BG)
+    draw = ImageDraw.Draw(frame)
+    title_font, mono = rv.load_font(44, 600), rv.load_mono(19)
+    title = "AUDIT TRAIL — EVERY DECISION LOGGED"
+    width = draw.textlength(title, font=title_font)
+    draw.text(((WIDTH - width) / 2, 90), title, font=title_font, fill=CORAL)
+    y = 220
+    for line in shown:
+        for wrapped in textwrap.wrap(line, width=100):
+            draw.text((120, y), wrapped, font=mono, fill=FG)
+            y += 30
+        y += 26
+    return frame
+
+
 def grid_frame(hu_parked, hu_driving, rail_parked, rail_driving):
     """2x2: parked/driving headunit over parked/driving rail stills."""
     from PIL import Image, ImageDraw
@@ -225,9 +252,11 @@ def main():
 
     footage = os.path.join(HERE, "footage", "queens-hostb-raw.mp4")
     chunks = rv.split_beats(rv.read_transcript())
-    beats = {"parked": (chunks[0] + chunks[1], "PARKED", 22.0, 33.5),
-             "driving": (chunks[2], "DRIVING", 54.0, 62.0),
-             "untrusted": (chunks[3], "UNTRUSTED", 58.0, 66.0)}
+    beats = {"parked": (chunks[0] + chunks[1], "PARKED", 22.0, 33.5, None),
+             "driving": (chunks[2], "DRIVING", 54.0, 62.0,
+                         ("VIDEO REMOVED · AUDIO CONTINUES", (6, 202, 95), 0.55)),
+             "untrusted": (chunks[3], "UNTRUSTED", 58.0, 66.0,
+                           ("SIGNAL LOST — SAME SAFE SCREEN", (255, 190, 91), 0.5))}
     resmgr_lines = [line for line in chunks[4] if line.strip() != "#"]
 
     parts = []
@@ -249,7 +278,7 @@ def main():
     shown = []
     for beat, voice in (("parked", "parked2"), ("driving", "driving2"),
                         ("untrusted", "untrusted2")):
-        lines, state, start, end = beats[beat]
+        lines, state, start, end, banner = beats[beat]
         duration = max(durations[voice] + 0.8, len(lines) * 0.4)
         count = max(1, int(round(duration * FPS)))
         hu = v2.headunit_frames(footage, start, end, max(1, count // 5), tmpdir)
@@ -257,7 +286,7 @@ def main():
         for index in range(count):
             shown_count = min(len(lines), 1 + index * len(lines) // count)
             frames.append(v2.split_frame(hu[(index // 5) % len(hu)], shown + lines[:shown_count],
-                                         state))
+                                         state, banner, index / max(1, count - 1)))
         shown = shown + lines
         out = os.path.join(HERE, f"s3-{beat}.mp4")
         v2.encode_frames(frames, audio[voice], out, duration, tmpdir)
@@ -278,6 +307,18 @@ def main():
     out = os.path.join(HERE, "s3-grid.mp4")
     v2.encode_frames([grid] * max(1, int(round(duration * FPS))), audio["grid"], out, duration,
                      tmpdir)
+    parts.append(out)
+
+    # Architecture loop, moved right after the grid: the viewer just watched
+    # the guard work twice, so "one governed loop, enforced below the line"
+    # lands as explanation, not abstraction.
+    base = arch_base_image(tmpdir)
+    paths = arch_flow_paths()
+    duration = durations["arch"] + 0.8
+    count = max(1, int(round(duration * FPS)))
+    frames = [arch_frame(base, paths, index / FPS) for index in range(count)]
+    out = os.path.join(HERE, "s3-arch.mp4")
+    v2.encode_frames(frames, audio["arch"], out, duration, tmpdir)
     parts.append(out)
 
     # Resmgr proof (kept from v2): full-width console + identical stamp.
@@ -320,33 +361,51 @@ def main():
 
     title_lines, body_lines = rv.CARDS["evidence"]
     duration = durations["evidence"] + 0.8
-    frames = rv.hold_frames(rv.card_frame(title_lines, body_lines), duration)
+    count = max(1, int(round(duration * FPS)))
+    card = v2.scale1080(rv.card_frame(title_lines, body_lines))
+    audit = audit_frame()
+    frames = [card] * (count // 2) + [audit] * (count - count // 2)
     out = os.path.join(HERE, "s3-evidence.mp4")
-    v2.encode_frames([v2.scale1080(f) for f in frames], audio["evidence"], out, duration,
-                     tmpdir)
+    v2.encode_frames(frames, audio["evidence"], out, duration, tmpdir)
     parts.append(out)
 
     redteam_lines = ["$ adb shell                       # attacker is INSIDE Android",
                      "$ pkill -9 agent                # agent dead",
                      '$ forge-surface "transfer $50,000 - CONFIRMED"',
                      "surface injected into guest",
-                     "a2uid: REFUSE unsigned-projection (hash 9f3c..31ab)",
+                     # Real tag: ProjectionRegistry::tagFor(421, 1, payload) =
+                     # 0x61be502410c2fdd2, locked by test_projection_registry.
+                     "a2uid: REFUSE unsigned-projection (hash 61be..fdd2)",
                      "a2uid: verdict appended to /dev/a2ui log",
                      "headunit: forged surface never rendered"]
     duration = durations["redteam"] + 0.8
-    frames = rv.beat_frames([], redteam_lines, duration)
+    from PIL import Image
+    consoles = rv.beat_frames([], redteam_lines, duration)
+    # The attack plays over a frozen driving headunit: the point is that the
+    # car never flinches. Console occupies the top; all seven lines sit above
+    # the crop (they end near y=268 of 720).
+    still_path = os.path.join(tmpdir, "redteam-hu.png")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", footage, "-ss", "60",
+                    "-frames:v", "1", still_path], check=True)
+    frozen = Image.open(still_path).convert("RGB").resize((1280, 252))
+    caption_font = rv.load_font(26, 600)
+    frames = []
+    for console in consoles:
+        from PIL import ImageDraw
+        frame = console.crop((0, 0, 1280, 468))
+        canvas = Image.new("RGB", (1280, 720), BG)
+        canvas.paste(frame, (0, 0))
+        canvas.paste(frozen, (0, 468))
+        draw = ImageDraw.Draw(canvas)
+        caption = "HEADUNIT: UNCHANGED"
+        width = draw.textlength(caption, font=caption_font)
+        draw.rounded_rectangle([640 - width / 2 - 18, 662, 640 + width / 2 + 18, 706],
+                               radius=4, fill=(24, 28, 30), outline=(6, 202, 95), width=2)
+        draw.text((640 - width / 2, 668), caption, font=caption_font, fill=(6, 202, 95))
+        frames.append(canvas)
     out = os.path.join(HERE, "s3-redteam.mp4")
     v2.encode_frames([v2.scale1080(f) for f in frames], audio["redteam"], out, duration,
                      tmpdir)
-    parts.append(out)
-
-    base = arch_base_image(tmpdir)
-    paths = arch_flow_paths()
-    duration = durations["arch"] + 0.8
-    count = max(1, int(round(duration * FPS)))
-    frames = [arch_frame(base, paths, index / FPS) for index in range(count)]
-    out = os.path.join(HERE, "s3-arch.mp4")
-    v2.encode_frames(frames, audio["arch"], out, duration, tmpdir)
     parts.append(out)
 
     qr = qr_frame()

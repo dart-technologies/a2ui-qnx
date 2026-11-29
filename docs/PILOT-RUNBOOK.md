@@ -23,9 +23,9 @@ pack: prerequisites, integration steps, acceptance tests, and support.
    invocation in `docs/SUBMISSION.md`. The four-beat demo runs at boot;
    compare the serial log against `demo/transcript.txt` byte for byte
    (timestamps excluded — there are none).
-3. **Run the suites on target.** The 13 test binaries + both vector JSON
+3. **Run the suites on target.** The 16 test binaries + both vector JSON
    files ship in the image under `/proc/boot`; run each, expect the same
-   107/107 as the host. Any divergence is a P0 portability bug — report it,
+   143/143 as the host. Any divergence is a P0 portability bug — report it,
    do not wave it through.
 4. **Wire the guest (phase 1).** Implement the thin AAOS client per
    `docs/VIRTIO-DESIGN.md` (framing + timeouts only; no policy), expose the
@@ -41,7 +41,7 @@ pack: prerequisites, integration steps, acceptance tests, and support.
 
 ## 3. Acceptance tests (all must pass for go)
 
-- [ ] 107/107 on host AND on target, same sources.
+- [ ] 143/143 on host AND on target, same sources.
 - [ ] Byte-identical verdicts across channel, resmgr, and virtio seams on
   the four demo beats.
 - [ ] Fault injection: malformed frames, oversize messages, unknown
@@ -81,12 +81,20 @@ Keep logs for the soak; they are the replay input for any disputed verdict.
   pilot phase 1, not a prerequisite.
 - Hypervisor transport: virtio-serial is designed (`docs/VIRTIO-DESIGN.md`)
   and unbuilt; channel + resmgr are proven, virtio is not.
-- Vehicle feed: the snapshot is synthesized in the demo; the vSOMEIP/CAN and
-  ADDW adapters are phase-2 work.
+- Vehicle feed: SocketCAN + SOME/IP bring-up scaffolds shipped
+  (`ports/adapters/`, rule tables + `can_bridge` + `someip_bridge`/stub;
+  both verified end-to-end on Linux: bus events flip drive verdicts).
+  Programs replace the rule tables with their DBC / service-catalog
+  mapping; ADDW adapters remain per-program phase-2 work.
 - ASIL: no assessment started; the decomposition memo is a phase-3
   deliverable, and nothing here claims a safety level.
 - Scale validation: the single-display soak is in the acceptance list; multi-week
   fleet soak and OTA policy update are post-pilot roadmap, not pilot scope.
+- Headunit admission: `ProjectionRegistry` (core, unit-tested) proves forged
+  bytes admit as `unsigned-projection`, and the `admit` verb is specified
+  (docs/WIRE-SCHEMA.md), but the AAOS renderer does not enforce admission
+  yet — the renderer check is phase-2 work. Until then, forgery refusal is
+  daemon-side only.
 
 ## 7. Support during the pilot
 

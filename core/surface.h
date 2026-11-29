@@ -10,6 +10,8 @@
 
 #include <optional>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -67,8 +69,9 @@ class Surface {
     static constexpr int kMaxProjectedComponents = 1000;
 
     const Json* findComponent(const std::string& id) const;
-    Component projectOne(const std::string& id, const Json& props, std::vector<std::string>& seen,
-                         int depth, int& expanded) const;
+    Component projectOne(const std::string& id, const Json& props,
+                         std::unordered_set<std::string>& seen, int depth,
+                         int& expanded) const;
     static std::optional<ActionClass> declaredClass(const std::string& id, const Json& value);
     std::optional<std::string> resolve(const Json& value) const;
 
@@ -78,6 +81,10 @@ class Surface {
     Json metadata_;
     bool sendDataModel_;
     std::vector<std::pair<std::string, Json>> components_;
+    // Id -> index into components_. The vector keeps deterministic iteration
+    // order; the index keeps lookup O(1). Indices stay valid across vector
+    // reallocation (only positions are stored, never pointers).
+    std::unordered_map<std::string, size_t> index_;
     Json dataModel_ = Json::object();
 };
 

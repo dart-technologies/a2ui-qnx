@@ -1,5 +1,17 @@
 # Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+# The conformance export needs PyYAML at build time. Fail fast with a hint
+# instead of a mid-build ModuleNotFoundError (a venv python usually has it).
+execute_process(
+    COMMAND ${Python3_EXECUTABLE} -c "import yaml"
+    RESULT_VARIABLE _yaml_missing
+    OUTPUT_QUIET ERROR_QUIET)
+if(_yaml_missing)
+    message(FATAL_ERROR
+        "Python3 (${Python3_EXECUTABLE}) has no PyYAML, needed to export "
+        "conformance vectors. Reconfigure with -DPython3_EXECUTABLE=<venv python> "
+        "or pip install pyyaml for that interpreter.")
+endif()
 
 # Conformance YAML -> JSON at build time (core/ stays JSON-only so the QNX
 # target needs no YAML parser). Reruns whenever the vectors change.
@@ -18,16 +30,26 @@ add_custom_target(conformance_json ALL DEPENDS ${CONFORMANCE_JSON})
 set(A2UI_TESTS
     test_action_class
     test_action_policy
+    test_bounded_json
+    test_can_map
     test_component_type
     test_conformance_vectors
     test_corpus_vectors
     test_endpoint
+    test_framing
     test_handoff
     test_message_processor
+    test_projection_registry
     test_pruner
     test_restriction_policy
+    test_signal_intake
+    test_signal_parse
+    test_signal_registry
+    test_someip_map
     test_surface
+    test_uds_drive
     test_value_limits
+    test_verdict_log
     test_visible_tree
 )
 
@@ -36,6 +58,14 @@ foreach(name IN LISTS A2UI_TESTS)
     target_link_libraries(${name} PRIVATE a2ui_core)
     target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 endforeach()
+# Ports tests link the seam library (PUBLIC includes propagate ports/ + linux/).
+foreach(name IN ITEMS test_signal_parse test_framing test_uds_drive test_signal_intake
+                       test_can_map test_someip_map)
+    target_link_libraries(${name} PRIVATE a2ui_ports)
+endforeach()
+# The verdict log lives in ports/ (POSIX-only, no QNX headers) so the same
+# implementation the daemon runs is what the host test exercises.
+target_link_libraries(test_verdict_log PRIVATE a2ui_ports)
 
 # Corpus vectors live in the vendored tree (re-vendored with every pin move).
 add_dependencies(test_conformance_vectors conformance_json)
@@ -52,10 +82,17 @@ foreach(name IN LISTS A2UI_TESTS)
     add_test(NAME ${name} COMMAND ${name})
 endforeach()
 
-# Codelab step 4 as a test: zero QNX headers in core/ and tests/, so the same
-# files build on the Linux host and on QEMU.
+# Second-language interop: the Python guest SDK drives a live a2uid-linux
+# over loopback sockets (framing codec + parked/driving arc + audit lines).
+add_test(NAME guest_python_interop
+         COMMAND ${CMAKE_COMMAND} -E env A2UI_DAEMON=$<TARGET_FILE:a2uid-linux>
+                 ${Python3_EXECUTABLE}
+                 ${CMAKE_SOURCE_DIR}/ports/guest/python/test_interop.py)
+
+# Codelab step 4 as a test: zero QNX headers in core/, tests/, and ports/, so
+# the same files build on the Linux host, on QEMU, and on Linux targets.
 # NB: --exclude keeps this very check (which names the headers in
 # tests/CMakeLists.txt) from matching itself.
 add_test(NAME no_qnx_headers
-         COMMAND sh -c "! grep -rn --exclude=CMakeLists.txt 'sys/neutrino.h\\|sys/iofunc.h\\|sys/dispatch.h\\|sys/resmgr.h' core/ tests/"
+         COMMAND sh -c "! grep -rn --exclude=CMakeLists.txt 'sys/neutrino.h\\|sys/iofunc.h\\|sys/dispatch.h\\|sys/resmgr.h' core/ tests/ ports/"
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

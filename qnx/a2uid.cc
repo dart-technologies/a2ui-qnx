@@ -59,8 +59,15 @@ std::string readFile(const std::string& path, bool& ok) {
     }
     std::string text;
     char chunk[4096];
-    size_t count = 0;
-    while ((count = fread(chunk, 1, sizeof(chunk), file)) > 0) {
+    for (;;) {
+        size_t count = fread(chunk, 1, sizeof(chunk), file);
+        if (count == 0) {
+            if (ferror(file)) {
+                fclose(file);  // read error: partial content never parses
+                return {};
+            }
+            break;  // clean EOF
+        }
         text.append(chunk, count);
         if (text.size() > kMaxTableBytes) {
             fclose(file);

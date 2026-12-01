@@ -210,6 +210,31 @@ ProjectionRegistry::Admit boundAdmit(const EndpointContext& ctx, ProjectionToken
     return ctx.registry->admitBound(token, projectionBytes, current.mask, current.trustworthy);
 }
 
+ActionClass classifyWithOverlay(const EndpointContext& ctx,
+                               const std::optional<std::string>& action,
+                               std::optional<ActionClass> declared) {
+    if (ctx.actionOverlay == nullptr) {
+        return classifyAction(action, declared);
+    }
+    return ctx.actionOverlay->resolve(action.value_or(""), declared);
+}
+
+Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ctx) {
+    ActionClass cls = classifyWithOverlay(ctx, request.invokeAction, std::nullopt);
+    Decision decision = request.snapshot.trustworthy
+                            ? decideAction(cls, request.snapshot.mask, true)
+                            : decideAction(cls, kFullyRestricted, true);
+    Json response = Json::object();
+    response["display"] = request.snapshot.display;
+    response["mask"] = request.snapshot.mask;
+    response["trustworthy"] = request.snapshot.trustworthy;
+    response["source"] = sourceName(request.snapshot.source);
+    response["action"] = request.invokeAction;
+    response["class"] = className(cls);
+    response["decision"] = decisionName(decision);
+    return response;
+}
+
 }  // namespace
 
 DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) {
@@ -374,31 +399,6 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
     request.snapshot.maxDepth = resolved.maxDepth;
     request.snapshot.source = resolved.source;
     return request;
-}
-
-ActionClass classifyWithOverlay(const EndpointContext& ctx,
-                               const std::optional<std::string>& action,
-                               std::optional<ActionClass> declared) {
-    if (ctx.actionOverlay == nullptr) {
-        return classifyAction(action, declared);
-    }
-    return ctx.actionOverlay->resolve(action.value_or(""), declared);
-}
-
-Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ctx) {
-    ActionClass cls = classifyWithOverlay(ctx, request.invokeAction, std::nullopt);
-    Decision decision = request.snapshot.trustworthy
-                            ? decideAction(cls, request.snapshot.mask, true)
-                            : decideAction(cls, kFullyRestricted, true);
-    Json response = Json::object();
-    response["display"] = request.snapshot.display;
-    response["mask"] = request.snapshot.mask;
-    response["trustworthy"] = request.snapshot.trustworthy;
-    response["source"] = sourceName(request.snapshot.source);
-    response["action"] = request.invokeAction;
-    response["class"] = className(cls);
-    response["decision"] = decisionName(decision);
-    return response;
 }
 
 Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx) {

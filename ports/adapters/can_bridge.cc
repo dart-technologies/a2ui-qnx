@@ -131,10 +131,13 @@ int main(int argc, char** argv) {
         filters.push_back(can_filter{id, mask});
     }
     // Installed unconditionally: with empty rules the zero-length filter
-    // drops every frame in kernel space (verified on 6.8: NULL/0 receives
+    // drops every frame in kernel space (verified on 6.8: len-0 receives
     // nothing, while no filter at all would wake userland on all traffic).
-    if (setsockopt(fd, SOL_CAN_RAW, CAN_RAW_FILTER,
-                   filters.empty() ? nullptr : filters.data(),
+    // The dummy keeps a non-null pointer (the kernel ignores it at len 0).
+    static const can_filter kNoFilters[1] = {};
+    const void* optval = filters.empty() ? static_cast<const void*>(kNoFilters)
+                                         : static_cast<const void*>(filters.data());
+    if (setsockopt(fd, SOL_CAN_RAW, CAN_RAW_FILTER, optval,
                    static_cast<socklen_t>(filters.size() * sizeof(can_filter))) != 0) {
         perror("can_bridge: CAN_RAW_FILTER");
         close(fd);

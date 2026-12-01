@@ -9,10 +9,13 @@ drives a live a2uid-linux over loopback.
 """
 import json
 import os
+import shutil
 import socket
 import struct
+import tempfile
 
 FRAME_CAP = 64 * 1024
+REPLY_CAP = 256 * 1024
 SIGNAL_CAP = 4 * 1024
 
 
@@ -44,16 +47,56 @@ def _read_exact(sock: socket.socket, count: int) -> bytes:
 class DriveClient:
     """One drive connection: sequential framed transactions."""
 
-    def __init__(self, socket_path: str, timeout: float = 5.0):
-        self._sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self._sock.settimeout(timeout)
-        self._sock.connect(socket_path)
+    def __init__(self, sock: socket.socket):
+        self._sock = sock
+
+    @classmethod
+    def unix(cls, socket_path: str, timeout: float = 5.0):
+        """Connect over a Unix-domain stream socket."""
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.settimeout(timeout)
+        sock.connect(socket_path)
+        return cls(sock)
+
+    @classmethod
+    def tcp(cls, host: str, port: int, timeout: float = 5.0):
+        """Connect over TCP (demo seam: 127.0.0.1 only, no auth)."""
+        sock = socket.create_connection((host, port), timeout=timeout)
+        sock.settimeout(timeout)
+        return cls(sock)
+
+    def transact_raw(self, request: dict) -> bytes:
+        """Send one framed request, return the raw reply bytes (needed to
+        forward the projection substring verbatim for admission)."""
+        self._sock.sendall(encode_frame(json.dumps(request).encode()))
+        length = decode_length(_read_exact(self._sock, 4))
+        if length > REPLY_CAP:
+            raise ConnectionError(f"reply prefix {length} exceeds {REPLY_CAP}")
+        out = b""
+        while len(out) < length:
+            chunk = self._sock.recv(length - len(out))
+            if not chunk:
+                raise ConnectionError("EOF mid-frame")
+            out += chunk
+        return out
+
+    def transact(self, request: dict) -> dict:
+        """Send one framed request, return the reply object."""
+        return json.loads(self.transact_raw(request))
 
     def drive(self, request: dict) -> dict:
         """Send one drive request, return the reply object."""
-        self._sock.sendall(encode_frame(json.dumps(request).encode()))
-        length = decode_length(_read_exact(self._sock, 4))
-        return json.loads(_read_exact(self._sock, length))
+        return self.transact(request)
+
+    def admit(self, token: dict, projection_bytes: str) -> dict:
+        """Ask the daemon to admit a (token, verbatim-bytes) pair."""
+        return self.transact({"op": "admit", "token": token,
+                              "projection": projection_bytes})
+
+    def invoke(self, action: str, display: str = "driver") -> dict:
+        """Ask the daemon what an action would decide, without a surface."""
+        return self.transact({"op": "invoke", "action": action,
+                              "display": display})
 
     def close(self):
         self._sock.close()
@@ -72,20 +115,45 @@ def post_signal(socket_path: str, update: dict, timeout: float = 5.0) -> str:
         raise ValueError(f"update {len(payload)} exceeds {SIGNAL_CAP}")
     sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
     sock.settimeout(timeout)
+    # Fresh mkdtemp 0700 dir per call (not a predictable pid path + unlink):
+    # no symlink race, nothing to guess.
+    own_dir = tempfile.mkdtemp(prefix="a2ui-py-")
     try:
-        # AF_UNIX datagram clients must bind a pathname to receive the ack.
-        own = f"/tmp/a2ui-py-{os.getpid()}-{id(sock) % 100000}.sock"
-        try:
-            os.unlink(own)
-        except FileNotFoundError:
-            pass
-        sock.bind(own)
+        sock.bind(os.path.join(own_dir, "sock"))
         sock.sendto(payload, socket_path)
         ack, _ = sock.recvfrom(512)
         return ack.decode()
     finally:
         sock.close()
-        try:
-            os.unlink(own)
-        except FileNotFoundError:
-            pass
+        shutil.rmtree(own_dir, ignore_errors=True)
+
+
+def extract_verbatim_projection(reply: bytes) -> str:
+    """Extract the projection SUBSTRING from raw reply bytes verbatim (never
+    re-encode: any re-serialization fails admission as tampered)."""
+    text = reply.decode()
+    start = text.index('"projection":') + len('"projection":')
+    while text[start] == " ":
+        start += 1
+    if text[start] not in "{[":
+        raise ValueError("no projection value in reply")
+    depth, in_string, escaped, i = 0, False, False, start
+    while i < len(text):
+        char = text[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "{[":
+            depth += 1
+        elif char in "}]":
+            depth -= 1
+            if depth == 0:
+                return text[start:i + 1]
+        i += 1
+    raise ValueError("unterminated projection value in reply")

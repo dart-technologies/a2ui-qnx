@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 // Contract tests for the portable drive endpoint (the exact logic both QNX
 // seams serve).
+#include <chrono>
+#include <cstdint>
 #include <string>
 
 #include "a2ui_test.h"
@@ -12,6 +14,15 @@
 using namespace a2ui;
 
 namespace {
+
+// Registry posts carry production-shaped timestamps: driveTransaction
+// resolves against the real steady clock, so synthetic small times would
+// read as expired under the default staleness (as they should).
+int64_t nowNs() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
 
 Json driveRequest(int mask, bool trustworthy) {
     Json wire = Json::object();
@@ -159,7 +170,7 @@ TEST(clientSnapshotRejectedByDefault) {
 
 TEST(surfaceOnlyRequestResolvesFromRegistry) {
     SignalRegistry signals;
-    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, 1000);
+    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
     EndpointContext ctx;
     ctx.signals = &signals;
     Json response = Json::parse(driveTransaction(surfaceOnlyRequest().dump(), ctx));
@@ -178,7 +189,7 @@ TEST(unknownDisplayFailsClosedWithoutRegistry) {
 
 TEST(invokeAnswersPolicyWithoutASurface) {
     SignalRegistry signals;
-    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, 1000);
+    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
     EndpointContext ctx;
     ctx.signals = &signals;
     Json wire = Json::object();
@@ -188,7 +199,7 @@ TEST(invokeAnswersPolicyWithoutASurface) {
     Json parked = Json::parse(driveTransaction(wire.dump(), ctx));
     CHECK_EQ(parked["decision"].get<std::string>(), "CONFIRM");
     CHECK_EQ(parked["class"].get<std::string>(), "CONSEQUENTIAL");
-    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 0, 0, 0, 2000);
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
     Json rolling = Json::parse(driveTransaction(wire.dump(), ctx));
     CHECK_EQ(rolling["decision"].get<std::string>(), "REFUSE");
 }
@@ -224,6 +235,138 @@ TEST(transactionNeverThrowsAndShapesErrors) {
     CHECK_EQ(error["error"]["category"].get<std::string>(), "malformed");
     std::string missing = driveTransaction(Json::object().dump());
     CHECK_EQ(Json::parse(missing)["error"]["category"].get<std::string>(), "malformed");
+}
+
+TEST(hugeSnapshotMaskIsAnErrorNotAThrow) {
+    // is_number_integer does not bound the int range: get<int>() would throw
+    // out_of_range. driveTransaction's catch-all must shape it, never crash.
+    Json wire = driveRequest(0x0, true);
+    wire["snapshot"]["mask"] = 9999999999999LL;
+    std::string reply = driveTransaction(wire.dump(), demoCtx());
+    CHECK(Json::parse(reply).contains("error"));
+}
+
+namespace {
+
+EndpointContext registryCtx(ProjectionRegistry& registry) {
+    EndpointContext ctx = demoCtx();
+    ctx.registry = &registry;
+    return ctx;
+}
+
+// The documented renderer pattern: forward the projection SUBSTRING from
+// the reply bytes verbatim, never re-encode.
+std::string verbatimProjection(const std::string& replyText) {
+    const std::string key = "\"projection\":";
+    std::size_t start = replyText.find(key);
+    if (start == std::string::npos) {
+        return {};
+    }
+    start += key.size();
+    while (start < replyText.size() && replyText[start] == ' ') {
+        ++start;
+    }
+    if (start >= replyText.size() || (replyText[start] != '{' && replyText[start] != '[')) {
+        return {};
+    }
+    int depth = 0;
+    bool inString = false;
+    for (std::size_t i = start; i < replyText.size(); ++i) {
+        char c = replyText[i];
+        if (inString) {
+            if (c == '\\') {
+                ++i;
+            } else if (c == '"') {
+                inString = false;
+            }
+            continue;
+        }
+        if (c == '"') {
+            inString = true;
+        } else if (c == '{' || c == '[') {
+            ++depth;
+        } else if (c == '}' || c == ']') {
+            if (--depth == 0) {
+                return replyText.substr(start, i - start + 1);
+            }
+        }
+    }
+    return {};
+}
+
+std::string admitJson(const std::string& id, const std::string& tag,
+                      const std::string& projectionBytes) {
+    Json wire = Json::object();
+    wire["op"] = "admit";
+    wire["token"] = Json::object({{"id", id}, {"tag", tag}});
+    wire["projection"] = projectionBytes;
+    return wire.dump();
+}
+
+}  // namespace
+
+TEST(driveIssuesTokenOnlyWithRegistry) {
+    ProjectionRegistry registry(7);
+    Json withToken = Json::parse(driveTransaction(driveRequest(0x0, true).dump(),
+                                                 registryCtx(registry)));
+    CHECK(withToken.contains("token"));
+    CHECK_EQ(withToken["token"]["id"].get<std::string>(), "1");
+    Json bare = Json::parse(driveTransaction(driveRequest(0x0, true).dump(), demoCtx()));
+    CHECK(!bare.contains("token"));
+}
+
+TEST(admitRoundtripOverVerbatimBytes) {
+    ProjectionRegistry registry(7);
+    EndpointContext ctx = registryCtx(registry);
+    std::string replyText = driveTransaction(driveRequest(0x0, true).dump(), ctx);
+    Json reply = Json::parse(replyText);
+    std::string bytes = verbatimProjection(replyText);
+    CHECK(!bytes.empty());
+    std::string admit = admitJson(reply["token"]["id"].get<std::string>(),
+                                  reply["token"]["tag"].get<std::string>(), bytes);
+    Json verdict = Json::parse(driveTransaction(admit, ctx));
+    CHECK_EQ(verdict["admit"].get<std::string>(), "allow");
+}
+
+TEST(admitRefusesForgedAndTampered) {
+    ProjectionRegistry registry(7);
+    EndpointContext ctx = registryCtx(registry);
+    std::string replyText = driveTransaction(driveRequest(0x0, true).dump(), ctx);
+    Json reply = Json::parse(replyText);
+    std::string bytes = verbatimProjection(replyText);
+    std::string id = reply["token"]["id"].get<std::string>();
+    std::string tag = reply["token"]["tag"].get<std::string>();
+    // Forged token, real bytes: never issued.
+    CHECK_EQ(Json::parse(driveTransaction(admitJson("4242", tag, bytes), ctx))["admit"]
+                 .get<std::string>(),
+             "unsigned-projection");
+    // Real token, tampered bytes: one flipped char.
+    std::string tampered = bytes;
+    tampered[tampered.size() / 2] = tampered[tampered.size() / 2] == 'x' ? 'y' : 'x';
+    CHECK_EQ(Json::parse(driveTransaction(admitJson(id, tag, tampered), ctx))["admit"]
+                 .get<std::string>(),
+             "projection-tampered");
+    // No registry (bare transaction): nothing admittable, fail-closed.
+    CHECK_EQ(Json::parse(driveTransaction(admitJson(id, tag, bytes), demoCtx()))["admit"]
+                 .get<std::string>(),
+             "unsigned-projection");
+}
+
+TEST(admitShapeIsStrict) {
+    ProjectionRegistry registry(7);
+    EndpointContext ctx = registryCtx(registry);
+    // Token fields on a drive op reject.
+    Json drive = driveRequest(0x0, true);
+    drive["token"] = Json::object({{"id", "1"}, {"tag", "2"}});
+    CHECK(Json::parse(driveTransaction(drive.dump(), ctx)).contains("error"));
+    // Admit rejects non-string ids, bad decimals, missing bytes, extra keys.
+    for (const char* bad :
+         {R"({"op":"admit","token":{"id":1,"tag":"2"},"projection":"{}"})",
+          R"({"op":"admit","token":{"id":"1x","tag":"2"},"projection":"{}"})",
+          R"({"op":"admit","token":{"id":"1","tag":"2"}})",
+          R"({"op":"admit","token":{"id":"1","tag":"2"},"projection":"{}","display":"x"})"}) {
+        CHECK(Json::parse(driveTransaction(bad, ctx)).contains("error"));
+    }
 }
 
 A2UI_TEST_MAIN()

@@ -14,7 +14,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from a2ui_client import DriveClient, decode_length, encode_frame, post_signal
+from a2ui_client import (DriveClient, decode_length, encode_frame,
+                             extract_verbatim_projection, post_signal)
 
 FAILURES = []
 
@@ -67,8 +68,9 @@ def main():
             os.unlink(path)
         except FileNotFoundError:
             pass
+    tcp_port = 20000 + (os.getpid() % 10000)
     proc = subprocess.Popen([daemon, "--socket", drive_sock, "--signal-dev", sig_sock,
-                             "--verdict-log", log],
+                             "--verdict-log", log, "--demo-tcp", str(tcp_port)],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         deadline = time.time() + 10
@@ -78,7 +80,8 @@ def main():
                 return 1
             time.sleep(0.05)
         check("daemon-bind", True)
-        with DriveClient(drive_sock) as client:
+
+        with DriveClient.unix(drive_sock) as client:
             before = client.drive(drive_vector())
             check("never-delivered",
                   before["source"] == "never-delivered"
@@ -101,9 +104,65 @@ def main():
             check("snapshot-rejected", "error" in refused
                   and "snapshots disabled" in refused["error"]["message"],
                   json.dumps(refused))
+            # Admit the parked token over verbatim bytes, then a forgery.
+            raw = client.transact_raw(drive_vector())
+            parsed = json.loads(raw)
+            check("token-issued", "token" in parsed
+                  and parsed["token"]["id"] == "4", json.dumps(parsed)[:120])
+            token = parsed["token"]
+            projection = extract_verbatim_projection(raw)
+            check("verbatim-extract", bool(projection))
+            admitted = client.admit(token, projection)
+            check("admit-allow", admitted.get("admit") == "allow", json.dumps(admitted))
+            forged = client.admit({"id": "4242", "tag": token["tag"]}, projection)
+            check("admit-forged", forged.get("admit") == "unsigned-projection",
+                  json.dumps(forged))
+            asked = client.invoke("purchase")
+            check("invoke-refuse", asked.get("decision") == "REFUSE"
+                  and asked.get("mask") == 511, json.dumps(asked))
+        with DriveClient.tcp("127.0.0.1", tcp_port) as tcp:
+            ping = tcp.drive(drive_vector())
+            check("tcp-drive", ping["decisions"]["store"] == "REFUSE"
+                  and "token" in ping, json.dumps(ping)[:120])
+            # TCP fault paths: refused port + oversize prefix, no hangs.
+            try:
+                DriveClient.tcp("127.0.0.1", 1, timeout=1.0)
+                check("tcp-refused", False, "connected to nothing")
+            except (ConnectionError, OSError):
+                check("tcp-refused", True)
+            import socket as _socket
+            import struct as _struct
+
+            def read_exact(sock, count):
+                out = b""
+                while len(out) < count:
+                    chunk = sock.recv(count - len(out))
+                    if not chunk:
+                        raise ConnectionError("EOF mid-frame")
+                    out += chunk
+                return out
+
+            raw_sock = _socket.create_connection(("127.0.0.1", tcp_port), timeout=5)
+            raw_sock.settimeout(5)
+            try:
+                raw_sock.sendall(_struct.pack(">I", 300 * 1024))
+                prefix = read_exact(raw_sock, 4)
+                (error_len,) = _struct.unpack(">I", prefix)
+                body = read_exact(raw_sock, error_len)
+                check("tcp-oversize-shape", b'"error"' in body and b'malformed' in body,
+                      body[:80])
+                check("tcp-oversize-closed", raw_sock.recv(1) == b"")
+            finally:
+                raw_sock.close()
         with open(log, encoding="utf-8") as handle:
             lines = [line for line in handle if line.strip()]
-        check("audit-lines", len(lines) == 4, f"{len(lines)} lines")
+        check("audit-lines", len(lines) == 10, f"{len(lines)} lines")
+        malformed = sum(1 for line in lines if '"error":"malformed"' in line)
+        check("audit-oversize", malformed == 2, f"{malformed} malformed lines")
+        admits = [json.loads(line) for line in lines
+                  if json.loads(line).get("op") == "admit"]
+        check("audit-admits", [line["admit"] for line in admits] ==
+              ["allow", "unsigned-projection"], json.dumps(admits))
     finally:
         proc.terminate()
         proc.wait(timeout=10)

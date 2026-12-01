@@ -106,7 +106,76 @@ int optionalInt(const Json& object, const char* key) {
         throw ProtocolException(ProtocolCategory::Malformed,
                                 std::string("snapshot.") + key + " must be an integer");
     }
-    return it->get<int>();
+    // int64 first: get<int>() silently truncates out-of-range values.
+    // Only the unrepresentable rejects here; negatives still flow to the
+    // documented downstream sanitize (conservative fallback).
+    int64_t wide = it->get<int64_t>();
+    if (wide < -2147483648LL || wide > 2147483647LL) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string("snapshot.") + key + " out of range");
+    }
+    return static_cast<int>(wide);
+}
+
+// Strict u64 decimal (token ids/tags ride as strings: the bounded parser
+// caps wire integers at int32 range, and JSON numbers lose u64 precision
+// in several renderer languages). No sign, no whitespace, no empties.
+uint64_t tokenU64(const Json& object, const char* key) {
+    auto it = object.find(key);
+    if (it == object.end() || !it->is_string()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string("token.") + key + " must be a decimal string");
+    }
+    const std::string& text = it->get<std::string>();
+    if (text.empty()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string("token.") + key + " must be a decimal string");
+    }
+    for (char c : text) {
+        if (c < '0' || c > '9') {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    std::string("token.") + key + " must be a decimal string");
+        }
+    }
+    try {
+        size_t used = 0;
+        uint64_t value = std::stoull(text, &used);
+        if (used != text.size()) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    std::string("token.") + key + " must be a decimal string");
+        }
+        return value;
+    } catch (const ProtocolException&) {
+        throw;
+    } catch (const std::exception&) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string("token.") + key + " out of range");
+    }
+}
+
+DriveRequest parseAdmitRequest(const Json& wire, DriveRequest request) {
+    // Admit carries nothing but op + token + bytes: any surface/vehicle
+    // field alongside is a confused client or smuggling.
+    for (auto it = wire.begin(); it != wire.end(); ++it) {
+        const std::string& key = it.key();
+        if (key != "op" && key != "token" && key != "projection") {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "admit carries only token and projection, found: " + key);
+        }
+    }
+    auto tokenIt = wire.find("token");
+    if (tokenIt == wire.end() || !tokenIt->is_object()) {
+        throw ProtocolException(ProtocolCategory::Malformed, "admit needs a token object");
+    }
+    request.token.id = tokenU64(*tokenIt, "id");
+    request.token.tag = tokenU64(*tokenIt, "tag");
+    auto bytesIt = wire.find("projection");
+    if (bytesIt == wire.end() || !bytesIt->is_string()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "admit needs the verbatim projection string");
+    }
+    request.projectionBytes = bytesIt->get<std::string>();
+    return request;
 }
 
 }  // namespace
@@ -121,7 +190,8 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
         const std::string& key = it.key();
         if (key != "surfaceId" && key != "version" && key != "catalogId" &&
             key != "components" && key != "dataModel" && key != "root" &&
-            key != "snapshot" && key != "display" && key != "op" && key != "action") {
+            key != "snapshot" && key != "display" && key != "op" && key != "action" &&
+            key != "token" && key != "projection") {
             throw ProtocolException(ProtocolCategory::Malformed,
                                     "unknown request field: " + key);
         }
@@ -132,10 +202,17 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
             throw ProtocolException(ProtocolCategory::Malformed, "op must be a string");
         }
         request.op = wire["op"].get<std::string>();
-        if (request.op != "drive" && request.op != "invoke") {
+        if (request.op != "drive" && request.op != "invoke" && request.op != "admit") {
             throw ProtocolException(ProtocolCategory::Malformed,
                                     "unknown op: " + request.op);
         }
+    }
+    if (request.op == "admit") {
+        return parseAdmitRequest(wire, request);
+    }
+    if (wire.contains("token") || wire.contains("projection")) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "admit fields on a non-admit op");
     }
     if (wire.contains("display")) {
         if (!wire["display"].is_string()) {
@@ -235,10 +312,13 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
         }
         // Negative masks happen to fail closed via two's-complement bit tests;
         // reject explicitly so the guarantee never depends on that accident.
-        if (maskIt->get<int>() < 0) {
-            throw ProtocolException(ProtocolCategory::Malformed, "snapshot.mask must be >= 0");
+        // int64 first: get<int>() silently truncates out-of-range values, so
+        // a hostile 2^32+511 would forge mask 511.
+        int64_t wideMask = maskIt->get<int64_t>();
+        if (wideMask < 0 || wideMask > 2147483647LL) {
+            throw ProtocolException(ProtocolCategory::Malformed, "snapshot.mask out of range");
         }
-        request.snapshot.mask = maskIt->get<int>();
+        request.snapshot.mask = static_cast<int>(wideMask);
         request.snapshot.trustworthy = trustIt->get<bool>();
         request.snapshot.maxString = optionalInt(snapshot, "maxString");
         request.snapshot.maxItems = optionalInt(snapshot, "maxItems");
@@ -281,9 +361,19 @@ Json processInvokeRequest(const DriveRequest& request) {
     return response;
 }
 
-Json processDriveRequest(const DriveRequest& request) {
+Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx) {
     if (request.op == "invoke") {
         return processInvokeRequest(request);
+    }
+    if (request.op == "admit") {
+        // No registry (bare transaction) admits nothing: fail-closed.
+        ProjectionRegistry::Admit admit = ProjectionRegistry::Admit::Unsigned;
+        if (ctx.registry != nullptr) {
+            admit = ctx.registry->admit(request.token, request.projectionBytes);
+        }
+        Json response = Json::object();
+        response["admit"] = ProjectionRegistry::reason(admit);
+        return response;
     }
     MessageProcessor processor("automotive", {"v0.9", "1.0"});
     // Honor the negotiated version: v0.9 surfaces carry no extended payload,
@@ -363,6 +453,14 @@ Json processDriveRequest(const DriveRequest& request) {
     response["decisions"] = std::move(decisions);
     response["classes"] = std::move(classes);
     response["removed"] = std::move(removed);
+    if (ctx.registry != nullptr) {
+        // Issue over the serialized projection bytes the renderer echoes back
+        // verbatim; ids/tags ride as decimal strings (u64 wire safety).
+        std::string bytes = response["projection"].dump();
+        ProjectionToken token = ctx.registry->issue(bytes);
+        response["token"] = Json::object({{"id", std::to_string(token.id)},
+                                          {"tag", std::to_string(token.tag)}});
+    }
     return response;
 }
 
@@ -373,7 +471,7 @@ std::string driveTransaction(const std::string& requestText) {
 std::string driveTransaction(const std::string& requestText, const EndpointContext& ctx) {
     try {
         Json wire = BoundedJsonParser::parse(requestText);
-        return processDriveRequest(driveRequestFromJson(wire, ctx)).dump() + "\n";
+        return processDriveRequest(driveRequestFromJson(wire, ctx), ctx).dump() + "\n";
     } catch (const ProtocolException& e) {
         Json error = Json::object();
         error["error"] = {{"category", categoryName(e.category())}, {"message", e.what()}};

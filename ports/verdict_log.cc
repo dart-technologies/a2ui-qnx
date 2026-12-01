@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 #include "verdict_log.h"
 
+#include <errno.h>
 #include <fcntl.h>
 #include <stdint.h>
 #include <string.h>
@@ -11,6 +12,7 @@
 #include <stdexcept>
 
 #include "bounded_json.h"
+#include "transaction_server.h"
 
 namespace a2ui_qnx {
 namespace {
@@ -52,7 +54,13 @@ void VerdictLog::append(const std::string& requestText, const std::string& reply
         std::size_t left = line.size();
         while (left > 0) {
             ssize_t wrote = write(fd_, ptr, left);
-            if (wrote <= 0) {
+            if (wrote < 0) {
+                if (errno == EINTR) {
+                    continue;  // a signal is not a lost audit record
+                }
+                return;
+            }
+            if (wrote == 0) {
                 return;
             }
             ptr += wrote;
@@ -74,7 +82,13 @@ std::string VerdictLog::formatLine(const std::string& requestText, const std::st
             request = a2ui::BoundedJsonParser::parse(requestText);
         } catch (const std::exception&) {
         }
-        a2ui::Json reply = a2ui::BoundedJsonParser::parse(replyText);
+        // Replies legitimately run to 256 KiB / tens of thousands of nodes;
+        // parsing them under request limits would degrade valid verdicts.
+        a2ui::JsonLimits replyLimits;
+        replyLimits.maxBytes = a2ui::kMaxReplyBytes;
+        replyLimits.maxNodes = 32768;
+        replyLimits.maxStringBytes = 65536;
+        a2ui::Json reply = a2ui::BoundedJsonParser::parse(replyText, replyLimits);
         a2ui::Json line = a2ui::Json::object();
         line["tMonoNs"] = steadyNs();
         line["op"] = strOr(request, "op", "drive");
@@ -91,6 +105,8 @@ std::string VerdictLog::formatLine(const std::string& requestText, const std::st
         line["source"] = strOr(reply, "source", "?");
         if (reply.contains("error")) {
             line["error"] = strOr(reply["error"], "category", "?");
+        } else if (reply.contains("admit")) {
+            line["admit"] = strOr(reply, "admit", "?");
         } else if (reply.contains("decision")) {
             line["decision"] = strOr(reply, "decision", "?");
         } else if (reply.contains("decisions")) {

@@ -1,10 +1,17 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
+#include "random_salt.h"
 #include "signal_intake.h"
+#include "tcp_server.h"
 #include "uds_server.h"
 
+#include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
+#include <chrono>
+#include <future>
 #include <memory>
 #include <string>
 #include <thread>
@@ -21,21 +28,28 @@ namespace {
 void usage(const char* prog) {
     fprintf(stderr,
             "usage: %s [--socket PATH] [--signal-dev PATH] [--verdict-log PATH] "
-            "[--demo-allow-client-snapshot]\n"
+            "[--demo-allow-client-snapshot] [--demo-tcp PORT]\n"
             "  --socket PATH: drive seam (default /tmp/a2ui.sock)\n"
             "  --signal-dev PATH: trusted signal intake (default /tmp/a2ui_signals.sock)\n"
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
-            "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n",
+            "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
+            "  --demo-tcp PORT: also serve framed drive on 127.0.0.1:PORT (demo only)\n"
+            "  --salt HEX16: projection-registry salt (default: /dev/urandom)\n",
             prog);
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
+    // A client disconnecting mid-reply must break the connection, not the
+    // daemon: writes to dead sockets fail EPIPE instead of raising SIGPIPE.
+    signal(SIGPIPE, SIG_IGN);
     bool demoSnapshot = false;
     std::string socketPath = "/tmp/a2ui.sock";
     std::string signalPath = "/tmp/a2ui_signals.sock";
     std::string verdictPath;
+    std::string saltHex;
+    int demoTcpPort = 0;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--demo-allow-client-snapshot") == 0) {
             demoSnapshot = true;
@@ -45,6 +59,17 @@ int main(int argc, char** argv) {
             signalPath = argv[++i];
         } else if (strcmp(argv[i], "--verdict-log") == 0 && i + 1 < argc) {
             verdictPath = argv[++i];
+        } else if (strcmp(argv[i], "--demo-tcp") == 0 && i + 1 < argc) {
+            // Strict: atoi("abc") == 0 would silently disable the seam.
+            char* end = nullptr;
+            long port = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || port <= 0 || port > 65535) {
+                fprintf(stderr, "a2uid: --demo-tcp needs a port 1-65535\n");
+                return 2;
+            }
+            demoTcpPort = static_cast<int>(port);
+        } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
+            saltHex = argv[++i];
         } else {
             usage(argv[0]);
             return 2;
@@ -66,9 +91,26 @@ int main(int argc, char** argv) {
         fflush(stdout);
     }
     a2ui::SignalRegistry registry;
+    uint64_t salt = 0;
+    bool salted = false;
+    if (!saltHex.empty()) {
+        salted = a2ui::ports::parseSaltHex(saltHex.c_str(), salt);
+        if (!salted) {
+            fprintf(stderr, "a2uid: --salt must be 16 hex chars\n");
+            return 1;
+        }
+    } else {
+        salted = a2ui::ports::bootSalt(salt);
+    }
+    if (!salted) {
+        fprintf(stderr, "a2uid: no entropy for the projection registry; refusing to start\n");
+        return 1;
+    }
+    a2ui::ProjectionRegistry projections(salt);
     a2ui::EndpointContext ctx;
     ctx.allowClientSnapshot = demoSnapshot;
     ctx.signals = &registry;
+    ctx.registry = &projections;
     a2ui::ports::AuditSink audit;
     if (log) {
         a2ui_qnx::VerdictLog* raw = log.get();
@@ -76,7 +118,41 @@ int main(int argc, char** argv) {
             raw->append(request, reply);
         };
     }
-    std::thread intake(a2ui::ports::runSignalIntake, &registry, signalPath);
+    // Bind-readiness handoff: a thread that fails to bind must fail the
+    // daemon at startup, not run half-dead in the background.
+    auto awaitReady = [](std::future<bool>& ready, const char* what) {
+        if (ready.wait_for(std::chrono::seconds(5)) != std::future_status::ready) {
+            fprintf(stderr, "a2uid: %s did not report readiness; refusing to start\n", what);
+            return false;
+        }
+        try {
+            if (!ready.get()) {
+                fprintf(stderr, "a2uid: %s failed to bind; refusing to start\n", what);
+                return false;
+            }
+        } catch (const std::exception&) {
+            fprintf(stderr, "a2uid: %s failed to bind; refusing to start\n", what);
+            return false;
+        }
+        return true;
+    };
+    std::promise<bool> intakeReady;
+    std::future<bool> intakeFuture = intakeReady.get_future();
+    std::thread intake(a2ui::ports::runSignalIntake, &registry, signalPath, std::move(intakeReady));
     intake.detach();
+    if (!awaitReady(intakeFuture, "signal intake")) {
+        return 1;
+    }
+    if (demoTcpPort != 0) {
+        printf("a2uid: DEMO MODE: TCP seam on 127.0.0.1:%d (--demo-tcp)\n", demoTcpPort);
+        fflush(stdout);
+        std::promise<bool> tcpReady;
+        std::future<bool> tcpFuture = tcpReady.get_future();
+        std::thread tcp(a2ui::ports::runTcpServer, ctx, demoTcpPort, audit, std::move(tcpReady));
+        tcp.detach();
+        if (!awaitReady(tcpFuture, "TCP seam")) {
+            return 1;
+        }
+    }
     return a2ui::ports::runUdsServer(ctx, socketPath, audit);
 }

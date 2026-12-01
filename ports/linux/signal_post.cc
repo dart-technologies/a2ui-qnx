@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <poll.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -29,46 +30,76 @@ std::string postSignalUpdate(const std::string& socketPath, const std::string& u
     if (fd < 0) {
         return {};
     }
-    // AF_UNIX datagram clients must bind a pathname to receive the ack.
-    static int seq = 0;
-    char ownPath[128];
-    snprintf(ownPath, sizeof(ownPath), "/tmp/a2ui-post-%d-%d.sock", static_cast<int>(getpid()),
-             ++seq);
+    // AF_UNIX datagram clients must bind a pathname to receive the ack. A
+    // fresh mkdtemp 0700 directory per call (not a predictable pid-seq path
+    // + unlink): no symlink race, no shared counter, nothing to guess.
+    char dirTemplate[] = "/tmp/a2ui-post-XXXXXX";
+    if (mkdtemp(dirTemplate) == nullptr) {
+        close(fd);
+        return {};
+    }
+    std::string ownPath = std::string(dirTemplate) + "/sock";
+    auto cleanupDir = [&]() {
+        unlink(ownPath.c_str());
+        rmdir(dirTemplate);
+    };
+    if (ownPath.size() + 1 > sizeof(sockaddr_un::sun_path)) {
+        close(fd);
+        cleanupDir();
+        return {};
+    }
     sockaddr_un own;
     memset(&own, 0, sizeof(own));
     own.sun_family = AF_UNIX;
-    strcpy(own.sun_path, ownPath);
-    unlink(ownPath);
+    memcpy(own.sun_path, ownPath.c_str(), ownPath.size() + 1);
     if (bind(fd, reinterpret_cast<sockaddr*>(&own), sizeof(own)) != 0) {
         close(fd);
+        cleanupDir();
         return {};
     }
     sockaddr_un addr;
     memset(&addr, 0, sizeof(addr));
     addr.sun_family = AF_UNIX;
     memcpy(addr.sun_path, socketPath.c_str(), socketPath.size() + 1);
-    ssize_t sent =
-        sendto(fd, updateJson.data(), updateJson.size(), 0, reinterpret_cast<sockaddr*>(&addr),
-               sizeof(addr));
+    ssize_t sent = -1;
+    while (sent < 0) {
+        sent = sendto(fd, updateJson.data(), updateJson.size(), 0,
+                      reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
+        if (sent < 0 && errno != EINTR) {
+            break;
+        }
+    }
     if (sent < 0 || static_cast<std::size_t>(sent) != updateJson.size()) {
         close(fd);
-        unlink(ownPath);
+        cleanupDir();
         return {};
     }
     pollfd pfd;
     pfd.fd = fd;
     pfd.events = POLLIN;
     pfd.revents = 0;
-    int ready = poll(&pfd, 1, timeoutMs);
+    int ready = -1;
+    while (ready < 0) {
+        ready = poll(&pfd, 1, timeoutMs);
+        if (ready < 0 && errno != EINTR) {
+            break;
+        }
+    }
     if (ready <= 0) {
         close(fd);
-        unlink(ownPath);
+        cleanupDir();
         return {};  // timeout or error
     }
     char ack[512];
-    ssize_t count = recv(fd, ack, sizeof(ack) - 1, 0);
+    ssize_t count = -1;
+    while (count < 0) {
+        count = recv(fd, ack, sizeof(ack) - 1, 0);
+        if (count < 0 && errno != EINTR) {
+            break;
+        }
+    }
     close(fd);
-    unlink(ownPath);
+    cleanupDir();
     if (count <= 0) {
         return {};
     }

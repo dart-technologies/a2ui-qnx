@@ -43,4 +43,20 @@ TEST(frameCapMatchesDriveCap) {
     CHECK_EQ(ports::kFrameCapBytes, kMaxRequestBytes);
 }
 
+TEST(replyCapParamFitsLargeReplies) {
+    // Replies legitimately run past the 64 KiB request cap: the encoder's
+    // cap parameter carries them, with the same boundary (== cap fits).
+    std::string big(100 * 1024, 'x');
+    std::string out;
+    CHECK(!ports::encodeFrame(big, out));
+    CHECK(ports::encodeFrame(big, out, kMaxReplyBytes));
+    CHECK_EQ(out.size(), 4 + big.size());
+    std::string edge(kMaxReplyBytes, 'y');
+    CHECK(ports::encodeFrame(edge, out, kMaxReplyBytes));
+    std::string over(kMaxReplyBytes + 1, 'z');
+    out = "untouched";
+    CHECK(!ports::encodeFrame(over, out, kMaxReplyBytes));
+    CHECK_EQ(out, "untouched");
+}
+
 A2UI_TEST_MAIN()

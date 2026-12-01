@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 // Contract tests for the JSONL verdict log: line shape for drive/invoke/
 // error transactions, unparseable inputs, and real file appends.
+#include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -15,6 +17,14 @@
 using namespace a2ui;
 
 namespace {
+
+// Production-shaped post timestamps (see test_endpoint.cc): synthetic small
+// times would read as expired under the default staleness.
+int64_t nowNs() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
 
 EndpointContext demoCtx() {
     EndpointContext ctx;
@@ -59,7 +69,7 @@ TEST(driveLineCarriesVerdictsAndProvenance) {
 
 TEST(invokeLineCarriesDecision) {
     SignalRegistry signals;
-    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, 1000);
+    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
     EndpointContext ctx;
     ctx.signals = &signals;
     Json wire = Json::object();
@@ -72,6 +82,21 @@ TEST(invokeLineCarriesDecision) {
     CHECK_EQ(line["op"].get<std::string>(), "invoke");
     CHECK_EQ(line["action"].get<std::string>(), "purchase");
     CHECK_EQ(line["decision"].get<std::string>(), "CONFIRM");
+}
+
+TEST(admitLineCarriesVerdict) {
+    ProjectionRegistry registry(7);
+    EndpointContext ctx;
+    ctx.registry = &registry;
+    Json wire = Json::object();
+    wire["op"] = "admit";
+    wire["token"] = Json::object({{"id", "4242"}, {"tag", "1"}});
+    wire["projection"] = "{}";
+    std::string request = wire.dump();
+    std::string reply = driveTransaction(request, ctx);
+    Json line = Json::parse(a2ui_qnx::VerdictLog::formatLine(request, reply));
+    CHECK_EQ(line["op"].get<std::string>(), "admit");
+    CHECK_EQ(line["admit"].get<std::string>(), "unsigned-projection");
 }
 
 TEST(errorLineCarriesCategory) {
@@ -87,6 +112,31 @@ TEST(unparseableRequestLogsDegradedLine) {
     CHECK_EQ(line["op"].get<std::string>(), "drive");
     CHECK_EQ(line["display"].get<std::string>(), "?");
     CHECK_EQ(line["mask"].get<int>(), -1);
+}
+
+TEST(largeValidReplyLogsFully) {
+    // Replies legitimately run to 256 KiB: the verdict line must carry the
+    // enforced values, not degrade to "unparseable". Many small nodes (not
+    // one huge string) so the reply stays inside the reply budgets.
+    Json reply = Json::object();
+    reply["display"] = "driver";
+    reply["mask"] = 0;
+    // Nested groups (not one flat object) to stay inside maxKeysPerObject.
+    Json decisions = Json::object();
+    for (int g = 0; g < 20; ++g) {
+        Json group = Json::object();
+        for (int i = 0; i < 200; ++i) {
+            group["action" + std::to_string(g * 200 + i)] = "ALLOW";
+        }
+        decisions["group" + std::to_string(g)] = group;
+    }
+    reply["decisions"] = decisions;
+    std::string text = reply.dump();
+    CHECK(text.size() > 64 * 1024);
+    Json line = Json::parse(a2ui_qnx::VerdictLog::formatLine("{}", text));
+    CHECK_EQ(line["display"].get<std::string>(), "driver");
+    CHECK_EQ(line["mask"].get<int>(), 0);
+    CHECK(line.contains("decisions"));
 }
 
 TEST(appendsToRealFile) {

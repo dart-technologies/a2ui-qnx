@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <unistd.h>
 
+#include <future>
 #include <string>
 #include <thread>
 
@@ -31,7 +32,9 @@ void startIntake(const std::string& path) {
     static bool started = false;
     if (!started) {
         started = true;
-        std::thread(ports::runSignalIntake, registry(), path).detach();
+        // std::thread does not apply default args through the function
+        // pointer, so the readiness promise passes explicitly.
+        std::thread(ports::runSignalIntake, registry(), path, std::promise<bool>()).detach();
         usleep(100000);  // let bind complete
     }
 }

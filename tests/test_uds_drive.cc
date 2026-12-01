@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 #include <cstring>
+#include <future>
 #include <string>
 #include <thread>
 #include <vector>
@@ -52,8 +53,13 @@ void startServers() {
     static bool started = false;
     if (!started) {
         started = true;
-        std::thread(ports::runSignalIntake, registry(), signalSock()).detach();
-        std::thread(ports::runUdsServer, serverCtx(), driveSock(), ports::AuditSink()).detach();
+        // std::thread does not apply default args through the function
+        // pointer, so the readiness promises pass explicitly.
+        std::thread(ports::runSignalIntake, registry(), signalSock(), std::promise<bool>())
+            .detach();
+        std::thread(ports::runUdsServer, serverCtx(), driveSock(), ports::AuditSink(),
+                    std::promise<bool>())
+            .detach();
         usleep(200000);  // let both binds complete
     }
 }
@@ -127,8 +133,12 @@ TEST(oversizeLengthFailsClosed) {
     // Hostile length prefix: 1 MiB announced, nothing follows.
     char prefix[4] = {0x00, 0x10, 0x00, 0x00};
     CHECK(stream.writeAll(prefix, sizeof(prefix)));
-    char replyPrefix[4];
-    CHECK(stream.readFully(replyPrefix, sizeof(replyPrefix)));
+    char replyPrefix[4] = {0, 0, 0, 0};
+    if (!stream.readFully(replyPrefix, sizeof(replyPrefix))) {
+        CHECK(false);  // connection died; nothing further to assert here
+        close(fd);
+        return;
+    }
     uint32_t len = ports::decodeLength(replyPrefix);
     std::string reply(len, '\0');
     CHECK(stream.readFully(reply.data(), len));

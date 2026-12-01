@@ -22,6 +22,12 @@ add_library(a2ui_ports STATIC
     linux/signal_intake.h
     linux/signal_post.cc
     linux/signal_post.h
+    linux/tcp_server.cc
+    linux/tcp_server.h
+    random_salt.cc
+    random_salt.h
+    serve_transaction.cc
+    serve_transaction.h
     verdict_log.cc
     verdict_log.h
 )

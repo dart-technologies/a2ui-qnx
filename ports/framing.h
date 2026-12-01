@@ -15,12 +15,15 @@ namespace a2ui {
 namespace ports {
 
 // Request cap: one frame carries one drive request. Locked equal to
-// a2ui::kMaxRequestBytes (see uds_server.cc static_assert).
+// a2ui::kMaxRequestBytes (see serve_transaction.cc static_assert).
 inline constexpr std::size_t kFrameCapBytes = 64 * 1024;
 
-// Encodes payload as one frame. Returns false (out untouched) when the
-// payload exceeds the cap.
-bool encodeFrame(const std::string& payload, std::string& out);
+// Encodes payload as one frame, refusing past maxBytes (out untouched).
+// Requests use the default 64 KiB cap; replies pass kMaxReplyBytes, since
+// valid replies run to 256 KiB and must never die in the encoder after the
+// daemon audited them as sent.
+bool encodeFrame(const std::string& payload, std::string& out,
+                 std::size_t maxBytes = kFrameCapBytes);
 
 // Decodes a 4-byte big-endian length prefix.
 uint32_t decodeLength(const char prefix[4]);

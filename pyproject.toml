@@ -1,5 +1,5 @@
 # Lint gate configuration (mirrored in .github/workflows/ci.yml).
-[tool.ruff]
+[tool.ruff.lint]
 # F (pyflakes) + ambiguous names + misplaced imports. E501 line length is
 # deliberately unenforced: the mutation-gate anchor literals cannot split.
 select = ["F", "E741", "E402"]

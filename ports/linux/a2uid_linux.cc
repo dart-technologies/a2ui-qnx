@@ -36,7 +36,10 @@ void usage(const char* prog) {
             "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --demo-tcp PORT: also serve framed drive on 127.0.0.1:PORT (demo only)\n"
-            "  --salt HEX16: projection-registry salt (default: /dev/urandom)\n",
+            "  --salt HEX16: projection-registry salt (default: /dev/urandom)\n"
+            "  --admit-bind-state: refuse tokens superseded by newer issues\n"
+            "                      or stricter display state (default: pure\n"
+            "                      byte-authenticity)\n",
             prog);
 }
 
@@ -47,6 +50,7 @@ int main(int argc, char** argv) {
     // daemon: writes to dead sockets fail EPIPE instead of raising SIGPIPE.
     signal(SIGPIPE, SIG_IGN);
     bool demoSnapshot = false;
+    bool bindAdmit = false;
     std::string socketPath = "/tmp/a2ui.sock";
     std::string signalPath = "/tmp/a2ui_signals.sock";
     std::string verdictPath;
@@ -90,6 +94,8 @@ int main(int argc, char** argv) {
             demoTcpPort = static_cast<int>(port);
         } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
             saltHex = argv[++i];
+        } else if (strcmp(argv[i], "--admit-bind-state") == 0) {
+            bindAdmit = true;
         } else {
             usage(argv[0]);
             return 2;
@@ -132,6 +138,7 @@ int main(int argc, char** argv) {
     ctx.allowClientSnapshot = demoSnapshot;
     ctx.signals = &registry;
     ctx.registry = &projections;
+    ctx.enforceAdmitBinding = bindAdmit;
     a2ui::ports::AuditSink audit;
     if (log) {
         a2ui_qnx::VerdictLog* raw = log.get();

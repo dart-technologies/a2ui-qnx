@@ -349,6 +349,30 @@ TEST(admitRoundtripOverVerbatimBytes) {
     CHECK_EQ(verdict["admit"].get<std::string>(), "allow");
 }
 
+TEST(boundAdmitRefusesReplayAfterStateChange) {
+    SignalRegistry signals;
+    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    ProjectionRegistry registry(7);
+    EndpointContext ctx;
+    ctx.signals = &signals;
+    ctx.registry = &registry;
+    ctx.enforceAdmitBinding = true;
+    std::string replyText = driveTransaction(surfaceOnlyRequest().dump(), ctx);
+    Json reply = Json::parse(replyText);
+    std::string admit = admitJson(reply["token"]["id"].get<std::string>(),
+                                  reply["token"]["tag"].get<std::string>(),
+                                  verbatimProjection(replyText));
+    // Same state: bound admission allows.
+    CHECK_EQ(Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>(), "allow");
+    // State moves stricter: the parked token no longer admits bound...
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    CHECK_EQ(Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>(),
+             "superseded-state");
+    // ...but pure admission is timeless.
+    ctx.enforceAdmitBinding = false;
+    CHECK_EQ(Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>(), "allow");
+}
+
 TEST(admitRefusesForgedAndTampered) {
     ProjectionRegistry registry(7);
     EndpointContext ctx = registryCtx(registry);

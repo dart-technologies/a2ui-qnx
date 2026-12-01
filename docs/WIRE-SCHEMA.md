@@ -58,6 +58,13 @@ The display path admits only projections the daemon computed:
   `{"admit": "unsigned-projection" | "projection-tampered"}`. The bytes
   must be forwarded verbatim (substring, never re-encoded); any
   re-serialization fails as tampered.
+- Replay binding (`--admit-bind-state`, off by default): tokens file per
+  display (one display's churn cannot evict another's), and admission
+  also refuses `superseded-state` when a newer token exists for the
+  display or the display's live state is no longer covered by the
+  issuance state (current must be a subset-or-equal of issued;
+  untrusted counts as fully restricted). A parked dialog replayed at
+  speed refuses; a pruned projection shown parked still allows.
 - Renderer rule: render only `allow` projections. A renderer that cannot
   reach the daemon fails closed (renders nothing new).
 

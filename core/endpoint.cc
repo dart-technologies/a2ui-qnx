@@ -3,6 +3,7 @@
 
 #include <functional>
 #include <map>
+#include <string_view>
 
 #include <chrono>
 
@@ -189,6 +190,24 @@ std::string renderJson(const Json& value) {
     } catch (const std::exception&) {
         return "{\"error\":{\"category\":\"internal\",\"message\":\"unrenderable\"}}\n";
     }
+}
+
+// Bound admission: resolve the token's own display against live signals and
+// refuse replays the state no longer covers. Only reached after pure admit
+// allowed, so an unknown id here is unreachable-but-safe (Unsigned).
+ProjectionRegistry::Admit boundAdmit(const EndpointContext& ctx, ProjectionToken token,
+                                     std::string_view projectionBytes) {
+    std::optional<std::string> display = ctx.registry->displayFor(token);
+    if (!display.has_value()) {
+        return ProjectionRegistry::Admit::Unsigned;
+    }
+    int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                        std::chrono::steady_clock::now().time_since_epoch())
+                        .count();
+    ResolvedSignals current = ctx.signals == nullptr
+                                  ? ResolvedSignals::neverDelivered()
+                                  : ctx.signals->resolve(*display, nowNs, ctx.allowDemoSignals);
+    return ctx.registry->admitBound(token, projectionBytes, current.mask, current.trustworthy);
 }
 
 }  // namespace
@@ -383,6 +402,9 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         ProjectionRegistry::Admit admit = ProjectionRegistry::Admit::Unsigned;
         if (ctx.registry != nullptr) {
             admit = ctx.registry->admit(request.token, request.projectionBytes);
+            if (admit == ProjectionRegistry::Admit::Allow && ctx.enforceAdmitBinding) {
+                admit = boundAdmit(ctx, request.token, request.projectionBytes);
+            }
         }
         Json response = Json::object();
         response["admit"] = ProjectionRegistry::reason(admit);
@@ -469,8 +491,11 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
     if (ctx.registry != nullptr) {
         // Issue over the serialized projection bytes the renderer echoes back
         // verbatim; ids/tags ride as decimal strings (u64 wire safety).
+        // Filed under the resolved display + state for bound admission.
         std::string bytes = response["projection"].dump();
-        ProjectionToken token = ctx.registry->issue(bytes);
+        ProjectionToken token = ctx.registry->issue(request.snapshot.display, bytes,
+                                                     request.snapshot.mask,
+                                                     request.snapshot.trustworthy);
         response["token"] = Json::object({{"id", std::to_string(token.id)},
                                           {"tag", std::to_string(token.tag)}});
     }

@@ -51,7 +51,10 @@ void usage(const char* prog) {
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
             "  --verdict-log-max-mb N: rotate each N MiB (default 8, 0 disables)\n"
             "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
-            "  --salt HEX16: projection-registry salt (required: no urandom here)\n",
+            "  --salt HEX16: projection-registry salt (required: no urandom here)\n"
+            "  --admit-bind-state: refuse tokens superseded by newer issues\n"
+            "                      or stricter display state (default: pure\n"
+            "                      byte-authenticity)\n",
             prog);
 }
 
@@ -59,6 +62,7 @@ void usage(const char* prog) {
 
 int main(int argc, char** argv) {
     bool demoSnapshot = false;
+    bool bindAdmit = false;
     std::string signalPath = "/dev/a2ui_signals";
     std::string verdictPath;
     int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
@@ -89,6 +93,8 @@ int main(int argc, char** argv) {
             verdictKeep = static_cast<int>(keep);
         } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
             saltHex = argv[++i];
+        } else if (strcmp(argv[i], "--admit-bind-state") == 0) {
+            bindAdmit = true;
         } else {
             usage(argv[0]);
             return 2;
@@ -127,6 +133,7 @@ int main(int argc, char** argv) {
     ctx.allowClientSnapshot = demoSnapshot;
     ctx.signals = &registry;
     ctx.registry = &projections;
+    ctx.enforceAdmitBinding = bindAdmit;
     ResmgrArgs& args = resmgrArgs();
     args.ctx = ctx;
     args.signalPath = signalPath;

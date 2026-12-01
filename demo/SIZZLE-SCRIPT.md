@@ -24,6 +24,10 @@ Build: `demo/render-sizzle-v4.py` (imports v3's frame builders; needs v3's
 cached audio + `say` for the cold open). Output
 `demo/a2ui-qnx-sizzle-v4.mp4` (gitignored).
 
+TTS note (Dec 4 batch): QNX is pronounced "Qunix" — spell it "Qunix" in
+TTS input text and verify in the preview (engines default to "Q N X").
+Re-verify the existing title line ("running on QNX") if budget allows.
+
 ---
 
 # Sizzle v3: "Two screens, one decision" (under 3:00, 136.6 s)

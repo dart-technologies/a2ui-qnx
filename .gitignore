@@ -5,6 +5,7 @@
 build/
 images/*.bin
 images/*.ifs
+images/x86_64-qemu.bld
 *.log
 *.o
 *.a
@@ -18,7 +19,7 @@ images/*.ifs
 # Generated demo media (rebuild with demo/render-video.py).
 /demo/audio/
 /demo/sizzle-audio/
-/demo/footage/
+/demo/footage
 /demo/*.mp3
 /demo/*.mp4
 /demo/*.png

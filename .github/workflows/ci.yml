@@ -74,6 +74,12 @@ jobs:
       - name: Conformance schemas validate
         run: python3 scripts/check-a2ui-conformance.py
 
+      - name: Rule-table schemas validate
+        run: >
+          python3 scripts/check-rule-tables.py
+          --can ports/adapters/examples/can-example.json
+          --someip ports/adapters/examples/someip-example.json
+
       - name: Mutation gate (every fail-closed default bites)
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo

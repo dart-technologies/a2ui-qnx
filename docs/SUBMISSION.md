@@ -32,7 +32,7 @@ DEMO.
 Under the hood is a port of Dart's working AAOS A2UI policy layer to
 portable C++17 with zero QNX headers in `core/`, fronted by two thin
 QNX-native seams: a channel server (`name_attach` + `MsgReceive`/`MsgReply`)
-and a resource-manager frontend (`/dev/a2ui`). The same 225 tests replay the
+and a resource-manager frontend (`/dev/a2ui`). The same 254 tests replay the
 same vendored vectors on the Linux host and on QEMU, and a boot-time jitter
 probe floods the engine with ~19k mixed transactions while a SCHED_FIFO
 watchdog holds 100Hz with 0 missed 5ms deadlines on QEMU TCG.
@@ -48,7 +48,7 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
   --test-dir build` (GCC/Clang, Python 3 + PyYAML for the vector export).
 - Target build: `source ~/qnx800/qnxsdp-env.sh && cd qnx && make -f
   Makefile.qnx tests` (the Makefile assumes `qnx/` as cwd; `tests` is
-  required, not optional — `mkifs` fails when the 24 suite binaries are
+  required, not optional — `mkifs` fails when the 25 suite binaries are
   absent, e.g. right after `make clean`).
 - Image: `make -f qnx/Makefile.qnx image` (renders `images/x86_64-qemu.bld`
   from the template with a fresh demo salt, then `mkifs`); boot:

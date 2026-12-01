@@ -70,3 +70,6 @@ endif()
 # a2uid-linux: the Linux/AGL policy daemon.
 add_executable(a2uid-linux linux/a2uid_linux.cc)
 target_link_libraries(a2uid-linux PRIVATE a2ui_ports a2ui_core)
+
+# AGL/Qt guest client + live interop test (skipped without Qt6).
+add_subdirectory(guest/qt)

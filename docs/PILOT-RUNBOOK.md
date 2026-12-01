@@ -16,17 +16,17 @@ pack: prerequisites, integration steps, acceptance tests, and support.
 ## 2. Integration steps
 
 1. **Build host + target.** `cmake -S . -B build && ctest --test-dir build`
-   (expect 28/28 incl. the vector suites), then `make -f qnx/Makefile.qnx`
-   under the SDP environment for `a2uid`, `a2ui-drive`, and the 26
+   (expect 29/29 incl. the vector suites), then `make -f qnx/Makefile.qnx`
+   under the SDP environment for `a2uid`, `a2ui-drive`, and the 27
    cross-compiled test binaries.
 2. **Boot the reference image.** `make -f qnx/Makefile.qnx image` (renders
    `images/x86_64-qemu.bld` from the template, then `mkifs`) + the QEMU
    invocation in `docs/SUBMISSION.md`. The four-beat demo runs at boot;
    compare the serial log against `demo/transcript.txt` ignoring `tMonoNs`.
-3. **Run the suites on target.** 24 test binaries + both vector JSON files
+3. **Run the suites on target.** 25 test binaries + both vector JSON files
    ship in the image under `/proc/boot` (the UDS loopback suites need
-   io-sock, absent from the minimal image); `scripts/qnx-itest.py` runs 12
-   suites over the serial shell — expect 12/12 PASS, the same verdicts as
+   io-sock, absent from the minimal image); `scripts/qnx-itest.py` runs 13
+   suites over the serial shell — expect 13/13 PASS, the same verdicts as
    the host. Any divergence is a P0 portability bug — report it, do not
    wave it through.
 4. **Wire the guest (phase 1).** Implement the thin AAOS client per

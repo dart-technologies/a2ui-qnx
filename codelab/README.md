@@ -2,7 +2,7 @@
 
 > Status: FINAL, verified end to end 2026-11-25 for the QNX Global Hackathon
 > Best Codelab/Tutorial bonus. Every step below ran for real: host provision,
-> SDP install, multiboot QEMU boot, the C++ port (225 tests green on Linux
+> SDP install, multiboot QEMU boot, the C++ port (254 tests green on Linux
 > and QEMU), both IPC seams, and the demo drive. Submission URL for this
 > codelab is this file on GitHub.
 
@@ -274,7 +274,7 @@ per-level prune cases, the corpus export, the gateway schema. The same
 assertions, different platform.
 
 Checkpoint: green on Linux with zero QNX headers in `core/` (step 4's grep).
-Ours: 225 cases across 26 binaries, `-Wall -Wextra -Werror`, GCC 13.
+Ours: 254 cases across 27 binaries, `-Wall -Wextra -Werror`, GCC 13.
 
 ## 9. Add the channel server (verified: `qnx/channel_server.cc`)
 
@@ -303,7 +303,7 @@ Checkpoint: `--via /dev/a2ui` output is byte-identical to the channel output.
 ## 11. Build the image and run the demo (verified)
 
 `images/x86_64-qemu.bld.in` renders the demo image: service, drive client,
-jitter probe, 24 test binaries, and the vector JSON, with the four-beat
+jitter probe, 25 test binaries, and the vector JSON, with the four-beat
 drive plus the RT isolation probe baked into the startup script. Build
 from `qnx/` with plain `make -f Makefile.qnx` (`qcc`, not CMake — full
 control over the
@@ -334,7 +334,7 @@ renders to 163.4 seconds (see `demo/render-sizzle-v4.py`).
   linker must sit at `/usr/lib/ldqnx-64.so.2` in the image. Verify with
   `dumpifs`.
 - Serial-console pacing under TCG: boot to shell ~1 minute; each drive beat
-  lands in seconds. The 12 itest suites run to completion over the serial
+  lands in seconds. The 13 itest suites run to completion over the serial
   shell (tag-bracketed regions; see `scripts/qnx-itest.py`).
 
 ## Cleanup

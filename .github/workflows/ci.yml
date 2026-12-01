@@ -61,7 +61,7 @@ jobs:
 
       - name: Configure and build with TSan
         run: >
-          cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug
+          cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DA2UI_QT_INTEROP=OFF
           -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer -fPIE -pie -Wall -Wextra -Wpedantic -Werror" &&
           cmake --build build-tsan -j
 
@@ -101,6 +101,30 @@ jobs:
           command -v clang-tidy >/dev/null || sudo apt-get install -y -q clang-tidy
           cmake -S . -B build-tidy -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
           clang-tidy -p build-tidy $(ls core/*.cc ports/*.cc ports/linux/*.cc ports/adapters/*.cc)
+
+  qt-client:
+    name: AGL Qt guest client interop
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Qt6
+        run: sudo apt-get install -y -q qt6-base-dev
+
+      - name: Configure and build with Qt
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_CXX_FLAGS="-Wall -Wextra -Wpedantic -Werror" &&
+          cmake --build build -j
+
+      - name: Run Qt interop test
+        run: ctest --test-dir build -R guest_qt_interop --output-on-failure
 
   fuzz:
     name: libFuzzer parser smoke (30s each)

@@ -1,4 +1,4 @@
-# Complete QEMU serial transcript, demo image 2026-11-25 (control chars
+# Complete QEMU serial transcript, demo image 2026-12-01 (control chars
 # stripped). The video plays from "starting a2uid" through the resmgr beat.
 non UEFI or UEFI+CSM boot
 ACPI table not found (0x4746434d)
@@ -41,8 +41,8 @@ projection: Text, Row, Button
   purchase -> REFUSE (no confirmation at speed: a dialog doubles the glances)
 demo: jitter probe (RT isolation)
 jitter: watchdog 100Hz x 1000, flood=driveTransaction mixed, FIFO prio 20, tick 1ms, budget 5000us
-jitter: flood served 18144 transactions during the run
-jitter: max_early_us=668 max_late_us=696 max_deadline_late_us=696 overruns=0 missed=0
+jitter: flood served 19032 transactions during the run
+jitter: max_early_us=958 max_late_us=1079 max_deadline_late_us=1079 overruns=0 missed=0
 jitter: PASS
 demo: fault probe (malformed input)
 fault: ok channel valid request
@@ -55,24 +55,27 @@ fault: ok channel bad version
 fault: ok channel unknown shape
 fault: ok channel client snapshot rejected
 fault: ok channel invoke answers
+fault: ok channel admit refuses forgery
+fault: ok resmgr admit refuses forgery
 fault: ok resmgr fd reuse
 --- verdict log ---
-{"tMonoNs":429805700,"op":"drive","surface":"s","display":"driver","mask":0,"source":"delivered","decisions":{"route":"ALLOW","store":"CONFIRM","search":"ALLOW"}}
-{"tMonoNs":568071981,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{"route":"ALLOW","store":"REFUSE"}}
-{"tMonoNs":690734735,"op":"drive","surface":"s","display":"driver","mask":511,"source":"never-delivered","decisions":{"route":"ALLOW","store":"REFUSE"}}
-{"tMonoNs":815665528,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{"route":"ALLOW","store":"REFUSE"}}
-{"tMonoNs":11927875747,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
-{"tMonoNs":11934561914,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
-{"tMonoNs":11945349272,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
-{"tMonoNs":11948346238,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
-{"tMonoNs":11951386252,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
-{"tMonoNs":11954544512,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
-{"tMonoNs":11957326527,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
-{"tMonoNs":11959722874,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
-{"tMonoNs":11962775549,"op":"drive","surface":"s","display":"?","mask":-1,"source":"?","error":"malformed"}
-{"tMonoNs":11966090674,"op":"invoke","action":"purchase","display":"driver","mask":511,"source":"delivered","decision":"REFUSE"}
-{"tMonoNs":11968643894,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
-{"tMonoNs":11970239832,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":343331557,"op":"drive","surface":"s","display":"driver","mask":0,"source":"delivered","decisions":{"route":"ALLOW","store":"CONFIRM","search":"ALLOW"}}
+{"tMonoNs":465655916,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{"route":"ALLOW","store":"REFUSE"}}
+{"tMonoNs":581500123,"op":"drive","surface":"s","display":"driver","mask":511,"source":"never-delivered","decisions":{"route":"ALLOW","store":"REFUSE"}}
+{"tMonoNs":694229415,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{"route":"ALLOW","store":"REFUSE"}}
+{"tMonoNs":11795943616,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":11801895665,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":11812191750,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11816534204,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":11820014541,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11822320607,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11824625472,"op":"drive","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11827008673,"op":"drive","surface":"s","display":"?","mask":-1,"source":"?","error":"malformed"}
+{"tMonoNs":11829934718,"op":"invoke","action":"purchase","display":"driver","mask":511,"source":"delivered","decision":"REFUSE"}
+{"tMonoNs":11833673558,"op":"admit","display":"?","mask":-1,"source":"?","admit":"unsigned-projection"}
+{"tMonoNs":11835332846,"op":"admit","display":"?","mask":-1,"source":"?","admit":"unsigned-projection"}
+{"tMonoNs":11837541749,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":11839164373,"op":"drive","surface":"s","display":"driver","mask":511,"source":"delivered","decisions":{}}
 fault: ok verdict log recorded the run
 fault: PASS
-# 
+#

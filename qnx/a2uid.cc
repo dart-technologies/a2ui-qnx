@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "endpoint.h"
+#include "random_salt.h"
 #include "signal_registry.h"
 #include "verdict_log.h"
 
@@ -35,10 +36,11 @@ void* resmgrThread(void* arg) {
 void usage(const char* prog) {
     fprintf(stderr,
             "usage: %s [--demo-allow-client-snapshot] [--signal-dev PATH] "
-            "[--verdict-log PATH]\n"
+            "[--verdict-log PATH] [--salt HEX16]\n"
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --signal-dev PATH: trusted signal device (default /dev/a2ui_signals)\n"
-            "  --verdict-log PATH: append one JSONL audit line per transaction\n",
+            "  --verdict-log PATH: append one JSONL audit line per transaction\n"
+            "  --salt HEX16: projection-registry salt (required: no urandom here)\n",
             prog);
 }
 
@@ -48,6 +50,7 @@ int main(int argc, char** argv) {
     bool demoSnapshot = false;
     std::string signalPath = "/dev/a2ui_signals";
     std::string verdictPath;
+    std::string saltHex;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--demo-allow-client-snapshot") == 0) {
             demoSnapshot = true;
@@ -55,6 +58,8 @@ int main(int argc, char** argv) {
             signalPath = argv[++i];
         } else if (strcmp(argv[i], "--verdict-log") == 0 && i + 1 < argc) {
             verdictPath = argv[++i];
+        } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
+            saltHex = argv[++i];
         } else {
             usage(argv[0]);
             return 2;
@@ -76,9 +81,19 @@ int main(int argc, char** argv) {
         fflush(stdout);
     }
     a2ui::SignalRegistry registry;
+    // No /dev/urandom in minimal images: the salt is operator-fed (the QEMU
+    // image template injects a fresh one per assembly; production feeds
+    // per-boot entropy from the hypervisor/BSP).
+    uint64_t salt = 0;
+    if (saltHex.empty() || !a2ui::ports::parseSaltHex(saltHex.c_str(), salt)) {
+        fprintf(stderr, "a2uid: --salt HEX16 is required (no local entropy)\n");
+        return 1;
+    }
+    a2ui::ProjectionRegistry projections(salt);
     a2ui::EndpointContext ctx;
     ctx.allowClientSnapshot = demoSnapshot;
     ctx.signals = &registry;
+    ctx.registry = &projections;
     ResmgrArgs args{ctx, signalPath, log.get()};
     pthread_t resmgr;
     if (pthread_create(&resmgr, nullptr, resmgrThread, &args) != 0) {

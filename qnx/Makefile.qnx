@@ -4,6 +4,7 @@
 #
 #   source ~/qnx800/qnxsdp-env.sh && make -f Makefile.qnx        # a2uid + drive
 #   make -f Makefile.qnx tests                                  # + cross tests
+#   make -f Makefile.qnx image                                  # + QEMU image (fresh salt)
 #   make -f Makefile.qnx clean
 QCC ?= qcc
 QFLAGS ?= -Vgcc_ntox86_64
@@ -45,6 +46,9 @@ PORTS_SRCS = \
 	../ports/linux/uds_server.cc \
 	../ports/linux/signal_intake.cc \
 	../ports/linux/signal_post.cc \
+	../ports/linux/tcp_server.cc \
+	../ports/random_salt.cc \
+	../ports/serve_transaction.cc \
 	../ports/verdict_log.cc
 PORTS_OBJS = $(PORTS_SRCS:.cc=.o)
 
@@ -76,15 +80,35 @@ test_verdict_log: ../tests/test_verdict_log.cc libcore_qnx.a
 # (filter-out keeps the generic pattern from also matching test_verdict_log.)
 tests: libcore_qnx.a $(TEST_BINS)
 
-# -lsocket: QNX keeps socket APIs out of libc; the UDS loopback tests need it
-# (harmless for tests that pull no socket objects).
-$(filter-out test_verdict_log,$(TEST_BINS)): %: ../tests/%.cc libcore_qnx.a
+# -lsocket only where sockets are used: QNX keeps socket APIs out of libc,
+# and linking it image-wide would make every test binary depend on
+# libsocket.so at load time. The UDS loopback tests are the only users.
+test_uds_drive test_signal_intake: %: ../tests/%.cc libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I../tests -I../ports/linux -I../ports/adapters -o $@ $^ -lsocket
+
+$(filter-out test_verdict_log test_uds_drive test_signal_intake,$(TEST_BINS)): %: ../tests/%.cc libcore_qnx.a
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I../tests -I../ports/linux -I../ports/adapters -o $@ $^
 
 %.o: %.cc
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -f *.o ../core/*.o ../ports/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe fault_probe $(TEST_BINS)
+	rm -f *.o ../core/*.o ../ports/*.o ../ports/adapters/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe fault_probe $(TEST_BINS)
 
-.PHONY: all tests clean
+# Assemble the QEMU image: render the buildfile template with a fresh demo
+# salt from host entropy, export the conformance fixture, run mkifs.
+# (python3, not sed: BSD/GNU sed disagree on in-place flags.)
+# NOTE: mkifs resolves the buildfile's repo-relative payload paths from CWD,
+# so the assembly below runs from the repo root, not qnx/.
+image: a2uid a2ui-drive jitter_probe fault_probe
+	mkdir -p ../build/tests
+	python3 ../tests/export_conformance.py \
+	    ../vectors/a2ui-automotive/conformance/automotive.yaml \
+	    ../build/tests/conformance.json
+	python3 -c "import secrets,pathlib; \
+	    p=pathlib.Path('../images/x86_64-qemu.bld'); \
+	    p.write_text(pathlib.Path('../images/x86_64-qemu.bld.in').read_text().replace( \
+	    '@DEMO_SALT@', secrets.token_hex(8)))"
+	cd .. && mkifs images/x86_64-qemu.bld images/x86_64-qemu.ifs
+
+.PHONY: all tests image clean

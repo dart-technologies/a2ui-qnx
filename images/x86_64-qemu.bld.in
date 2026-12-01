@@ -1,8 +1,20 @@
+# Image TEMPLATE: @DEMO_SALT@ is substituted with fresh host entropy per
+# assembly (see `make -f qnx/Makefile.qnx image`). Never commit a rendered
+# .bld: a checked-in salt would be a public salt. Demo-grade rotation
+# (per-image); production feeds per-boot entropy from hypervisor/BSP.
+#
 # Minimal x86_64 multiboot image for QEMU (`qemu -kernel`, no disk/IPL).
 # Serial console on COM1 via startup's 8250 debug channel; no disk, no
 # network, no graphics. Week-0 smoke target: a QNX shell prompt.
 # Per QNX "From The Board Up #2": [virtual=x86_64,multiboot] +
 # startup-x86 -D 8250, booted with -cpu max.
+#
+# BOARD PORT (see docs/BENCH-RUNBOOK.md): a new target changes exactly four
+# things: (1) the [virtual=...] line + startup-* binary + -D debug channel
+# below, (2) the devc-ser* UART driver + its /dev/serN name in the script
+# and the /dev/console link, (3) the demo payload paths (same binaries,
+# cross-built for the target), (4) the boot command (mkqnximage/disk/IPL
+# instead of qemu -kernel). Everything else (script, libs, tests) is shared.
 [image=0x401000]
 [virtual=x86_64,multiboot] boot = {
     startup-x86 -D 8250
@@ -16,7 +28,7 @@
     waitfor /dev/ser1 4
     display_msg "serial console up"
     display_msg "starting a2uid"
-    /proc/boot/a2uid --verdict-log /tmp/a2ui-verdicts.jsonl &
+    /proc/boot/a2uid --verdict-log /tmp/a2ui-verdicts.jsonl --salt @DEMO_SALT@ &
     waitfor /dev/a2ui 4
     # The demo drive, baked in: boot transcript doubles as the video take.
     display_msg "demo: parked via channel"
@@ -66,27 +78,44 @@ waitfor
 on
 sh
 pidin
-# Demo payload, staged by absolute host path (this file assembles the sprint
-# demo image on the build host; see images/README.md).
-a2uid=/root/a2ui-qnx/qnx/a2uid
-a2ui-drive=/root/a2ui-qnx/qnx/a2ui-drive
-jitter_probe=/root/a2ui-qnx/qnx/jitter_probe
-fault_probe=/root/a2ui-qnx/qnx/fault_probe
-test_action_class=/root/a2ui-qnx/qnx/test_action_class
-test_action_policy=/root/a2ui-qnx/qnx/test_action_policy
-test_bounded_json=/root/a2ui-qnx/qnx/test_bounded_json
-test_component_type=/root/a2ui-qnx/qnx/test_component_type
-test_conformance_vectors=/root/a2ui-qnx/qnx/test_conformance_vectors
-test_corpus_vectors=/root/a2ui-qnx/qnx/test_corpus_vectors
-test_endpoint=/root/a2ui-qnx/qnx/test_endpoint
-test_handoff=/root/a2ui-qnx/qnx/test_handoff
-test_message_processor=/root/a2ui-qnx/qnx/test_message_processor
-test_pruner=/root/a2ui-qnx/qnx/test_pruner
-test_restriction_policy=/root/a2ui-qnx/qnx/test_restriction_policy
-test_signal_registry=/root/a2ui-qnx/qnx/test_signal_registry
-test_surface=/root/a2ui-qnx/qnx/test_surface
-test_value_limits=/root/a2ui-qnx/qnx/test_value_limits
-test_verdict_log=/root/a2ui-qnx/qnx/test_verdict_log
-test_visible_tree=/root/a2ui-qnx/qnx/test_visible_tree
-conformance.json=/root/a2ui-qnx/build/tests/conformance.json
-use-case-corpus.json=/root/a2ui-qnx/vectors/a2ui-automotive/demo/use-case-corpus.json
+# Demo payload, staged by repo-relative path: run mkifs from the repo root
+# (mkifs resolves relative to CWD). Generate build/tests/conformance.json
+# first: python3 tests/export_conformance.py \
+#     vectors/a2ui-automotive/conformance/automotive.yaml \
+#     build/tests/conformance.json
+a2uid=qnx/a2uid
+a2ui-drive=qnx/a2ui-drive
+jitter_probe=qnx/jitter_probe
+fault_probe=qnx/fault_probe
+test_action_class=qnx/test_action_class
+test_action_policy=qnx/test_action_policy
+test_bounded_json=qnx/test_bounded_json
+test_can_map=qnx/test_can_map
+test_component_type=qnx/test_component_type
+test_conformance_vectors=qnx/test_conformance_vectors
+test_corpus_vectors=qnx/test_corpus_vectors
+test_endpoint=qnx/test_endpoint
+test_framing=qnx/test_framing
+test_handoff=qnx/test_handoff
+test_message_processor=qnx/test_message_processor
+test_projection_registry=qnx/test_projection_registry
+test_pruner=qnx/test_pruner
+test_random_salt=qnx/test_random_salt
+test_restriction_policy=qnx/test_restriction_policy
+# NB: test_uds_drive + test_signal_intake are cross-compiled (API proof) but
+# NOT staged: UDS loopback needs io-sock + npm modules the minimal image
+# omits. They run on Linux/macOS hosts; on QNX the channel/resmgr fault
+# probes cover the same seams. See docs/BENCH-RUNBOOK.md step 5.
+test_rule_examples=qnx/test_rule_examples
+test_serve_guards=qnx/test_serve_guards
+test_signal_parse=qnx/test_signal_parse
+test_signal_registry=qnx/test_signal_registry
+test_someip_map=qnx/test_someip_map
+test_surface=qnx/test_surface
+test_value_limits=qnx/test_value_limits
+test_verdict_log=qnx/test_verdict_log
+test_visible_tree=qnx/test_visible_tree
+conformance.json=build/tests/conformance.json
+use-case-corpus.json=vectors/a2ui-automotive/demo/use-case-corpus.json
+can-example.json=ports/adapters/examples/can-example.json
+someip-example.json=ports/adapters/examples/someip-example.json

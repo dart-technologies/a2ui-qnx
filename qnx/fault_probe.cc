@@ -72,6 +72,9 @@ const char kLegacySnapshot[] =
     R"("components": [{"id": "root", "component": "Column", "children": []}],)"
     R"("root": "root", "snapshot": {"mask": 0, "trustworthy": true}})";
 
+const char kForgedAdmit[] =
+    R"({"op": "admit", "token": {"id": "4242", "tag": "1"}, "projection": "{}"})";
+
 }  // namespace
 
 int main() {
@@ -104,7 +107,13 @@ int main() {
     check(contains(sendChannel(R"({"op": "invoke", "action": "purchase"})"), "\"decision\""),
           "channel invoke answers");
 
-    // 7. Second transaction on one resmgr FD computes fresh (no concat).
+    // 7. The admit verb refuses forged tokens on both seams.
+    check(contains(sendChannel(kForgedAdmit), "unsigned-projection"),
+          "channel admit refuses forgery");
+    check(contains(writeReadResmgr(kForgedAdmit, wroteOk), "unsigned-projection") && wroteOk,
+          "resmgr admit refuses forgery");
+
+    // 8. Second transaction on one resmgr FD computes fresh (no concat).
     int fd = open("/dev/a2ui", O_RDWR);
     if (fd == -1) {
         check(false, "resmgr fd reuse");

@@ -424,10 +424,10 @@ int main(int argc, char** argv) {
     wire["catalogId"] = "automotive";
     wire["components"] = components;
     wire["root"] = root;
-    wire["display"] = "driver";
+    wire["display"] = options.display;
     if (options.includeSnapshot) {
         a2ui::Json snapshot = a2ui::Json::object();
-        snapshot["display"] = "driver";
+        snapshot["display"] = options.display;
         snapshot["mask"] = options.mask;
         snapshot["trustworthy"] = options.trustworthy;
         wire["snapshot"] = snapshot;

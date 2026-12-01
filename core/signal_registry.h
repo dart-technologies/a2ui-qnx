@@ -6,12 +6,21 @@
 // signal seam) post readings here, and the endpoint resolves snapshots from
 // this registry. Unknown, expired, or non-demo readings fail closed.
 // Portable (mutex + integers only): no QNX headers, fully host-testable.
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <mutex>
 #include <string>
 
 namespace a2ui {
+
+// Readings without an explicit maxStalenessNs expire after this: a dead
+// bridge must fail closed within seconds, not stay trusted forever. Bridges
+// refresh every 5 s, so 30 s never flaps a live signal.
+inline constexpr int64_t kDefaultMaxStalenessNs = 30LL * 1000 * 1000 * 1000;
+// Cap on tracked displays: the stalest-updated entry evicts first,
+// fail-closed on eviction. Bounds a hostile same-user poster's memory.
+inline constexpr size_t kSignalRegistryCapacity = 64;
 
 enum class RestrictionsSource {
     Delivered,       // fresh trusted reading
@@ -33,7 +42,8 @@ struct ResolvedSignals {
 
 class SignalRegistry {
   public:
-    // Record a trusted reading. maxStalenessNs == 0 disables expiry.
+    // Record a trusted reading. maxStalenessNs == 0 takes the 30 s default
+    // (kDefaultMaxStalenessNs); there is no never-expires reading.
     void update(const std::string& display, int mask, RestrictionsSource source,
                 int maxString, int maxItems, int maxDepth, int64_t nowNs,
                 int64_t maxStalenessNs = 0);

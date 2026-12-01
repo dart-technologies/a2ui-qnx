@@ -89,8 +89,11 @@ class Handler : public Sax {
         stack_.pop_back();
         return emit(std::move(done));
     }
-    bool parse_error(std::size_t, const std::string&, const nlohmann::detail::exception&) override {
-        return false;
+    bool parse_error(std::size_t, const std::string&,
+                   const nlohmann::detail::exception& ex) override {
+        // Keep the nlohmann diagnostic (position + offending token): a bare
+        // "rejected" sends developers hunting for which byte failed.
+        return fail(ex.what());
     }
 
   private:

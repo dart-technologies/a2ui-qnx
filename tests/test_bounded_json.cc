@@ -88,4 +88,16 @@ TEST(floatsAndNestingAtBudgetPass) {
     CHECK(!rejects(R"({"a": 1.5, "b": {"c": []}})"));
 }
 
+TEST(syntaxErrorCarriesDiagnostic) {
+    // Malformed JSON fails closed with the nlohmann diagnostic (position +
+    // offending token), not a bare "rejected".
+    try {
+        BoundedJsonParser::parse("{not json");
+        CHECK(false);
+    } catch (const ProtocolException& e) {
+        CHECK(e.category() == ProtocolCategory::Malformed);
+        CHECK(std::string(e.what()).find("parse error") != std::string::npos);
+    }
+}
+
 A2UI_TEST_MAIN()

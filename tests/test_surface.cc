@@ -124,6 +124,37 @@ TEST(unknownChildUnknownRootAndCyclesAreIntegrityErrors) {
     CHECK_THROWS_CATEGORY(loop.project("x"), ProtocolException, ProtocolCategory::Integrity);
 }
 
+TEST(misshapenChildrenAreMalformed) {
+    // Present-but-misshapen children reject: silently dropping a non-array
+    // would render a subtree the agent believes exists. (Missing children
+    // stays a leaf: see diamondRepeatRejectsWithoutCycling's "a".)
+    Surface nonArray("s", "automotive");
+    nonArray.putComponent("root", propsWith({{"id", "root"},
+                                             {"component", "Column"},
+                                             {"children", Json("store")}}));
+    nonArray.putComponent("store", propsWith({{"id", "store"}, {"component", "Text"}}));
+    CHECK_THROWS_CATEGORY(nonArray.project("root"), ProtocolException,
+                          ProtocolCategory::Malformed);
+
+    Surface nonString("s", "automotive");
+    nonString.putComponent("root", propsWith({{"id", "root"},
+                                              {"component", "Column"},
+                                              {"children", Json::array({7})}}));
+    nonString.putComponent("store", propsWith({{"id", "store"}, {"component", "Text"}}));
+    CHECK_THROWS_CATEGORY(nonString.project("root"), ProtocolException,
+                          ProtocolCategory::Malformed);
+}
+
+TEST(nullIntermediateReadsNull) {
+    // A null intermediate holds no values below it: same answer as a
+    // missing key (writeDataModel replaces nulls with objects, so read
+    // must not throw where write proceeds).
+    Surface v09("s", std::string(kProtocolV09), std::optional<std::string>("automotive"),
+                Json::object(), false);
+    v09.writeDataModel("/a", Json(nullptr));
+    CHECK(v09.readDataModel("/a/b").is_null());
+}
+
 TEST(diamondRepeatRejectsWithoutCycling) {
     // Same child twice, no cycle, depth 2: only the repeat check fires (the
     // depth cap would never trip here), so this pins repeat rejection itself.

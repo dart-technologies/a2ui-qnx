@@ -84,9 +84,23 @@ TEST(negativeMaskAndStalenessReject) {
                .ok);
 }
 
+TEST(hugeIntegersRejectWithoutThrowing) {
+    // is_number_integer does not bound the int range: these must reject,
+    // not throw out_of_range past the daemon seams.
+    CHECK(!parse(R"({"display":"d","mask":9999999999999,"source":"delivered"})").ok);
+    CHECK(!parse(R"({"display":"d","mask":1,"source":"delivered","maxItems":9999999999999})")
+               .ok);
+}
+
 TEST(unknownSourceRejects) {
     CHECK(!parse(R"({"display":"d","mask":1,"source":"never-delivered"})").ok);
     CHECK(!parse(R"({"display":"d","mask":1,"source":"guest"})").ok);
+}
+
+TEST(unknownKeysReject) {
+    // A typo'd key (maxitems) must fail loudly, not parse as "uncapped".
+    CHECK(!parse(R"({"display":"d","mask":1,"source":"delivered","maxitems":6})").ok);
+    CHECK(!parse(R"({"display":"d","mask":1,"source":"delivered","comment":"x"})").ok);
 }
 
 A2UI_TEST_MAIN()

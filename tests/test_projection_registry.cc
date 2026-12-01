@@ -1,8 +1,11 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 // Contract tests for the projection registry: issue/admit, forgery shapes,
 // eviction fail-closed, and the demo vector the sizzle displays.
+#include <atomic>
 #include <cstdint>
 #include <string>
+#include <thread>
+#include <vector>
 
 #include "a2ui_test.h"
 #include "projection_registry.h"
@@ -58,6 +61,31 @@ TEST(evictionFailsClosed) {
     CHECK(registry.admit(first, "one") == ProjectionRegistry::Admit::Unsigned);
     ProjectionToken fresh = registry.issue("six");
     CHECK(registry.admit(fresh, "six") == ProjectionRegistry::Admit::Allow);
+}
+
+TEST(concurrentIssueAdmit) {
+    // One registry is shared by every server thread: concurrent issue/admit
+    // must neither crash nor lose entries (oversized capacity so no
+    // eviction can explain an Unsigned).
+    ProjectionRegistry registry(kDemoSalt, 8192);
+    std::atomic<int> allowed{0};
+    std::vector<std::thread> threads;
+    for (int t = 0; t < 8; ++t) {
+        threads.emplace_back([&registry, &allowed, t]() {
+            for (int i = 0; i < 500; ++i) {
+                std::string bytes =
+                    "thread " + std::to_string(t) + " card " + std::to_string(i);
+                ProjectionToken token = registry.issue(bytes);
+                if (registry.admit(token, bytes) == ProjectionRegistry::Admit::Allow) {
+                    ++allowed;
+                }
+            }
+        });
+    }
+    for (auto& thread : threads) {
+        thread.join();
+    }
+    CHECK_EQ(allowed.load(), 8 * 500);
 }
 
 TEST(reasonStringsMatchDemo) {

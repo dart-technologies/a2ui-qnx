@@ -25,6 +25,7 @@ uint64_t ProjectionRegistry::tagFor(uint64_t salt, uint64_t id, std::string_view
 }
 
 ProjectionToken ProjectionRegistry::issue(std::string_view projection) {
+    std::lock_guard<std::mutex> lock(mutex_);
     ProjectionToken token;
     token.id = ++nextId_;  // 0 stays reserved: default tokens never admit.
     token.tag = tagFor(salt_, token.id, projection);
@@ -37,6 +38,7 @@ ProjectionToken ProjectionRegistry::issue(std::string_view projection) {
 
 ProjectionRegistry::Admit ProjectionRegistry::admit(ProjectionToken token,
                                                     std::string_view projection) const {
+    std::lock_guard<std::mutex> lock(mutex_);
     for (const auto& [id, tag] : entries_) {
         if (id != token.id) {
             continue;

@@ -23,6 +23,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <mutex>
 #include <string_view>
 #include <utility>
 
@@ -58,6 +59,11 @@ class ProjectionRegistry {
   private:
     uint64_t salt_;
     size_t capacity_;
+    // One registry is shared by every server thread (channel + resmgr on
+    // QNX, one thread per connection on Linux): all instance state takes
+    // the lock. The ring stays a linear scan (n <= capacity, small and
+    // uncontended beats an allocator-heavy map here).
+    mutable std::mutex mutex_;
     uint64_t nextId_ = 0;
     std::deque<std::pair<uint64_t, uint64_t>> entries_;  // (id, tag), oldest first.
 };

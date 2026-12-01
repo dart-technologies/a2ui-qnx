@@ -1,13 +1,23 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
+#include "random_salt.h"
 #include "signal_intake.h"
+#include "tcp_server.h"
 #include "uds_server.h"
 
+#include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
+#include <chrono>
+#include <cstddef>
+#include <future>
 #include <memory>
 #include <string>
 #include <thread>
+#include <unordered_map>
 
 #include "verdict_log.h"
 
@@ -21,21 +31,69 @@ namespace {
 void usage(const char* prog) {
     fprintf(stderr,
             "usage: %s [--socket PATH] [--signal-dev PATH] [--verdict-log PATH] "
-            "[--demo-allow-client-snapshot]\n"
+            "[--demo-allow-client-snapshot] [--demo-tcp PORT]\n"
             "  --socket PATH: drive seam (default /tmp/a2ui.sock)\n"
             "  --signal-dev PATH: trusted signal intake (default /tmp/a2ui_signals.sock)\n"
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
-            "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n",
+            "  --verdict-log-max-mb N: rotate each N MiB (default 8, 0 disables)\n"
+            "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
+            "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
+            "  --demo-tcp PORT: also serve framed drive on 127.0.0.1:PORT (demo only)\n"
+            "  --salt HEX16: projection-registry salt (default: /dev/urandom)\n"
+            "  --admit-bind-state: refuse tokens superseded by newer issues\n"
+            "                      or stricter display state (default: pure\n"
+            "                      byte-authenticity)\n"
+            "  --actions PATH: OEM action-class table (see schemas/\n"
+            "                  action-classes-v1.json; bad file refuses start)\n",
             prog);
+}
+
+// Typed 1 MiB caps (plain 1024*1024 trips sign/widening checks in both
+// directions depending on the comparison partner).
+constexpr std::size_t kMaxTableBytes = 1048576;
+constexpr long kMaxMbFlag = 1048576;
+
+std::string readFile(const std::string& path, bool& ok) {
+    ok = false;
+    FILE* file = fopen(path.c_str(), "rb");
+    if (file == nullptr) {
+        return {};
+    }
+    // Sized single read: the cap enforces before any byte is trusted, and
+    // no second read ever follows a short one. Short/failed reads refuse
+    // (partial content never parses).
+    struct stat info;
+    if (fstat(fileno(file), &info) != 0 || info.st_size < 0 ||
+        info.st_size > static_cast<off_t>(kMaxTableBytes)) {
+        fclose(file);
+        return {};
+    }
+    std::string text(static_cast<std::size_t>(info.st_size), '\0');
+    size_t got = text.empty() ? 0 : fread(text.data(), 1, text.size(), file);
+    fclose(file);
+    if (got != text.size()) {
+        return {};
+    }
+    ok = true;
+    return text;
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
+    // A client disconnecting mid-reply must break the connection, not the
+    // daemon: writes to dead sockets fail EPIPE instead of raising SIGPIPE.
+    signal(SIGPIPE, SIG_IGN);
     bool demoSnapshot = false;
+    bool bindAdmit = false;
     std::string socketPath = "/tmp/a2ui.sock";
     std::string signalPath = "/tmp/a2ui_signals.sock";
     std::string verdictPath;
+    int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
+    int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
+    std::string saltHex;
+    std::string actionsPath;
+    int demoTcpPort = 0;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--demo-allow-client-snapshot") == 0) {
             demoSnapshot = true;
@@ -45,6 +103,37 @@ int main(int argc, char** argv) {
             signalPath = argv[++i];
         } else if (strcmp(argv[i], "--verdict-log") == 0 && i + 1 < argc) {
             verdictPath = argv[++i];
+        } else if (strcmp(argv[i], "--verdict-log-max-mb") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long mb = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || mb < 0 || mb > kMaxMbFlag) {
+                fprintf(stderr, "a2uid: --verdict-log-max-mb needs 0-1048576\n");
+                return 2;
+            }
+            verdictMaxBytes = static_cast<int64_t>(mb) * 1024 * 1024;
+        } else if (strcmp(argv[i], "--verdict-log-keep") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long keep = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || keep < 1 || keep > 1000) {
+                fprintf(stderr, "a2uid: --verdict-log-keep needs 1-1000\n");
+                return 2;
+            }
+            verdictKeep = static_cast<int>(keep);
+        } else if (strcmp(argv[i], "--demo-tcp") == 0 && i + 1 < argc) {
+            // Strict: atoi("abc") == 0 would silently disable the seam.
+            char* end = nullptr;
+            long port = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || port <= 0 || port > 65535) {
+                fprintf(stderr, "a2uid: --demo-tcp needs a port 1-65535\n");
+                return 2;
+            }
+            demoTcpPort = static_cast<int>(port);
+        } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
+            saltHex = argv[++i];
+        } else if (strcmp(argv[i], "--admit-bind-state") == 0) {
+            bindAdmit = true;
+        } else if (strcmp(argv[i], "--actions") == 0 && i + 1 < argc) {
+            actionsPath = argv[++i];
         } else {
             usage(argv[0]);
             return 2;
@@ -57,7 +146,8 @@ int main(int argc, char** argv) {
     std::unique_ptr<a2ui_qnx::VerdictLog> log;
     if (!verdictPath.empty()) {
         try {
-            log = std::make_unique<a2ui_qnx::VerdictLog>(verdictPath);
+            log = std::make_unique<a2ui_qnx::VerdictLog>(verdictPath, verdictMaxBytes,
+                                                         verdictKeep);
         } catch (const std::exception& e) {
             fprintf(stderr, "a2uid: %s\n", e.what());
             return 1;
@@ -66,9 +156,43 @@ int main(int argc, char** argv) {
         fflush(stdout);
     }
     a2ui::SignalRegistry registry;
+    uint64_t salt = 0;
+    bool salted = false;
+    if (!saltHex.empty()) {
+        salted = a2ui::ports::parseSaltHex(saltHex.c_str(), salt);
+        if (!salted) {
+            fprintf(stderr, "a2uid: --salt must be 16 hex chars\n");
+            return 1;
+        }
+    } else {
+        salted = a2ui::ports::bootSalt(salt);
+    }
+    if (!salted) {
+        fprintf(stderr, "a2uid: no entropy for the projection registry; refusing to start\n");
+        return 1;
+    }
+    a2ui::ProjectionRegistry projections(salt);
+    std::shared_ptr<a2ui::OverlayActionClasses> overlay;
+    if (!actionsPath.empty()) {
+        bool ok = false;
+        std::string text = readFile(actionsPath, ok);
+        std::unordered_map<std::string, a2ui::ActionClass> table;
+        if (!ok || !a2ui::OverlayActionClasses::parse(text, table)) {
+            fprintf(stderr, "a2uid: refusing to start: bad action table %s\n",
+                    actionsPath.c_str());
+            return 1;
+        }
+        size_t entries = table.size();
+        overlay = std::make_shared<a2ui::OverlayActionClasses>(std::move(table));
+        printf("a2uid: action overlay loaded (%zu entries)\n", entries);
+        fflush(stdout);
+    }
     a2ui::EndpointContext ctx;
     ctx.allowClientSnapshot = demoSnapshot;
     ctx.signals = &registry;
+    ctx.registry = &projections;
+    ctx.enforceAdmitBinding = bindAdmit;
+    ctx.actionOverlay = std::move(overlay);
     a2ui::ports::AuditSink audit;
     if (log) {
         a2ui_qnx::VerdictLog* raw = log.get();
@@ -76,7 +200,41 @@ int main(int argc, char** argv) {
             raw->append(request, reply);
         };
     }
-    std::thread intake(a2ui::ports::runSignalIntake, &registry, signalPath);
+    // Bind-readiness handoff: a thread that fails to bind must fail the
+    // daemon at startup, not run half-dead in the background.
+    auto awaitReady = [](std::future<bool>& ready, const char* what) {
+        if (ready.wait_for(std::chrono::seconds(5)) != std::future_status::ready) {
+            fprintf(stderr, "a2uid: %s did not report readiness; refusing to start\n", what);
+            return false;
+        }
+        try {
+            if (!ready.get()) {
+                fprintf(stderr, "a2uid: %s failed to bind; refusing to start\n", what);
+                return false;
+            }
+        } catch (const std::exception&) {
+            fprintf(stderr, "a2uid: %s failed to bind; refusing to start\n", what);
+            return false;
+        }
+        return true;
+    };
+    std::promise<bool> intakeReady;
+    std::future<bool> intakeFuture = intakeReady.get_future();
+    std::thread intake(a2ui::ports::runSignalIntake, &registry, signalPath, std::move(intakeReady));
     intake.detach();
+    if (!awaitReady(intakeFuture, "signal intake")) {
+        return 1;
+    }
+    if (demoTcpPort != 0) {
+        printf("a2uid: DEMO MODE: TCP seam on 127.0.0.1:%d (--demo-tcp)\n", demoTcpPort);
+        fflush(stdout);
+        std::promise<bool> tcpReady;
+        std::future<bool> tcpFuture = tcpReady.get_future();
+        std::thread tcp(a2ui::ports::runTcpServer, ctx, demoTcpPort, audit, std::move(tcpReady));
+        tcp.detach();
+        if (!awaitReady(tcpFuture, "TCP seam")) {
+            return 1;
+        }
+    }
     return a2ui::ports::runUdsServer(ctx, socketPath, audit);
 }

@@ -23,15 +23,24 @@
 //
 // Wire response: {"display", "mask", "trustworthy", "source", "projection":
 // {...nested tree...}, "decisions": {componentId: "ALLOW"|"CONFIRM"|"REFUSE"},
-// "classes": {componentId: "SAFE"|...}, "removed": [{"id","type"}...]}.
+// "classes": {componentId: "SAFE"|...}, "removed": [{"id","type"}...],
+// "token": {"id", "tag"}} (token only when the daemon holds a registry).
+// Admit request: {"op": "admit", "token": {"id": "<u64>", "tag": "<u64>"},
+// "projection": "<verbatim bytes>"}; admit response:
+// {"admit": "allow"|"unsigned-projection"|"projection-tampered"}.
+// Ids/tags ride as decimal strings: the bounded parser caps wire integers
+// at int32, and JSON numbers lose u64 precision in several languages.
 // Failures throw ProtocolException; seams render them as
 // {"error": {"category", "message"}}.
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "json.h"
+#include "overlay_action_classes.h"
+#include "projection_registry.h"
 #include "signal_registry.h"
 
 namespace a2ui {
@@ -56,6 +65,18 @@ struct EndpointContext {
     bool allowClientSnapshot = false;
     bool allowDemoSignals = false;
     SignalRegistry* signals = nullptr;
+    // Projection registry for token issuance + admission. Null (tests,
+    // bare transactions) means drive replies carry no token and every
+    // admit refuses as unsigned-projection: fail-closed, never open.
+    ProjectionRegistry* registry = nullptr;
+    // Bound admission: also refuse tokens superseded by a newer issue or
+    // by a stricter display state (see ProjectionRegistry::admitBound).
+    // Off by default (pure byte-authenticity); --admit-bind-state opts in.
+    bool enforceAdmitBinding = false;
+    // OEM action-class overlay (--actions PATH). Null means the built-in
+    // table; set means overlay entries override per name (unknown names
+    // still classify Destructive through the built-in fallback).
+    std::shared_ptr<OverlayActionClasses> actionOverlay;
 };
 
 struct DriveRequest {
@@ -66,12 +87,18 @@ struct DriveRequest {
     Json dataModel = Json::object();
     std::string root;
     DriveSnapshot snapshot;
-    // Operation: "drive" (full projection, default) or "invoke" (stateless
-    // policy question: what would this action decide?). Stateful confirm
-    // sessions are a documented follow-up, not speculative code: no client
-    // consumes them yet, so no session state machine ships here.
+    // Operation: "drive" (full projection, default), "invoke" (stateless
+    // policy question: what would this action decide?), or "admit" (display
+    // path: is this (token, projection) pair daemon-issued and unmodified?).
+    // Stateful confirm sessions are a documented follow-up, not speculative
+    // code: no client consumes them yet, so no session state machine ships.
     std::string op = "drive";
     std::string invokeAction;
+    // Admit-only fields. projectionBytes must be the VERBATIM bytes the
+    // daemon serialized (renderers forward the substring, never re-encode:
+    // any re-serialization changes bytes and fails as tampered).
+    ProjectionToken token;
+    std::string projectionBytes;
 };
 
 // Parses and validates a wire request. Throws MALFORMED on any shape error.
@@ -80,7 +107,10 @@ struct DriveRequest {
 DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx = EndpointContext());
 
 // Runs the full path: ingest -> project -> prune -> limit -> decide.
-Json processDriveRequest(const DriveRequest& request);
+// Drive replies carry a {"token": {"id", "tag"}} issuance when ctx has a
+// registry (tag over the serialized projection); admit ops verify against
+// it. Default ctx keeps existing callers compiling (no tokens, no admittance).
+Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx = EndpointContext());
 
 // Parses text, processes, and renders either the response or the error shape.
 // Never throws.

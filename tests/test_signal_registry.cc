@@ -58,4 +58,42 @@ TEST(latestUpdateWins) {
     CHECK_EQ(registry.resolve("driver", 3000, false).mask, 0x1ff);
 }
 
+TEST(defaultStalenessExpires) {
+    // No explicit staleness: trusted inside 30 s, fail-closed past it (a
+    // dead bridge must not stay trusted forever).
+    SignalRegistry registry;
+    registry.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, 1000);
+    CHECK(registry.resolve("driver", 1000 + kDefaultMaxStalenessNs - 1, false).trustworthy);
+    ResolvedSignals stale =
+        registry.resolve("driver", 1000 + kDefaultMaxStalenessNs + 1, false);
+    CHECK(!stale.trustworthy);
+    CHECK_EQ(stale.mask, 0x1ff);
+}
+
+TEST(explicitStalenessOverridesDefault) {
+    // Explicit expiry still wins over the default in both directions.
+    SignalRegistry registry;
+    registry.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, 1000,
+                    /*maxStalenessNs=*/500);
+    CHECK(!registry.resolve("driver", 1600, false).trustworthy);
+    registry.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, 2000,
+                    /*maxStalenessNs=*/kDefaultMaxStalenessNs + 1000);
+    CHECK(registry.resolve("driver", 2000 + kDefaultMaxStalenessNs, false).trustworthy);
+}
+
+TEST(capacityEvictsStalestUpdate) {
+    SignalRegistry registry;
+    for (size_t i = 0; i <= kSignalRegistryCapacity; ++i) {
+        registry.update("display" + std::to_string(i), 0x0, RestrictionsSource::Delivered, 0,
+                        0, 0, static_cast<int64_t>(1000 + i));
+    }
+    // 65 updates into 64 slots: display0 (stalest) evicted fail-closed,
+    // the newest still resolves.
+    ResolvedSignals evicted = registry.resolve("display0", 2000, false);
+    CHECK(!evicted.trustworthy);
+    CHECK(evicted.source == RestrictionsSource::NeverDelivered);
+    CHECK(registry.resolve("display" + std::to_string(kSignalRegistryCapacity), 2000, false)
+              .trustworthy);
+}
+
 A2UI_TEST_MAIN()

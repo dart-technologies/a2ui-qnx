@@ -75,9 +75,9 @@ one module, every deployment, enforced below whatever the guest is.
 - S1: `a2ui_ports` lib + this doc + docs/WIRE-SCHEMA.md (v1.0 contract).
 - S2: Linux UDS drive server + signal intake + `a2uid-linux` daemon; QNX
   channel/resmgr refactored onto the shared limits, error shapes, and
-  signal parser. Linode SDP 8.0: daemons + 22/22 cross tests build clean
+  signal parser. Linode SDP 8.0: daemons + 27/27 cross tests build clean
   (-Werror); QEMU boot verdicts byte-identical to the taped transcript.
-  23/23 ctest green on host and Linux, incl. ASan+UBSan.
+  29/29 ctest green on host and Linux (30 with Qt6), incl. ASan+UBSan+TSan.
 - S3: intake protocol + `postSignalUpdate` helper + SocketCAN bring-up
   scaffold (`ports/adapters/`, rule table + `can_bridge`, vcan-verified:
   CAN bit flips drive verdicts). DBC mapping + vSOMEIP/ADDW per program.

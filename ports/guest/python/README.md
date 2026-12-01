@@ -10,6 +10,6 @@ pure stdlib. AAOS (Kotlin) and AGL (Qt/C++) SDKs mirror this shape;
 from a2ui_client import DriveClient, post_signal
 post_signal("/tmp/a2ui_signals.sock",
             {"display": "driver", "mask": 0, "source": "delivered"})
-with DriveClient("/tmp/a2ui.sock") as client:
-    reply = client.drive({"surfaceId": "s", "version": "1.0", ...})
+with DriveClient.unix("/tmp/a2ui.sock") as client:  # or .tcp("127.0.0.1", port)
+    raw = client.transact_raw({"surfaceId": "s", "version": "1.0", ...})
 ```

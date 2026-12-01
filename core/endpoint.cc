@@ -3,6 +3,7 @@
 
 #include <functional>
 #include <map>
+#include <string_view>
 
 #include <chrono>
 
@@ -59,26 +60,28 @@ std::string className(ActionClass actionClass) {
 }
 
 Json componentToJson(const Component& component) {
+    // Bind each optional once: the accessors return by value, so checking
+    // one temporary and dereferencing another only happens to be safe.
     Json out = Json::object();
-    if (component.id().has_value()) {
-        out["id"] = *component.id();
+    if (auto id = component.id(); id.has_value()) {
+        out["id"] = *id;
     }
     out["type"] = std::string(catalogName(component.type()));
-    if (component.title().has_value()) {
-        out["title"] = *component.title();
+    if (auto title = component.title(); title.has_value()) {
+        out["title"] = *title;
     }
-    if (component.subtitle().has_value()) {
-        out["subtitle"] = *component.subtitle();
+    if (auto subtitle = component.subtitle(); subtitle.has_value()) {
+        out["subtitle"] = *subtitle;
     }
-    if (component.action().has_value()) {
-        out["action"] = *component.action();
+    if (auto action = component.action(); action.has_value()) {
+        out["action"] = *action;
     }
     // Already clamped by the pruner against ValueLimits; emit, don't recompute.
-    if (component.voicePhrase().has_value()) {
-        out["voicePhrase"] = *component.voicePhrase();
+    if (auto voice = component.voicePhrase(); voice.has_value()) {
+        out["voicePhrase"] = *voice;
     }
-    if (component.actionClass().has_value()) {
-        out["actionClass"] = className(*component.actionClass());
+    if (auto cls = component.actionClass(); cls.has_value()) {
+        out["actionClass"] = className(*cls);
     }
     Json children = Json::array();
     for (const Component& child : component.children()) {
@@ -89,8 +92,8 @@ Json componentToJson(const Component& component) {
 }
 
 void collectIds(const Component& node, std::map<std::string, std::string>& out) {
-    if (node.id().has_value()) {
-        out[*node.id()] = std::string(catalogName(node.type()));
+    if (auto id = node.id(); id.has_value()) {
+        out[*id] = std::string(catalogName(node.type()));
     }
     for (const Component& child : node.children()) {
         collectIds(child, out);
@@ -106,7 +109,130 @@ int optionalInt(const Json& object, const char* key) {
         throw ProtocolException(ProtocolCategory::Malformed,
                                 std::string("snapshot.") + key + " must be an integer");
     }
-    return it->get<int>();
+    // int64 first: get<int>() silently truncates out-of-range values.
+    // Only the unrepresentable rejects here; negatives still flow to the
+    // documented downstream sanitize (conservative fallback).
+    int64_t wide = it->get<int64_t>();
+    if (wide < -2147483648LL || wide > 2147483647LL) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string("snapshot.") + key + " out of range");
+    }
+    return static_cast<int>(wide);
+}
+
+// Strict u64 decimal (token ids/tags ride as strings: the bounded parser
+// caps wire integers at int32 range, and JSON numbers lose u64 precision
+// in several renderer languages). No sign, no whitespace, no empties.
+uint64_t tokenU64(const Json& object, const char* key) {
+    auto it = object.find(key);
+    if (it == object.end() || !it->is_string()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string("token.") + key + " must be a decimal string");
+    }
+    const std::string& text = it->get<std::string>();
+    if (text.empty()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string("token.") + key + " must be a decimal string");
+    }
+    for (char c : text) {
+        if (c < '0' || c > '9') {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    std::string("token.") + key + " must be a decimal string");
+        }
+    }
+    try {
+        size_t used = 0;
+        uint64_t value = std::stoull(text, &used);
+        if (used != text.size()) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    std::string("token.") + key + " must be a decimal string");
+        }
+        return value;
+    } catch (const ProtocolException&) {
+        throw;
+    } catch (const std::exception&) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string("token.") + key + " out of range");
+    }
+}
+
+DriveRequest parseAdmitRequest(const Json& wire, DriveRequest request) {
+    // Admit carries nothing but op + token + bytes: any surface/vehicle
+    // field alongside is a confused client or smuggling.
+    for (auto it = wire.begin(); it != wire.end(); ++it) {
+        const std::string& key = it.key();
+        if (key != "op" && key != "token" && key != "projection") {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "admit carries only token and projection, found: " + key);
+        }
+    }
+    auto tokenIt = wire.find("token");
+    if (tokenIt == wire.end() || !tokenIt->is_object()) {
+        throw ProtocolException(ProtocolCategory::Malformed, "admit needs a token object");
+    }
+    request.token.id = tokenU64(*tokenIt, "id");
+    request.token.tag = tokenU64(*tokenIt, "tag");
+    auto bytesIt = wire.find("projection");
+    if (bytesIt == wire.end() || !bytesIt->is_string()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "admit needs the verbatim projection string");
+    }
+    request.projectionBytes = bytesIt->get<std::string>();
+    return request;
+}
+
+// Renders a reply; the fallback is a static ASCII literal (never dumped),
+// so no hostile string smuggled into a message can throw from the renderer
+// and kill the daemon. This is what makes driveTransaction never throw.
+std::string renderJson(const Json& value) {
+    try {
+        return value.dump() + "\n";
+    } catch (const std::exception&) {
+        return "{\"error\":{\"category\":\"internal\",\"message\":\"unrenderable\"}}\n";
+    }
+}
+
+// Bound admission: resolve the token's own display against live signals and
+// refuse replays the state no longer covers. Only reached after pure admit
+// allowed, so an unknown id here is unreachable-but-safe (Unsigned).
+ProjectionRegistry::Admit boundAdmit(const EndpointContext& ctx, ProjectionToken token,
+                                     std::string_view projectionBytes) {
+    std::optional<std::string> display = ctx.registry->displayFor(token);
+    if (!display.has_value()) {
+        return ProjectionRegistry::Admit::Unsigned;
+    }
+    int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                        std::chrono::steady_clock::now().time_since_epoch())
+                        .count();
+    ResolvedSignals current = ctx.signals == nullptr
+                                  ? ResolvedSignals::neverDelivered()
+                                  : ctx.signals->resolve(*display, nowNs, ctx.allowDemoSignals);
+    return ctx.registry->admitBound(token, projectionBytes, current.mask, current.trustworthy);
+}
+
+ActionClass classifyWithOverlay(const EndpointContext& ctx,
+                               const std::optional<std::string>& action,
+                               std::optional<ActionClass> declared) {
+    if (ctx.actionOverlay == nullptr) {
+        return classifyAction(action, declared);
+    }
+    return ctx.actionOverlay->resolve(action.value_or(""), declared);
+}
+
+Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ctx) {
+    ActionClass cls = classifyWithOverlay(ctx, request.invokeAction, std::nullopt);
+    Decision decision = request.snapshot.trustworthy
+                            ? decideAction(cls, request.snapshot.mask, true)
+                            : decideAction(cls, kFullyRestricted, true);
+    Json response = Json::object();
+    response["display"] = request.snapshot.display;
+    response["mask"] = request.snapshot.mask;
+    response["trustworthy"] = request.snapshot.trustworthy;
+    response["source"] = sourceName(request.snapshot.source);
+    response["action"] = request.invokeAction;
+    response["class"] = className(cls);
+    response["decision"] = decisionName(decision);
+    return response;
 }
 
 }  // namespace
@@ -121,7 +247,8 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
         const std::string& key = it.key();
         if (key != "surfaceId" && key != "version" && key != "catalogId" &&
             key != "components" && key != "dataModel" && key != "root" &&
-            key != "snapshot" && key != "display" && key != "op" && key != "action") {
+            key != "snapshot" && key != "display" && key != "op" && key != "action" &&
+            key != "token" && key != "projection") {
             throw ProtocolException(ProtocolCategory::Malformed,
                                     "unknown request field: " + key);
         }
@@ -132,10 +259,17 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
             throw ProtocolException(ProtocolCategory::Malformed, "op must be a string");
         }
         request.op = wire["op"].get<std::string>();
-        if (request.op != "drive" && request.op != "invoke") {
+        if (request.op != "drive" && request.op != "invoke" && request.op != "admit") {
             throw ProtocolException(ProtocolCategory::Malformed,
                                     "unknown op: " + request.op);
         }
+    }
+    if (request.op == "admit") {
+        return parseAdmitRequest(wire, request);
+    }
+    if (wire.contains("token") || wire.contains("projection")) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "admit fields on a non-admit op");
     }
     if (wire.contains("display")) {
         if (!wire["display"].is_string()) {
@@ -235,10 +369,13 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
         }
         // Negative masks happen to fail closed via two's-complement bit tests;
         // reject explicitly so the guarantee never depends on that accident.
-        if (maskIt->get<int>() < 0) {
-            throw ProtocolException(ProtocolCategory::Malformed, "snapshot.mask must be >= 0");
+        // int64 first: get<int>() silently truncates out-of-range values, so
+        // a hostile 2^32+511 would forge mask 511.
+        int64_t wideMask = maskIt->get<int64_t>();
+        if (wideMask < 0 || wideMask > 2147483647LL) {
+            throw ProtocolException(ProtocolCategory::Malformed, "snapshot.mask out of range");
         }
-        request.snapshot.mask = maskIt->get<int>();
+        request.snapshot.mask = static_cast<int>(wideMask);
         request.snapshot.trustworthy = trustIt->get<bool>();
         request.snapshot.maxString = optionalInt(snapshot, "maxString");
         request.snapshot.maxItems = optionalInt(snapshot, "maxItems");
@@ -264,28 +401,29 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
     return request;
 }
 
-Json processInvokeRequest(const DriveRequest& request) {
-    ActionClass cls =
-        classifyAction(request.invokeAction, std::nullopt);
-    Decision decision = request.snapshot.trustworthy
-                            ? decideAction(cls, request.snapshot.mask, true)
-                            : decideAction(cls, kFullyRestricted, true);
-    Json response = Json::object();
-    response["display"] = request.snapshot.display;
-    response["mask"] = request.snapshot.mask;
-    response["trustworthy"] = request.snapshot.trustworthy;
-    response["source"] = sourceName(request.snapshot.source);
-    response["action"] = request.invokeAction;
-    response["class"] = className(cls);
-    response["decision"] = decisionName(decision);
-    return response;
-}
-
-Json processDriveRequest(const DriveRequest& request) {
+Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx) {
     if (request.op == "invoke") {
-        return processInvokeRequest(request);
+        return processInvokeRequest(request, ctx);
+    }
+    if (request.op == "admit") {
+        // No registry (bare transaction) admits nothing: fail-closed.
+        ProjectionRegistry::Admit admit = ProjectionRegistry::Admit::Unsigned;
+        if (ctx.registry != nullptr) {
+            admit = ctx.registry->admit(request.token, request.projectionBytes);
+            if (admit == ProjectionRegistry::Admit::Allow && ctx.enforceAdmitBinding) {
+                admit = boundAdmit(ctx, request.token, request.projectionBytes);
+            }
+        }
+        Json response = Json::object();
+        response["admit"] = ProjectionRegistry::reason(admit);
+        return response;
     }
     MessageProcessor processor("automotive", {"v0.9", "1.0"});
+    // The stateful path classifies through the same overlay (the resolver
+    // interface exists for exactly this): one table for both paths.
+    if (ctx.actionOverlay != nullptr) {
+        processor.setActionClassResolver(ctx.actionOverlay);
+    }
     // Honor the negotiated version: v0.9 surfaces carry no extended payload,
     // so their one-shot ingests components through the versioned update path
     // (dataModel stays empty, exactly as a v0.9 client would send). Anything
@@ -328,7 +466,8 @@ Json processDriveRequest(const DriveRequest& request) {
     if (finalTree.has_value()) {
         std::function<void(const Component&)> walk = [&](const Component& node) {
             if (node.isInteractive() && node.id().has_value()) {
-                ActionClass cls = classifyAction(node.action(), node.actionClass());
+                ActionClass cls =
+                    classifyWithOverlay(ctx, node.action(), node.actionClass());
                 decisions[*node.id()] = decisionName(
                     decideAction(cls, request.snapshot.mask, request.snapshot.trustworthy));
                 classes[*node.id()] = className(cls);
@@ -363,6 +502,17 @@ Json processDriveRequest(const DriveRequest& request) {
     response["decisions"] = std::move(decisions);
     response["classes"] = std::move(classes);
     response["removed"] = std::move(removed);
+    if (ctx.registry != nullptr) {
+        // Issue over the serialized projection bytes the renderer echoes back
+        // verbatim; ids/tags ride as decimal strings (u64 wire safety).
+        // Filed under the resolved display + state for bound admission.
+        std::string bytes = response["projection"].dump();
+        ProjectionToken token = ctx.registry->issue(request.snapshot.display, bytes,
+                                                     request.snapshot.mask,
+                                                     request.snapshot.trustworthy);
+        response["token"] = Json::object({{"id", std::to_string(token.id)},
+                                          {"tag", std::to_string(token.tag)}});
+    }
     return response;
 }
 
@@ -373,21 +523,21 @@ std::string driveTransaction(const std::string& requestText) {
 std::string driveTransaction(const std::string& requestText, const EndpointContext& ctx) {
     try {
         Json wire = BoundedJsonParser::parse(requestText);
-        return processDriveRequest(driveRequestFromJson(wire, ctx)).dump() + "\n";
+        return renderJson(processDriveRequest(driveRequestFromJson(wire, ctx), ctx));
     } catch (const ProtocolException& e) {
         Json error = Json::object();
         error["error"] = {{"category", categoryName(e.category())}, {"message", e.what()}};
-        return error.dump() + "\n";
+        return renderJson(error);
     } catch (const Json::parse_error& e) {
         Json error = Json::object();
         error["error"] = {{"category", "malformed"},
                           {"message", std::string("request is not JSON: ") + e.what()}};
-        return error.dump() + "\n";
+        return renderJson(error);
     } catch (const std::exception& e) {
         Json error = Json::object();
         error["error"] = {{"category", "integrity"},
                           {"message", std::string("internal error: ") + e.what()}};
-        return error.dump() + "\n";
+        return renderJson(error);
     }
 }
 

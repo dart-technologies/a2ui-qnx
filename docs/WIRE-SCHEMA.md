@@ -17,7 +17,10 @@ Reply (or `{"error": {"category", "message"}}`):
 
     {"display": ..., "mask": ..., "trustworthy": ..., "source": ...,
      "projection": {...}, "decisions": {id: "ALLOW"|"CONFIRM"|"REFUSE"},
-     "classes": {...}, "removed": [...]}
+     "classes": {...}, "removed": [...], "token": {"id", "tag"}}
+
+(`token` only when the daemon holds a projection registry; see Projection
+admission below.)
 
 Limits: request 64 KiB, reply 256 KiB, identical error shapes on every
 backend (see ports/transaction_server.h). Stream transports frame with u32
@@ -33,26 +36,43 @@ One JSON object per message (resmgr write, UDS datagram):
      "maxString": 0, "maxItems": 0, "maxDepth": 0, "maxStalenessMs": 0}
 
 display/mask/source required; source in delivered|disconnected|demo.
-Negative masks reject. Cap: 4 KiB each side. UDS senders get "ok\n" or
-"error: <reason>\n". Guests never hold this path.
+Negative masks reject. Shape is closed: unknown keys reject (a typo'd
+budget must fail loudly, not parse as uncapped). maxStalenessMs 0 takes
+the 30 s default expiry — there is no never-expires reading, so a dead
+signal source fails closed within seconds. Cap: 4 KiB each side. UDS
+senders get "ok\n" or "error: <reason>\n". Guests never hold this path.
 
-## Projection admission (v1.1 planned; v1.0 has no tokens on the wire)
+## Projection admission (shipped; renderer enforcement is phase-2)
 
-The display path admits only projections the daemon computed. Planned shape:
+The display path admits only projections the daemon computed:
 
-- Issue: every `drive` reply carries `"token": {"id": N, "tag": H}` (tag =
-  FNV-1a over salt || id || projection bytes; see
-  `core/projection_registry.h`). The daemon holds the per-boot salt; guests
-  never see it.
+- Issue: every `drive` reply from a registry-holding daemon carries
+  `"token": {"id": "<u64>", "tag": "<u64>"}` (tag = FNV-1a over salt ||
+  id || projection bytes; see `core/projection_registry.h`). Ids/tags ride
+  as decimal strings: the bounded parser caps wire integers at int32, and
+  JSON numbers lose u64 precision in several renderer languages. The daemon
+  holds the salt (per-boot urandom, or operator-fed `--salt` where no
+  CSPRNG exists); guests never see it.
 - Admit check: the renderer sends `{"op": "admit", "token": {...},
-  "projection": {...}}` and gets `{"admit": "allow"}` or `{"admit":
-  "unsigned-projection" | "projection-tampered", "reason": ...}`.
+  "projection": "<verbatim bytes>"}` and gets `{"admit": "allow"}` or
+  `{"admit": "unsigned-projection" | "projection-tampered"}`. The bytes
+  must be forwarded verbatim (substring, never re-encoded); any
+  re-serialization fails as tampered.
+- Replay binding (`--admit-bind-state`, off by default): tokens file per
+  display (one display's churn cannot evict another's), and admission
+  also refuses `superseded-state` when a newer token exists for the
+  display or the display's live state is no longer covered by the
+  issuance state (current must be a subset-or-equal of issued;
+  untrusted counts as fully restricted). A parked dialog replayed at
+  speed refuses; a pruned projection shown parked still allows.
 - Renderer rule: render only `allow` projections. A renderer that cannot
   reach the daemon fails closed (renders nothing new).
 
-Status: registry + token math shipped and unit-tested; the daemon-side
-`admit` verb and the AAOS renderer check are phase-2 work. Until they land,
-forgery refusal is daemon-side only (see PILOT-RUNBOOK §6).
+Status: daemon-side issuance + `admit` verb shipped, unit-tested, and
+fault-probed on both QNX seams; the AAOS renderer check is phase-2 work.
+Until it lands, forgery refusal is daemon-side only (see PILOT-RUNBOOK §6).
+Known residual: a token replayed with its genuine bytes re-shows an old
+real screen (never a forgery); sessions/nonces are the future fix.
 
 ## Backend parity rule
 

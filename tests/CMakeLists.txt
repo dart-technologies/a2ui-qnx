@@ -29,6 +29,7 @@ add_custom_target(conformance_json ALL DEPENDS ${CONFORMANCE_JSON})
 
 set(A2UI_TESTS
     test_action_class
+    test_action_overlay
     test_action_policy
     test_bounded_json
     test_can_map
@@ -41,8 +42,11 @@ set(A2UI_TESTS
     test_message_processor
     test_projection_registry
     test_pruner
+    test_random_salt
     test_restriction_policy
     test_signal_intake
+    test_rule_examples
+    test_serve_guards
     test_signal_parse
     test_signal_registry
     test_someip_map
@@ -60,7 +64,8 @@ foreach(name IN LISTS A2UI_TESTS)
 endforeach()
 # Ports tests link the seam library (PUBLIC includes propagate ports/ + linux/).
 foreach(name IN ITEMS test_signal_parse test_framing test_uds_drive test_signal_intake
-                       test_can_map test_someip_map)
+                       test_can_map test_someip_map test_random_salt test_serve_guards
+                       test_rule_examples)
     target_link_libraries(${name} PRIVATE a2ui_ports)
 endforeach()
 # The verdict log lives in ports/ (POSIX-only, no QNX headers) so the same
@@ -76,11 +81,16 @@ add_test(NAME corpus_vectors
                  ${CMAKE_SOURCE_DIR}/vectors/a2ui-automotive/demo/use-case-corpus.json)
 
 foreach(name IN LISTS A2UI_TESTS)
-    if(name STREQUAL "test_conformance_vectors" OR name STREQUAL "test_corpus_vectors")
+    if(name STREQUAL "test_conformance_vectors" OR name STREQUAL "test_corpus_vectors" OR
+       name STREQUAL "test_rule_examples")
         continue()
     endif()
     add_test(NAME ${name} COMMAND ${name})
 endforeach()
+add_test(NAME rule_examples
+         COMMAND test_rule_examples
+                 ${CMAKE_SOURCE_DIR}/ports/adapters/examples/can-example.json
+                 ${CMAKE_SOURCE_DIR}/ports/adapters/examples/someip-example.json)
 
 # Second-language interop: the Python guest SDK drives a live a2uid-linux
 # over loopback sockets (framing codec + parked/driving arc + audit lines).
@@ -89,10 +99,10 @@ add_test(NAME guest_python_interop
                  ${Python3_EXECUTABLE}
                  ${CMAKE_SOURCE_DIR}/ports/guest/python/test_interop.py)
 
-# Codelab step 4 as a test: zero QNX headers in core/, tests/, and ports/, so
-# the same files build on the Linux host, on QEMU, and on Linux targets.
-# NB: --exclude keeps this very check (which names the headers in
+# Codelab step 4 as a test: zero QNX headers in core/, tests/, ports/, and
+# fuzz/, so the same files build on the Linux host, on QEMU, and on Linux
+# targets. NB: --exclude keeps this very check (which names the headers in
 # tests/CMakeLists.txt) from matching itself.
 add_test(NAME no_qnx_headers
-         COMMAND sh -c "! grep -rn --exclude=CMakeLists.txt 'sys/neutrino.h\\|sys/iofunc.h\\|sys/dispatch.h\\|sys/resmgr.h' core/ tests/ ports/"
+         COMMAND sh -c "! grep -rn --exclude=CMakeLists.txt 'sys/neutrino.h\\|sys/iofunc.h\\|sys/dispatch.h\\|sys/resmgr.h' core/ tests/ ports/ fuzz/"
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

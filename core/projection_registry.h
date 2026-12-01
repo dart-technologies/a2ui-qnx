@@ -23,6 +23,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -43,12 +47,29 @@ class ProjectionRegistry {
   public:
     explicit ProjectionRegistry(uint64_t salt, size_t capacity = kProjectionRegistryCapacity);
 
-    // Issue a token for projection bytes the daemon just computed.
-    ProjectionToken issue(std::string_view projection);
+    // Issue a token for projection bytes the daemon just computed, filed
+    // under display with the resolved restriction state. Entries live in
+    // per-display partitions (capacity each), so one noisy display cannot
+    // evict another's active tokens. Ids stay globally monotonic.
+    ProjectionToken issue(const std::string& display, std::string_view projection, int mask,
+                          bool trustworthy);
 
-    enum class Admit { Allow, Unsigned, Tampered };
-    // Admit a (token, bytes) pair on the display path.
+    enum class Admit { Allow, Unsigned, Tampered, Superseded };
+    // Admit a (token, bytes) pair on the display path: pure
+    // byte-authenticity (was this exact pair daemon-issued?).
     Admit admit(ProjectionToken token, std::string_view projection) const;
+
+    // The display a token was issued for (nullopt when never issued).
+    std::optional<std::string> displayFor(ProjectionToken token) const;
+
+    // Bound admission: byte-authenticity PLUS replay resistance. Refuses
+    // with Superseded when a newer token was issued for the display, or
+    // when the display's current state is no longer covered by the issuance
+    // state: Allow iff current is a subset-or-equal of issued (effective
+    // masks; untrusted counts as 0x1ff). A pruned projection shown parked
+    // stays allowed; a parked dialog replayed at speed does not.
+    Admit admitBound(ProjectionToken token, std::string_view projection, int curMask,
+                     bool curTrustworthy) const;
 
     static const char* reason(Admit admit);
 
@@ -56,10 +77,30 @@ class ProjectionRegistry {
     static uint64_t tagFor(uint64_t salt, uint64_t id, std::string_view projection);
 
   private:
+    struct Entry {
+        uint64_t id = 0;
+        uint64_t tag = 0;
+        int mask = 0;
+        bool trustworthy = false;
+    };
+    struct Partition {
+        std::deque<Entry> entries;  // oldest first
+        uint64_t maxIssuedId = 0;
+    };
+
     uint64_t salt_;
     size_t capacity_;
+    // One registry is shared by every server thread (channel + resmgr on
+    // QNX, one thread per connection on Linux): all instance state takes
+    // the lock. Rings stay linear scans (n <= displays x capacity, small
+    // and uncontended beats allocator-heavy maps here).
+    mutable std::mutex mutex_;
     uint64_t nextId_ = 0;
-    std::deque<std::pair<uint64_t, uint64_t>> entries_;  // (id, tag), oldest first.
+    std::map<std::string, Partition> partitions_;
+
+    // Linear id lookup across partitions (caller holds the lock).
+    const Entry* findEntry(uint64_t id, const std::string** displayOut,
+                           const Partition** partOut) const;
 };
 
 }  // namespace a2ui

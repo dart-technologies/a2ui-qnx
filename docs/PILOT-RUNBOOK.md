@@ -16,17 +16,19 @@ pack: prerequisites, integration steps, acceptance tests, and support.
 ## 2. Integration steps
 
 1. **Build host + target.** `cmake -S . -B build && ctest --test-dir build`
-   (expect 14/14 incl. the vector suites), then `make -f qnx/Makefile.qnx`
-   under the SDP environment for `a2uid`, `a2ui-drive`, and the 13
+   (expect 29/29 incl. the vector suites), then `make -f qnx/Makefile.qnx`
+   under the SDP environment for `a2uid`, `a2ui-drive`, and the 27
    cross-compiled test binaries.
-2. **Boot the reference image.** `mkifs images/x86_64-qemu.bld` + the QEMU
+2. **Boot the reference image.** `make -f qnx/Makefile.qnx image` (renders
+   `images/x86_64-qemu.bld` from the template, then `mkifs`) + the QEMU
    invocation in `docs/SUBMISSION.md`. The four-beat demo runs at boot;
-   compare the serial log against `demo/transcript.txt` byte for byte
-   (timestamps excluded — there are none).
-3. **Run the suites on target.** The 16 test binaries + both vector JSON
-   files ship in the image under `/proc/boot`; run each, expect the same
-   143/143 as the host. Any divergence is a P0 portability bug — report it,
-   do not wave it through.
+   compare the serial log against `demo/transcript.txt` ignoring `tMonoNs`.
+3. **Run the suites on target.** 25 test binaries + both vector JSON files
+   ship in the image under `/proc/boot` (the UDS loopback suites need
+   io-sock, absent from the minimal image); `scripts/qnx-itest.py` runs 13
+   suites over the serial shell — expect 13/13 PASS, the same verdicts as
+   the host. Any divergence is a P0 portability bug — report it, do not
+   wave it through.
 4. **Wire the guest (phase 1).** Implement the thin AAOS client per
    `docs/VIRTIO-DESIGN.md` (framing + timeouts only; no policy), expose the
    `a2ui` virtio-serial port, and replay the four beats from the guest.
@@ -57,11 +59,22 @@ Each decision appends one JSON line (transport-provided sink in production;
 the demo prints to serial):
 
 ```json
-{"t": "2026-11-25T12:00:00Z", "display": "driver", "surface": "queens_run",
- "mask": "0x1ff", "trustworthy": true, "component": "store",
- "action": "purchase", "class": "CONSEQUENTIAL", "verdict": "REFUSE",
- "reason": "restricted-consequential"}
+{"tMonoNs": 305345111, "op": "drive", "surface": "s", "display": "driver",
+ "mask": 0, "source": "delivered",
+ "decisions": {"route": "ALLOW", "store": "CONFIRM", "search": "ALLOW"}}
 ```
+
+`invoke` lines carry `action` + `decision` instead of `decisions`; `admit`
+lines carry `admit` (`allow` | `unsigned-projection` |
+`projection-tampered`); failures carry `error` (the category). A request
+that never parses degrades the known fields to `?`/`-1` rather than
+dropping the line (see `ports/verdict_log.cc`).
+
+Rotation: past `--verdict-log-max-mb` (default 8) the backups shift by
+copy (`PATH.1` newest, `PATH.(keep-1)` falls off; `--verdict-log-keep`,
+default 3 files total) and the live file truncates in place, so its
+inode is stable across rotations. Rotation never drops the line being
+written; only an unwritable disk does.
 
 Keep logs for the soak; they are the replay input for any disputed verdict.
 

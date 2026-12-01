@@ -7,7 +7,9 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+#include <atomic>
 #include <cstring>
+#include <future>
 #include <string>
 #include <thread>
 #include <vector>
@@ -16,6 +18,7 @@
 #include "endpoint.h"
 #include "fd_stream.h"
 #include "framing.h"
+#include "serve_transaction.h"
 #include "signal_intake.h"
 #include "signal_post.h"
 #include "transaction_server.h"
@@ -52,8 +55,13 @@ void startServers() {
     static bool started = false;
     if (!started) {
         started = true;
-        std::thread(ports::runSignalIntake, registry(), signalSock()).detach();
-        std::thread(ports::runUdsServer, serverCtx(), driveSock(), ports::AuditSink()).detach();
+        // std::thread does not apply default args through the function
+        // pointer, so the readiness promises pass explicitly.
+        std::thread(ports::runSignalIntake, registry(), signalSock(), std::promise<bool>())
+            .detach();
+        std::thread(ports::runUdsServer, serverCtx(), driveSock(), ports::AuditSink(),
+                    std::promise<bool>())
+            .detach();
         usleep(200000);  // let both binds complete
     }
 }
@@ -105,6 +113,64 @@ std::string driveVector() {
 
 }  // namespace
 
+TEST(concurrentClientsAllGetCorrectVerdicts) {
+    // ThreadSanitizer bait: 8 clients x 25 transactions on separate
+    // connections hammer the registry mutexes + slot CAS together.
+    startServers();
+    CHECK_EQ(ports::postSignalUpdate(signalSock(),
+                              R"({"display":"driver","mask":0,"source":"delivered"})"),
+             "ok\n");
+    std::atomic<int> confirms{0};
+    std::atomic<int> failures{0};
+    std::vector<std::thread> threads;
+    for (int t = 0; t < 8; ++t) {
+        threads.emplace_back([&]() {
+            int fd = connectDrive();
+            if (fd < 0) {
+                ++failures;
+                return;
+            }
+            ports::FdStream stream(fd);
+            for (int i = 0; i < 25; ++i) {
+                std::string reply = transact(stream, driveVector());
+                if (reply.empty()) {
+                    ++failures;
+                    break;
+                }
+                if (Json::parse(reply)["decisions"]["store"].get<std::string>() ==
+                    "CONFIRM") {
+                    ++confirms;
+                } else {
+                    ++failures;
+                }
+            }
+            close(fd);
+        });
+    }
+    for (auto& thread : threads) {
+        thread.join();
+    }
+    CHECK_EQ(failures.load(), 0);
+    CHECK_EQ(confirms.load(), 8 * 25);
+}
+
+TEST(framedLoopOverSocketpairMatchesDirectCall) {
+    // VIRTIO-DESIGN validation step 1: the framed codec + serve loop run
+    // over any byte stream (socketpair here, virtio-serial on target).
+    int pair[2] = {-1, -1};
+    CHECK(socketpair(AF_UNIX, SOCK_STREAM, 0, pair) == 0);
+    CHECK(ports::tryAcquireConnection());  // serve loop releases on exit
+    std::thread server([fd = pair[0]]() {
+        ports::serveFramedConnection(fd, serverCtx(), ports::AuditSink());
+    });
+    ports::FdStream stream(pair[1]);
+    std::string reply = transact(stream, driveVector());
+    CHECK(!reply.empty());
+    CHECK_EQ(reply, driveTransaction(driveVector(), serverCtx()));
+    close(pair[1]);  // EOF ends the serve loop; the thread then exits.
+    server.join();
+}
+
 TEST(socketRepliesEqualDirectCall) {
     startServers();
     int fd = connectDrive();
@@ -127,8 +193,12 @@ TEST(oversizeLengthFailsClosed) {
     // Hostile length prefix: 1 MiB announced, nothing follows.
     char prefix[4] = {0x00, 0x10, 0x00, 0x00};
     CHECK(stream.writeAll(prefix, sizeof(prefix)));
-    char replyPrefix[4];
-    CHECK(stream.readFully(replyPrefix, sizeof(replyPrefix)));
+    char replyPrefix[4] = {0, 0, 0, 0};
+    if (!stream.readFully(replyPrefix, sizeof(replyPrefix))) {
+        CHECK(false);  // connection died; nothing further to assert here
+        close(fd);
+        return;
+    }
     uint32_t len = ports::decodeLength(replyPrefix);
     std::string reply(len, '\0');
     CHECK(stream.readFully(reply.data(), len));

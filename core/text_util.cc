@@ -14,7 +14,9 @@ bool isTrimmed(char c) {
 // continuation byte or invalid lead (defensive: never overruns, never loops).
 size_t utf8SequenceLength(unsigned char lead, size_t remaining) {
     size_t want = 1;
-    if ((lead & 0x80) == 0x00) {
+    // ASCII and invalid leads both yield 1 by design (fast path +
+    // defensive fallback, never merged).
+    if ((lead & 0x80) == 0x00) {  // NOLINT: see above
         return 1;
     } else if ((lead & 0xE0) == 0xC0) {
         want = 2;

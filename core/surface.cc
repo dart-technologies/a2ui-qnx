@@ -129,6 +129,12 @@ Json Surface::readDataModel(const std::string& pointer) const {
     std::vector<std::string> parts = parsePointer(pointer);
     const Json* node = &dataModel_;
     for (const std::string& part : parts) {
+        // A null intermediate holds no values below it: same answer as a
+        // missing key (writeDataModel replaces nulls with objects, so read
+        // must not throw where write proceeds).
+        if (node->is_null()) {
+            return Json(nullptr);
+        }
         if (!node->is_object()) {
             throw ProtocolException(ProtocolCategory::Malformed,
                                     "data model path " + pointer + " traverses a non-object at '" +
@@ -176,7 +182,16 @@ Component Surface::projectOne(const std::string& id, const Json& props,
     }
     ++expanded;
 
-    std::string typeName = props.value("component", "");
+    // Explicit shape check (parity with MessageProcessor::checkComponent):
+    // props.value("component", "") would throw a bare nlohmann type_error
+    // on non-string values, miscategorized downstream as integrity.
+    auto typeIt = props.find("component");
+    if (typeIt != props.end() && !typeIt->is_string()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "component " + id + " has non-string type " +
+                                    typeIt->dump());
+    }
+    std::string typeName = typeIt != props.end() ? typeIt->get<std::string>() : "";
     std::optional<ComponentType> type = fromCatalogName(typeName);
     if (!type.has_value()) {
         throw ProtocolException(ProtocolCategory::Catalog,
@@ -193,18 +208,30 @@ Component Surface::projectOne(const std::string& id, const Json& props,
         .setActionClass(declaredClass(id, props.value("actionClass", Json(nullptr))));
 
     auto childrenIt = props.find("children");
-    if (childrenIt != props.end() && childrenIt->is_array()) {
-        for (const Json& childId : *childrenIt) {
-            std::string childName = childId.is_string() ? childId.get<std::string>()
-                                                        : childId.dump();
-            const Json* child = findComponent(childName);
-            if (child == nullptr) {
-                throw ProtocolException(ProtocolCategory::Integrity,
-                                        "component " + id + " references unknown child " +
-                                            childId.dump());
-            }
-            builder.addChild(projectOne(childName, *child, seen, depth + 1, expanded));
+    if (childrenIt == props.end()) {
+        return std::move(builder).build();  // leaf: no children key
+    }
+    // Present-but-misshapen children reject (Malformed: a wire-shape fault,
+    // not a graph fault): silently dropping a non-array would render a
+    // subtree the agent believes exists.
+    if (!childrenIt->is_array()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "component " + id + " has non-array children");
+    }
+    for (const Json& childId : *childrenIt) {
+        if (!childId.is_string()) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "component " + id + " has non-string child " +
+                                        childId.dump());
         }
+        std::string childName = childId.get<std::string>();
+        const Json* child = findComponent(childName);
+        if (child == nullptr) {
+            throw ProtocolException(ProtocolCategory::Integrity,
+                                    "component " + id + " references unknown child " +
+                                        childId.dump());
+        }
+        builder.addChild(projectOne(childName, *child, seen, depth + 1, expanded));
     }
     return std::move(builder).build();
 }

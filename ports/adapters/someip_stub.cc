@@ -20,11 +20,13 @@
 int main(int argc, char** argv) {
     uint16_t service = 0, instance = 0, eventgroup = 0, event = 0;
     for (int i = 1; i < argc; ++i) {
-        unsigned value = 0;
+        int value = 0;
         const char* key = argv[i];
         auto take = [&](const char* flag, uint16_t& out) {
+            // %i (not %u): stub args arrive as hex (0x1234).
             if (strcmp(key, flag) == 0 && i + 1 < argc &&
-                sscanf(argv[i + 1], "%i", &value) == 1 && value <= 65535) {
+                sscanf(argv[i + 1], "%i", &value) == 1 && value >= 0 &&
+                value <= 65535) {
                 out = static_cast<uint16_t>(value);
                 ++i;
                 return true;

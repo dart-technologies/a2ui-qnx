@@ -1,6 +1,11 @@
 # VIRTIO transport spike: AAOS guest to a2uid
 
-Status: design spike (no code yet). Goal: carry the drive contract between an
+Status: design spike (no code yet). Recon 2026-11-28: SDP 8.0 ships no
+virtio-serial guest driver (only devr-virtio.so, block-oriented) and no
+hypervisor SDK on the build host, so neither end is implementable or
+testable here. Unblocks on a QNX Hypervisor bench (production direction)
+or a guest-driver project. Meanwhile the TCP demo seam + UDS carry the
+same framed contract for harnesses. Goal: carry the drive contract between an
 AAOS guest VM and the QNX host on a hypervisor cockpit (e.g. Snapdragon,
 per the BlackBerry/Google/Qualcomm QNX Hypervisor + VIRTIO reference design
 for virtualizing AAOS), with byte-identical verdicts to the channel and
@@ -55,7 +60,8 @@ messages.
   `components`, `dataModel`, `root`, `display`). No `snapshot` key: its
   presence rejects (demo loopback is a daemon flag, never a guest right).
 - Reply: u32be length + response JSON (`display`, `mask`, `trustworthy`,
-  `source`, `projection`, `decisions`, `classes`, `removed`) or
+  `source`, `projection`, `decisions`, `classes`, `removed`, optional
+  `token` when the daemon holds a projection registry) or
   `{"error": {"category", "message"}}`.
 - Timeouts (client-side): 250 ms per request; on timeout the renderer treats
   the surface as untrusted (fail closed) and retries on the next signal.

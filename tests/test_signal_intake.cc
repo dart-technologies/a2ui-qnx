@@ -2,12 +2,18 @@
 // Loopback tests for the Linux signal intake: post updates over UDS
 // datagrams, verify acks and registry state.
 #include <stdio.h>
+#include <sys/socket.h>
+#include <sys/un.h>
 #include <unistd.h>
 
+#include <chrono>
+#include <cstring>
+#include <future>
 #include <string>
 #include <thread>
 
 #include "a2ui_test.h"
+#include "bridge_util.h"
 #include "signal_intake.h"
 #include "signal_post.h"
 #include "signal_registry.h"
@@ -31,13 +37,21 @@ void startIntake(const std::string& path) {
     static bool started = false;
     if (!started) {
         started = true;
-        std::thread(ports::runSignalIntake, registry(), path).detach();
+        // std::thread does not apply default args through the function
+        // pointer, so the readiness promise passes explicitly.
+        std::thread(ports::runSignalIntake, registry(), path, std::promise<bool>()).detach();
         usleep(100000);  // let bind complete
     }
 }
 
 ResolvedSignals resolveNow(const std::string& display) {
     return registry()->resolve(display, 9000000000LL, false);
+}
+
+std::string blackholePath() {
+    char buf[128];
+    snprintf(buf, sizeof(buf), "/tmp/a2ui-test-blackhole-%d.sock", static_cast<int>(getpid()));
+    return std::string(buf);
 }
 
 }  // namespace
@@ -105,6 +119,30 @@ TEST(handlerAckShapes) {
 
 TEST(unknownSocketTimesOut) {
     CHECK(ports::postSignalUpdate("/tmp/a2ui-test-nowhere-9.sock", "{}").empty());
+}
+
+TEST(postReadingTimeoutBoundsTheWait) {
+    // A listener that never acks: the 100 ms bridge bound returns promptly
+    // instead of blocking for the 1 s default.
+    std::string path = blackholePath();
+    int fd = socket(AF_UNIX, SOCK_DGRAM, 0);
+    CHECK(fd >= 0);
+    if (fd < 0) {
+        return;
+    }
+    sockaddr_un addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sun_family = AF_UNIX;
+    memcpy(addr.sun_path, path.c_str(), path.size() + 1);
+    unlink(path.c_str());
+    CHECK(bind(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0);
+    auto start = std::chrono::steady_clock::now();
+    std::string ack = ports::postReading(path, "driver", 1, "delivered", 100);
+    auto elapsed = std::chrono::steady_clock::now() - start;
+    close(fd);
+    unlink(path.c_str());
+    CHECK(ack.empty());
+    CHECK(elapsed < std::chrono::milliseconds(500));
 }
 
 A2UI_TEST_MAIN()

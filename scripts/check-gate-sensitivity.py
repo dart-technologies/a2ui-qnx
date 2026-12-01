@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Floor = the registry's size, so deleting a mutation is a visible edit.
-MINIMUM_MUTATIONS = 27
+MINIMUM_MUTATIONS = 31
 
 # (name, relpath, old source (must match exactly once), new source, test binary)
 MUTATIONS = [
@@ -135,12 +135,41 @@ MUTATIONS = [
     (
         "negative masks accepted",
         "core/endpoint.cc",
-        '        if (maskIt->get<int>() < 0) {\n'
-        '            throw ProtocolException(ProtocolCategory::Malformed, "snapshot.mask must be >= 0");\n'
+        "        if (wideMask < 0 || wideMask > 2147483647LL) {\n"
+        '            throw ProtocolException(ProtocolCategory::Malformed, "snapshot.mask out of range");\n'
         "        }",
         "        if (false) {\n"
         "        }",
         "test_endpoint",
+    ),
+    (
+        "admit allows forged projections",
+        "core/endpoint.cc",
+        "            admit = ctx.registry->admit(request.token, request.projectionBytes);",
+        "            admit = ProjectionRegistry::Admit::Allow;",
+        "test_endpoint",
+    ),
+    (
+        "stale readings never expire",
+        "core/signal_registry.cc",
+        "    int64_t effectiveStaleness =\n"
+        "        entry.maxStalenessNs > 0 ? entry.maxStalenessNs : kDefaultMaxStalenessNs;",
+        "    int64_t effectiveStaleness = INT64_MAX;",
+        "test_signal_registry",
+    ),
+    (
+        "zero-bit CAN rule accepted",
+        "ports/adapters/can_map.cc",
+        "(hasBits && (bits < 1 || bits > 255))",
+        "(hasBits && (bits < 0 || bits > 255))",
+        "test_can_map",
+    ),
+    (
+        "negative staleness accepted",
+        "ports/signal_parse.cc",
+        '            !optInt("maxDepth", maxDepth) || !optInt("maxStalenessMs", staleMs) || staleMs < 0) {',
+        '            !optInt("maxDepth", maxDepth) || !optInt("maxStalenessMs", staleMs)) {',
+        "test_signal_parse",
     ),
     (
         "unknown wire fields slide past",
@@ -229,21 +258,21 @@ MUTATIONS = [
     (
         "unknown child reference skipped silently",
         "core/surface.cc",
-        "            if (child == nullptr) {\n"
-        "                throw ProtocolException(ProtocolCategory::Integrity,\n"
-        '                                        "component " + id + " references unknown child " +\n'
-        "                                            childId.dump());\n"
-        "            }",
-        "            if (child == nullptr) {\n"
-        "                continue;\n"
-        "            }",
+        "        if (child == nullptr) {\n"
+        "            throw ProtocolException(ProtocolCategory::Integrity,\n"
+        '                                    "component " + id + " references unknown child " +\n'
+        "                                        childId.dump());\n"
+        "        }",
+        "        if (child == nullptr) {\n"
+        "            continue;\n"
+        "        }",
         "test_surface",
     ),
     (
         "voice phrase dropped from projection",
         "core/endpoint.cc",
-        "    if (component.voicePhrase().has_value()) {\n"
-        '        out["voicePhrase"] = *component.voicePhrase();\n'
+        "    if (auto voice = component.voicePhrase(); voice.has_value()) {\n"
+        '        out["voicePhrase"] = *voice;\n'
         "    }",
         "    if (false) {\n"
         "    }",

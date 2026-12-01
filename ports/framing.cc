@@ -4,8 +4,8 @@
 namespace a2ui {
 namespace ports {
 
-bool encodeFrame(const std::string& payload, std::string& out) {
-    if (payload.size() > kFrameCapBytes) {
+bool encodeFrame(const std::string& payload, std::string& out, std::size_t maxBytes) {
+    if (payload.size() > maxBytes) {
         return false;
     }
     uint32_t len = static_cast<uint32_t>(payload.size());

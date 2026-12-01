@@ -38,6 +38,9 @@ struct Transaction {
     std::string request;
     std::string reply;
     bool computed = false;
+    // Set when a chunk overflows the cap: the accumulated prefix must never
+    // execute (a later read would otherwise drive a truncated surface).
+    bool poisoned = false;
 };
 
 std::map<void*, Transaction>& transactions() {
@@ -49,6 +52,9 @@ std::map<void*, Transaction>& transactions() {
 int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
     auto* o = reinterpret_cast<iofunc_ocb_t*>(ocb);
     Transaction& txn = transactions()[ocb];
+    if (txn.poisoned) {
+        return EIO;  // overflowed transaction: close and reopen, no partial drive
+    }
     if (!txn.computed) {
         txn.reply = a2ui::driveTransaction(txn.request, *g_ctx);
         if (txn.reply.size() > a2ui::kMaxReplyBytes) {
@@ -61,6 +67,9 @@ int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
         // A fresh reply always reads from zero: the writes that built the
         // request advanced the offset past its end.
         reinterpret_cast<iofunc_ocb_t*>(ocb)->offset = 0;
+        // Size the device BEFORE verify runs: attr is shared across OCBs,
+        // and verify may clip against a stale size another FD left behind.
+        o->attr->nbytes = static_cast<off_t>(txn.reply.size());
     }
     int ignored = 0;
     if (iofunc_read_verify(ctp, msg, o, &ignored) != EOK) {
@@ -74,10 +83,11 @@ int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
     std::size_t available = offset < txn.reply.size() ? txn.reply.size() - offset : 0;
     std::size_t count = std::min<std::size_t>(static_cast<std::size_t>(nbytes), available);
     // The STATUS carries the byte count (as for _IO_WRITE): the client trusts
-    // it, not the message length.
+    // it, not the message length. (attr->nbytes was sized at compute time
+    // above; re-setting it here would flap the shared device size across
+    // concurrent FDs for no benefit.)
     MsgReply(ctp->rcvid, static_cast<int>(count), txn.reply.data() + offset, count);
     o->offset += static_cast<off_t>(count);
-    o->attr->nbytes = static_cast<off_t>(txn.reply.size());
     return _RESMGR_NOREPLY;
 }
 
@@ -101,8 +111,10 @@ int ioWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
         txn.request.clear();
         txn.reply.clear();
         txn.computed = false;
+        txn.poisoned = false;
     }
     if (txn.request.size() + nbytes > a2ui::kMaxRequestBytes) {
+        txn.poisoned = true;
         return EFBIG;
     }
     std::string chunk(nbytes, '\0');

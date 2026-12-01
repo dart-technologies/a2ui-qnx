@@ -13,8 +13,18 @@ can_bridge --can vcan0 --rules rules.json --signal-dev /tmp/sig.sock
 
 `rules.json`: `{"rules": [{"display": "driver", "id": 416, "byte": 1,
 "bits": 4, "set": 511, "clear": 0}]}` — bit set → mask 511, else 0, posted
-on change only. Verified on Linux with vcan (frame bit flips drive
+on change only, plus a `--refresh-ms` re-post (default 5 s) so a daemon
+restart recovers without waiting for the next bus change. A kernel
+`CAN_RAW_FILTER` from the rule ids keeps unrelated bus traffic from
+waking the loop. Verified on Linux with vcan (frame bit flips drive
 verdicts); rule table unit-tested on all hosts (`test_can_map`).
+
+Rule power (both adapters): every rule matching one frame/event ORs its
+output into the first matching display's mask (bit decomposition across
+bytes); bytes address 0..63 (CAN-FD enabled; classic 16-byte and FD
+72-byte reads told apart by size); a rule may carry
+`{"threshold": {"offset", "width" 1|2, "ge"}}` instead of (or ANDed with)
+a bit test — big-endian u8/u16 compared `>= ge`.
 
 ## SOME/IP (`someip_map` + `someip_bridge`, Linux + vsomeip3)
 
@@ -29,7 +39,10 @@ Rules add `service`/`instance`/`eventgroup`/`event` (0–65535) to the same
 byte/bits/set/clear shape. Needs libvsomeip3 (pkg-config `vsomeip3`;
 `/usr/local/lib/pkgconfig` may need `PKG_CONFIG_PATH`); without it the
 binaries skip but `test_someip_map` still runs. The stub alternates the
-motion bit every 2 s for loop verification.
+motion bit every 2 s for loop verification. Like the CAN bridge, posts
+go out on change plus a `--refresh-ms` re-post, and a service going
+unavailable posts `disconnected` (fail-closed) instead of leaving a
+stale delivered reading behind.
 
 Three vsomeip traps, learned the hard way (2026-11-28):
 

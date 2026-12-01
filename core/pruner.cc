@@ -24,10 +24,11 @@ std::optional<std::string> limitedVoicePhrase(const Component& component, int ma
         return component.declaredVoicePhrase();
     }
     if (!component.isInteractive()) {
-        if (!component.declaredVoicePhrase().has_value()) {
+        auto declared = component.declaredVoicePhrase();
+        if (!declared.has_value()) {
             return std::nullopt;
         }
-        return truncateUtf8(*component.declaredVoicePhrase(), maxStringLength);
+        return truncateUtf8(*declared, maxStringLength);
     }
     std::optional<std::string> phrase = component.voicePhrase();
     if (!phrase.has_value()) {
@@ -57,11 +58,11 @@ std::optional<Component> limitTree(const Component& component, const ValueLimits
     // disappears from a pruned tree.
     Component::Builder builder(component.type());
     builder.copyPropertiesFrom(component);
-    if (component.title().has_value()) {
-        builder.setTitle(truncateUtf8(*component.title(), limits.maxStringLength()));
+    if (auto title = component.title(); title.has_value()) {
+        builder.setTitle(truncateUtf8(*title, limits.maxStringLength()));
     }
-    if (component.subtitle().has_value()) {
-        builder.setSubtitle(truncateUtf8(*component.subtitle(), limits.maxStringLength()));
+    if (auto subtitle = component.subtitle(); subtitle.has_value()) {
+        builder.setSubtitle(truncateUtf8(*subtitle, limits.maxStringLength()));
     }
     // voicePhrase is agent text shown as a "say ..." hint, so it is clamped
     // too. The declared phrase, not the effective one, which falls back to

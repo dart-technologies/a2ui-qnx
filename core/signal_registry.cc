@@ -29,6 +29,17 @@ void SignalRegistry::update(const std::string& display, int mask, RestrictionsSo
     entry.maxDepth = maxDepth;
     entry.updatedAtNs = nowNs;
     entry.maxStalenessNs = maxStalenessNs;
+    // Bounded map: evict the stalest-updated display past capacity (O(n),
+    // n <= 65, on the intake path only — resolve stays a lookup).
+    while (entries_.size() > kSignalRegistryCapacity) {
+        auto stalest = entries_.begin();
+        for (auto it = entries_.begin(); it != entries_.end(); ++it) {
+            if (it->second.updatedAtNs < stalest->second.updatedAtNs) {
+                stalest = it;
+            }
+        }
+        entries_.erase(stalest);
+    }
 }
 
 ResolvedSignals SignalRegistry::resolve(const std::string& display, int64_t nowNs,
@@ -39,7 +50,9 @@ ResolvedSignals SignalRegistry::resolve(const std::string& display, int64_t nowN
         return ResolvedSignals::neverDelivered();
     }
     const Entry& entry = it->second;
-    if (entry.maxStalenessNs > 0 && nowNs - entry.updatedAtNs > entry.maxStalenessNs) {
+    int64_t effectiveStaleness =
+        entry.maxStalenessNs > 0 ? entry.maxStalenessNs : kDefaultMaxStalenessNs;
+    if (nowNs - entry.updatedAtNs > effectiveStaleness) {
         return ResolvedSignals::neverDelivered();
     }
     if (entry.source == RestrictionsSource::Demo && !allowDemo) {

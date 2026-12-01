@@ -55,18 +55,28 @@ std::string handleSignalDatagram(SignalRegistry* registry, const std::string& te
     return "ok\n";
 }
 
-int runSignalIntake(SignalRegistry* registry, const std::string& socketPath) {
+int runSignalIntake(SignalRegistry* registry, const std::string& socketPath,
+                    std::promise<bool> ready) {
+    auto setReady = [&ready](bool ok) {
+        try {
+            ready.set_value(ok);
+        } catch (const std::future_error&) {  // NOLINT: double-set is benign
+        }
+    };
     if (registry == nullptr) {
         fprintf(stderr, "a2uid: signal intake needs a registry\n");
+        setReady(false);
         return 1;
     }
     if (socketPath.size() + 1 > sizeof(sockaddr_un::sun_path)) {
         fprintf(stderr, "a2uid: signal socket path too long: %s\n", socketPath.c_str());
+        setReady(false);
         return 1;
     }
     int fd = socket(AF_UNIX, SOCK_DGRAM, 0);
     if (fd < 0) {
         perror("a2uid: signal socket");
+        setReady(false);
         return 1;
     }
     unlink(socketPath.c_str());
@@ -77,6 +87,7 @@ int runSignalIntake(SignalRegistry* registry, const std::string& socketPath) {
     if (bind(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0) {
         perror("a2uid: signal bind");
         close(fd);
+        setReady(false);
         return 1;
     }
     // chmod (not fchmod): macOS rejects fchmod on socket fds, Linux allows
@@ -84,10 +95,12 @@ int runSignalIntake(SignalRegistry* registry, const std::string& socketPath) {
     if (chmod(socketPath.c_str(), 0600) != 0) {
         perror("a2uid: chmod(signal)");
         close(fd);
+        setReady(false);
         return 1;
     }
     printf("a2uid: signal intake at %s\n", socketPath.c_str());
     fflush(stdout);
+    setReady(true);
     // Sized past the cap so an oversize datagram is observable (and refused)
     // instead of silently truncated by the receive buffer.
     std::vector<char> buf(kMaxSignalBytes + 1);

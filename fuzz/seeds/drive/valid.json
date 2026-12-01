@@ -1,0 +1,1 @@
+{"surfaceId": "s", "version": "1.0", "catalogId": "automotive", "components": [{"id": "store", "component": "Button", "action": "purchase"}, {"id": "root", "component": "Column", "children": ["store"]}], "root": "root", "display": "driver"}

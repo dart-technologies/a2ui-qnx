@@ -32,11 +32,11 @@ void collectDecisions(const Component* node, const HandoffEndpoint& endpoint,
     if (node == nullptr) {
         return;
     }
-    if (node->isInteractive() && node->id().has_value()) {
+    auto id = node->id();
+    if (node->isInteractive() && id.has_value()) {
         // The same classify() both hosts' binders use, decided again per display.
-        out[*node->id()] =
-            decideAction(classifyAction(node->action(), node->actionClass()),
-                         endpoint.activeRestrictions, endpoint.trustworthy);
+        out[*id] = decideAction(classifyAction(node->action(), node->actionClass()),
+                                endpoint.activeRestrictions, endpoint.trustworthy);
     }
     for (const Component& child : node->children()) {
         collectDecisions(&child, endpoint, out);

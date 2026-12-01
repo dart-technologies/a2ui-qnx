@@ -14,7 +14,7 @@
 namespace a2ui {
 
 struct JsonLimits {
-    std::size_t maxBytes = 64 * 1024;  // matches channel/resmgr request caps
+    std::size_t maxBytes = std::size_t{64} * 1024;  // matches channel/resmgr request caps
     std::size_t maxDepth = 32;
     std::size_t maxNodes = 4096;
     std::size_t maxStringBytes = 4096;
@@ -24,7 +24,8 @@ struct JsonLimits {
 class BoundedJsonParser {
   public:
     // Parses input within limits. Throws ProtocolException(Malformed) on any
-    // violation; nlohmann parse_error propagates for malformed JSON syntax.
+    // violation; JSON syntax errors carry the nlohmann diagnostic (position
+    // and offending token) in the message.
     static Json parse(const std::string& input, const JsonLimits& limits = JsonLimits());
 };
 

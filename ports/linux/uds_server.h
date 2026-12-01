@@ -10,20 +10,19 @@
 // connection closes — fail-closed, no resync guessing. The socket file is
 // created 0600: only the daemon's user may drive it. Byte-identical
 // verdicts to the QNX seams by construction (same driveTransaction()).
-#include <functional>
-#include <string>
+#include <future>
 
 #include "endpoint.h"
+#include "serve_transaction.h"
 
 namespace a2ui {
 namespace ports {
 
-// Appends one audit line per transaction; bound to VerdictLog::append by the
-// daemon, to a vector by tests. Keeps ports/ free of the verdict_log type.
-using AuditSink = std::function<void(const std::string& request, const std::string& reply)>;
-
-// Serves forever. Returns only on fatal error (bind/listen/accept failure).
-int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, AuditSink audit = {});
+// Serves forever. Signals readiness through ready (false = bind failed, so
+// callers fail fast instead of running half-dead); never blocks on it.
+// Returns only on fatal error.
+int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, AuditSink audit = {},
+                 std::promise<bool> ready = std::promise<bool>());
 
 }  // namespace ports
 }  // namespace a2ui

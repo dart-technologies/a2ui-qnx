@@ -14,7 +14,6 @@ Needs ELEVENLABS_API_KEY in env, ffmpeg/ffprobe, Pillow. Usage:
 import json
 import os
 import subprocess
-import sys
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))

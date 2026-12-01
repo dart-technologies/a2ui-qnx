@@ -3,6 +3,8 @@
 # the Linux UDS drive server + signal intake build here (POSIX sockets, so
 # macOS hosts run the same backend the Linux target ships).
 add_library(a2ui_ports STATIC
+    adapters/bridge_util.cc
+    adapters/bridge_util.h
     adapters/can_map.cc
     adapters/can_map.h
     adapters/someip_map.cc
@@ -20,6 +22,12 @@ add_library(a2ui_ports STATIC
     linux/signal_intake.h
     linux/signal_post.cc
     linux/signal_post.h
+    linux/tcp_server.cc
+    linux/tcp_server.h
+    random_salt.cc
+    random_salt.h
+    serve_transaction.cc
+    serve_transaction.h
     verdict_log.cc
     verdict_log.h
 )
@@ -62,3 +70,6 @@ endif()
 # a2uid-linux: the Linux/AGL policy daemon.
 add_executable(a2uid-linux linux/a2uid_linux.cc)
 target_link_libraries(a2uid-linux PRIVATE a2ui_ports a2ui_core)
+
+# AGL/Qt guest client + live interop test (skipped without Qt6).
+add_subdirectory(guest/qt)

@@ -17,9 +17,9 @@
 
 namespace a2ui {
 
-inline constexpr std::size_t kMaxRequestBytes = 64 * 1024;
-inline constexpr std::size_t kMaxReplyBytes = 256 * 1024;
-inline constexpr std::size_t kMaxSignalBytes = 4 * 1024;
+inline constexpr std::size_t kMaxRequestBytes = std::size_t{64} * 1024;
+inline constexpr std::size_t kMaxReplyBytes = std::size_t{256} * 1024;
+inline constexpr std::size_t kMaxSignalBytes = std::size_t{4} * 1024;
 
 inline std::string requestTooLargeError() {
     return "{\"error\":{\"category\":\"malformed\","

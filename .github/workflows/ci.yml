@@ -48,6 +48,114 @@ jobs:
       - name: Run ctest under sanitizers
         run: ctest --test-dir build-asan --output-on-failure
 
+  tsan:
+    name: ThreadSanitizer unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure and build with TSan
+        run: >
+          cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DA2UI_QT_INTEROP=OFF
+          -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer -fPIE -pie -Wall -Wextra -Wpedantic -Werror" &&
+          cmake --build build-tsan -j
+
+      # setarch -R: some kernels' ASLR layout trips TSan init
+      # ("unexpected memory mapping"); disabling randomization for the
+      # test processes only does not weaken race detection.
+      - name: Run ctest under TSan
+        run: setarch $(uname -m) -R ctest --test-dir build-tsan --output-on-failure
+
+  lint:
+    name: Ruff, shellcheck, and clang-tidy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Ruff (Python bug scan)
+        run: >
+          python3 -m pip install --quiet ruff &&
+          python3 -m ruff check demo scripts ports/guest/python tests/export_conformance.py
+
+      - name: shellcheck (shell scripts)
+        run: |
+          command -v shellcheck >/dev/null || sudo apt-get install -y -q shellcheck
+          shellcheck -S warning scripts/provision-qnx-host.sh
+
+      - name: clang-tidy (C++ bug scan)
+        run: |
+          command -v clang-tidy >/dev/null || sudo apt-get install -y -q clang-tidy
+          clang-tidy --version
+          python3 -m pip install --quiet pyyaml
+          cmake -S . -B build-tidy -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          # NB: someip_bridge/stub excluded (need vsomeip3 headers, absent here).
+          clang-tidy -p build-tidy $(ls core/*.cc ports/*.cc ports/linux/*.cc ports/adapters/*.cc | grep -v someip_bridge | grep -v someip_stub)
+
+  qt-client:
+    name: AGL Qt guest client interop
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Qt6
+        run: sudo apt-get install -y -q qt6-base-dev
+
+      - name: Configure and build with Qt
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_CXX_FLAGS="-Wall -Wextra -Wpedantic -Werror" &&
+          cmake --build build -j
+
+      - name: Run Qt interop test
+        run: ctest --test-dir build -R guest_qt_interop --output-on-failure
+
+  fuzz:
+    name: libFuzzer parser smoke (30s each)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build harnesses with Clang
+        run: >
+          CC=clang CXX=clang++ cmake -S . -B build-fuzz -DA2UI_FUZZ=ON
+          -DCMAKE_CXX_FLAGS="-fsanitize=fuzzer-no-link,address -fno-omit-frame-pointer" &&
+          cmake --build build-fuzz -j
+
+      - name: Fuzz each parser briefly
+        run: |
+          rm -rf /tmp/fuzz-corpus && cp -r fuzz/seeds /tmp/fuzz-corpus
+          cd build-fuzz/fuzz
+          ./fuzz_bounded_json /tmp/fuzz-corpus/json -max_total_time=30 -print_final_stats=1
+          ./fuzz_can_rules /tmp/fuzz-corpus/can -max_total_time=30 -print_final_stats=1
+          ./fuzz_someip_rules /tmp/fuzz-corpus/someip -max_total_time=30 -print_final_stats=1
+          ./fuzz_signal_update /tmp/fuzz-corpus/signal -max_total_time=30 -print_final_stats=1
+          ./fuzz_drive /tmp/fuzz-corpus/drive -max_total_time=30 -print_final_stats=1
+
   python-gates:
     name: Vectors, conformance, and mutation gates
     runs-on: ubuntu-latest
@@ -73,6 +181,12 @@ jobs:
 
       - name: Conformance schemas validate
         run: python3 scripts/check-a2ui-conformance.py
+
+      - name: Rule-table schemas validate
+        run: >
+          python3 scripts/check-rule-tables.py
+          --can ports/adapters/examples/can-example.json
+          --someip ports/adapters/examples/someip-example.json
 
       - name: Mutation gate (every fail-closed default bites)
         run: |

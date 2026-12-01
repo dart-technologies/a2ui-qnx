@@ -60,7 +60,7 @@ int runSignalIntake(SignalRegistry* registry, const std::string& socketPath,
     auto setReady = [&ready](bool ok) {
         try {
             ready.set_value(ok);
-        } catch (const std::future_error&) {
+        } catch (const std::future_error&) {  // NOLINT: double-set is benign
         }
     };
     if (registry == nullptr) {

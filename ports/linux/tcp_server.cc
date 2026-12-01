@@ -20,7 +20,7 @@ int runTcpServer(const EndpointContext& ctx, int port, AuditSink audit,
     auto setReady = [&ready](bool ok) {
         try {
             ready.set_value(ok);
-        } catch (const std::future_error&) {
+        } catch (const std::future_error&) {  // NOLINT: double-set is benign
         }
     };
     if (port <= 0 || port > 65535) {

@@ -22,7 +22,7 @@ int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, Audi
     auto setReady = [&ready](bool ok) {
         try {
             ready.set_value(ok);
-        } catch (const std::future_error&) {
+        } catch (const std::future_error&) {  // NOLINT: double-set is benign
         }
     };
     if (socketPath.size() + 1 > sizeof(sockaddr_un::sun_path)) {

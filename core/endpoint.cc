@@ -59,26 +59,28 @@ std::string className(ActionClass actionClass) {
 }
 
 Json componentToJson(const Component& component) {
+    // Bind each optional once: the accessors return by value, so checking
+    // one temporary and dereferencing another only happens to be safe.
     Json out = Json::object();
-    if (component.id().has_value()) {
-        out["id"] = *component.id();
+    if (auto id = component.id(); id.has_value()) {
+        out["id"] = *id;
     }
     out["type"] = std::string(catalogName(component.type()));
-    if (component.title().has_value()) {
-        out["title"] = *component.title();
+    if (auto title = component.title(); title.has_value()) {
+        out["title"] = *title;
     }
-    if (component.subtitle().has_value()) {
-        out["subtitle"] = *component.subtitle();
+    if (auto subtitle = component.subtitle(); subtitle.has_value()) {
+        out["subtitle"] = *subtitle;
     }
-    if (component.action().has_value()) {
-        out["action"] = *component.action();
+    if (auto action = component.action(); action.has_value()) {
+        out["action"] = *action;
     }
     // Already clamped by the pruner against ValueLimits; emit, don't recompute.
-    if (component.voicePhrase().has_value()) {
-        out["voicePhrase"] = *component.voicePhrase();
+    if (auto voice = component.voicePhrase(); voice.has_value()) {
+        out["voicePhrase"] = *voice;
     }
-    if (component.actionClass().has_value()) {
-        out["actionClass"] = className(*component.actionClass());
+    if (auto cls = component.actionClass(); cls.has_value()) {
+        out["actionClass"] = className(*cls);
     }
     Json children = Json::array();
     for (const Component& child : component.children()) {
@@ -89,8 +91,8 @@ Json componentToJson(const Component& component) {
 }
 
 void collectIds(const Component& node, std::map<std::string, std::string>& out) {
-    if (node.id().has_value()) {
-        out[*node.id()] = std::string(catalogName(node.type()));
+    if (auto id = node.id(); id.has_value()) {
+        out[*id] = std::string(catalogName(node.type()));
     }
     for (const Component& child : node.children()) {
         collectIds(child, out);
@@ -176,6 +178,17 @@ DriveRequest parseAdmitRequest(const Json& wire, DriveRequest request) {
     }
     request.projectionBytes = bytesIt->get<std::string>();
     return request;
+}
+
+// Renders a reply; the fallback is a static ASCII literal (never dumped),
+// so no hostile string smuggled into a message can throw from the renderer
+// and kill the daemon. This is what makes driveTransaction never throw.
+std::string renderJson(const Json& value) {
+    try {
+        return value.dump() + "\n";
+    } catch (const std::exception&) {
+        return "{\"error\":{\"category\":\"internal\",\"message\":\"unrenderable\"}}\n";
+    }
 }
 
 }  // namespace
@@ -471,21 +484,21 @@ std::string driveTransaction(const std::string& requestText) {
 std::string driveTransaction(const std::string& requestText, const EndpointContext& ctx) {
     try {
         Json wire = BoundedJsonParser::parse(requestText);
-        return processDriveRequest(driveRequestFromJson(wire, ctx), ctx).dump() + "\n";
+        return renderJson(processDriveRequest(driveRequestFromJson(wire, ctx), ctx));
     } catch (const ProtocolException& e) {
         Json error = Json::object();
         error["error"] = {{"category", categoryName(e.category())}, {"message", e.what()}};
-        return error.dump() + "\n";
+        return renderJson(error);
     } catch (const Json::parse_error& e) {
         Json error = Json::object();
         error["error"] = {{"category", "malformed"},
                           {"message", std::string("request is not JSON: ") + e.what()}};
-        return error.dump() + "\n";
+        return renderJson(error);
     } catch (const std::exception& e) {
         Json error = Json::object();
         error["error"] = {{"category", "integrity"},
                           {"message", std::string("internal error: ") + e.what()}};
-        return error.dump() + "\n";
+        return renderJson(error);
     }
 }
 

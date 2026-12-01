@@ -48,6 +48,87 @@ jobs:
       - name: Run ctest under sanitizers
         run: ctest --test-dir build-asan --output-on-failure
 
+  tsan:
+    name: ThreadSanitizer unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure and build with TSan
+        run: >
+          cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer -fPIE -pie -Wall -Wextra -Wpedantic -Werror" &&
+          cmake --build build-tsan -j
+
+      # setarch -R: some kernels' ASLR layout trips TSan init
+      # ("unexpected memory mapping"); disabling randomization for the
+      # test processes only does not weaken race detection.
+      - name: Run ctest under TSan
+        run: setarch $(uname -m) -R ctest --test-dir build-tsan --output-on-failure
+
+  lint:
+    name: Ruff, shellcheck, and clang-tidy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Ruff (Python bug scan)
+        run: >
+          python3 -m pip install --quiet ruff &&
+          python3 -m ruff check demo scripts ports/guest/python tests/export_conformance.py
+
+      - name: shellcheck (shell scripts)
+        run: |
+          command -v shellcheck >/dev/null || sudo apt-get install -y -q shellcheck
+          shellcheck -S warning scripts/provision-qnx-host.sh
+
+      - name: clang-tidy (C++ bug scan)
+        run: |
+          command -v clang-tidy >/dev/null || sudo apt-get install -y -q clang-tidy
+          cmake -S . -B build-tidy -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          clang-tidy -p build-tidy $(ls core/*.cc ports/*.cc ports/linux/*.cc ports/adapters/*.cc)
+
+  fuzz:
+    name: libFuzzer parser smoke (30s each)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build harnesses with Clang
+        run: >
+          CC=clang CXX=clang++ cmake -S . -B build-fuzz -DA2UI_FUZZ=ON
+          -DCMAKE_CXX_FLAGS="-fsanitize=fuzzer-no-link,address -fno-omit-frame-pointer" &&
+          cmake --build build-fuzz -j
+
+      - name: Fuzz each parser briefly
+        run: |
+          rm -rf /tmp/fuzz-corpus && cp -r fuzz/seeds /tmp/fuzz-corpus
+          cd build-fuzz/fuzz
+          ./fuzz_bounded_json /tmp/fuzz-corpus/json -max_total_time=30 -print_final_stats=1
+          ./fuzz_can_rules /tmp/fuzz-corpus/can -max_total_time=30 -print_final_stats=1
+          ./fuzz_someip_rules /tmp/fuzz-corpus/someip -max_total_time=30 -print_final_stats=1
+          ./fuzz_signal_update /tmp/fuzz-corpus/signal -max_total_time=30 -print_final_stats=1
+          ./fuzz_drive /tmp/fuzz-corpus/drive -max_total_time=30 -print_final_stats=1
+
   python-gates:
     name: Vectors, conformance, and mutation gates
     runs-on: ubuntu-latest

@@ -88,6 +88,21 @@ TEST(floatsAndNestingAtBudgetPass) {
     CHECK(!rejects(R"({"a": 1.5, "b": {"c": []}})"));
 }
 
+TEST(hostileDiagnosticSanitizesToAscii) {
+    // nlohmann quotes raw input bytes ("last read"); a hostile request
+    // would smuggle invalid UTF-8 into the message, which embeds into
+    // error replies that must dump as JSON. Fuzzer-found daemon crash.
+    try {
+        BoundedJsonParser::parse("\xff\xfe{\"a\":1}");
+        CHECK(false);
+    } catch (const ProtocolException& e) {
+        CHECK(e.category() == ProtocolCategory::Malformed);
+        for (unsigned char c : std::string(e.what())) {
+            CHECK(c == '\t' || c == '\n' || (c >= 0x20 && c <= 0x7e));
+        }
+    }
+}
+
 TEST(syntaxErrorCarriesDiagnostic) {
     // Malformed JSON fails closed with the nlohmann diagnostic (position +
     // offending token), not a bare "rejected".

@@ -271,8 +271,8 @@ MUTATIONS = [
     (
         "voice phrase dropped from projection",
         "core/endpoint.cc",
-        "    if (component.voicePhrase().has_value()) {\n"
-        '        out["voicePhrase"] = *component.voicePhrase();\n'
+        "    if (auto voice = component.voicePhrase(); voice.has_value()) {\n"
+        '        out["voicePhrase"] = *voice;\n'
         "    }",
         "    if (false) {\n"
         "    }",

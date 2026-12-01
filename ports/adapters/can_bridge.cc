@@ -104,7 +104,7 @@ int main(int argc, char** argv) {
         close(fd);
         return 1;
     }
-    strcpy(ifr.ifr_name, iface.c_str());
+    memcpy(ifr.ifr_name, iface.c_str(), iface.size() + 1);  // length proven above
     if (ioctl(fd, SIOCGIFINDEX, &ifr) != 0) {
         perror("can_bridge: SIOCGIFINDEX");
         close(fd);

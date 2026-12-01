@@ -98,10 +98,10 @@ add_test(NAME guest_python_interop
                  ${Python3_EXECUTABLE}
                  ${CMAKE_SOURCE_DIR}/ports/guest/python/test_interop.py)
 
-# Codelab step 4 as a test: zero QNX headers in core/, tests/, and ports/, so
-# the same files build on the Linux host, on QEMU, and on Linux targets.
-# NB: --exclude keeps this very check (which names the headers in
+# Codelab step 4 as a test: zero QNX headers in core/, tests/, ports/, and
+# fuzz/, so the same files build on the Linux host, on QEMU, and on Linux
+# targets. NB: --exclude keeps this very check (which names the headers in
 # tests/CMakeLists.txt) from matching itself.
 add_test(NAME no_qnx_headers
-         COMMAND sh -c "! grep -rn --exclude=CMakeLists.txt 'sys/neutrino.h\\|sys/iofunc.h\\|sys/dispatch.h\\|sys/resmgr.h' core/ tests/ ports/"
+         COMMAND sh -c "! grep -rn --exclude=CMakeLists.txt 'sys/neutrino.h\\|sys/iofunc.h\\|sys/dispatch.h\\|sys/resmgr.h' core/ tests/ ports/ fuzz/"
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

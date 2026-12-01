@@ -177,11 +177,11 @@ def audit_frame():
     import textwrap
     lines = [line for line in rv.read_transcript() if line.startswith('{"tMonoNs"')]
     # Story arc, not tail: parked CONFIRM beat, driving REFUSE beat, purchase REFUSE.
-    parked = next((l for l in lines if '"mask":0' in l), None)
-    driving = next((l for l in lines if '"mask":511' in l and '"decisions":{}' not in l
-                    and '"op":"drive"' in l), None)
-    invoke = next((l for l in lines if '"op":"invoke"' in l), None)
-    picked = [l for l in (parked, driving, invoke) if l]
+    parked = next((line for line in lines if '"mask":0' in line), None)
+    driving = next((line for line in lines if '"mask":511' in line and '"decisions":{}' not in line
+                    and '"op":"drive"' in line), None)
+    invoke = next((line for line in lines if '"op":"invoke"' in line), None)
+    picked = [line for line in (parked, driving, invoke) if line]
     shown = picked if len(picked) == 3 else (lines[-3:] if len(lines) >= 3 else lines)
     frame = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(frame)

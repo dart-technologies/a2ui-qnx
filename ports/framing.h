@@ -16,7 +16,7 @@ namespace ports {
 
 // Request cap: one frame carries one drive request. Locked equal to
 // a2ui::kMaxRequestBytes (see serve_transaction.cc static_assert).
-inline constexpr std::size_t kFrameCapBytes = 64 * 1024;
+inline constexpr std::size_t kFrameCapBytes = std::size_t{64} * 1024;
 
 // Encodes payload as one frame, refusing past maxBytes (out untouched).
 // Requests use the default 64 KiB cap; replies pass kMaxReplyBytes, since

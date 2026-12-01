@@ -14,8 +14,13 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from a2ui_client import (DriveClient, decode_length, encode_frame,
-                             extract_verbatim_projection, post_signal)
+from a2ui_client import (  # noqa: E402 -- path setup must precede the import
+    DriveClient,
+    decode_length,
+    encode_frame,
+    extract_verbatim_projection,
+    post_signal,
+)
 
 FAILURES = []
 

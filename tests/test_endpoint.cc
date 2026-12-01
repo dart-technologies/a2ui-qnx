@@ -168,6 +168,18 @@ TEST(clientSnapshotRejectedByDefault) {
           std::string::npos);
 }
 
+TEST(hostileBytesRenderMalformedWithoutThrowing) {
+    // Fuzzer-found daemon crash: leading garbage bytes used to surface in
+    // the error message and throw from the reply renderer. driveTransaction
+    // answers malformed and never throws.
+    std::string hostile = "\xff\xff\xff{\"surfaceId\": \"s\"}";
+    Json error = Json::parse(driveTransaction(hostile, demoCtx()));
+    CHECK_EQ(error["error"]["category"].get<std::string>(), "malformed");
+    for (unsigned char c : error["error"]["message"].get<std::string>()) {
+        CHECK(c == '\t' || c == '\n' || (c >= 0x20 && c <= 0x7e));
+    }
+}
+
 TEST(nonStringComponentIsMalformedOnTheWire) {
     // End-to-end of the projectOne shape check: a non-string component
     // renders malformed, not integrity/internal-error.

@@ -1,0 +1,11 @@
+# Clang-tidy gate (mirrored in .github/workflows/ci.yml; run from a Linux
+# build with compile_commands.json). Scope: core/ + ports/ (tests/ are
+# macro-heavy and covered by sanitizers; qnx/ needs SDP headers and is
+# covered by qcc -Werror).
+#
+# Excluded: include-cleaner (transitive-include style, green on 3
+# toolchains), no-recursion (imprecise on this call graph),
+# const-correctness + non-private-members (churn vs POD-by-design
+# structs), easily-swappable-parameters (would demand API redesign).
+Checks: '-*,bugprone-*,clang-analyzer-*,misc-*,-misc-include-cleaner,-misc-no-recursion,-misc-const-correctness,-misc-non-private-member-variables-in-classes,-bugprone-easily-swappable-parameters'
+WarningsAsErrors: '*'

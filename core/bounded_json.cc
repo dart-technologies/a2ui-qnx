@@ -13,6 +13,21 @@
 namespace a2ui {
 namespace {
 
+// nlohmann diagnostics quote raw input bytes ("last read: '...'"), which a
+// hostile request fills with invalid UTF-8. Downstream the message embeds
+// into error replies that must dump as JSON — raw bytes would throw from
+// the renderer and kill the daemon. Sanitize to printable ASCII at capture.
+std::string sanitizeDiagnostic(const std::string& what) {
+    std::string out;
+    out.reserve(what.size());
+    for (unsigned char c : what) {
+        out += (c == '\t' || c == '\n' || (c >= 0x20 && c <= 0x7e))
+                   ? static_cast<char>(c)
+                   : '?';
+    }
+    return out;
+}
+
 using Sax = nlohmann::json_sax<Json>;
 
 class Handler : public Sax {
@@ -93,7 +108,8 @@ class Handler : public Sax {
                    const nlohmann::detail::exception& ex) override {
         // Keep the nlohmann diagnostic (position + offending token): a bare
         // "rejected" sends developers hunting for which byte failed.
-        return fail(ex.what());
+        // Sanitized: the raw "last read" bytes may be hostile non-UTF-8.
+        return fail(sanitizeDiagnostic(ex.what()).c_str());
     }
 
   private:

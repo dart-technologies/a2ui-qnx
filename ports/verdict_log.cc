@@ -80,7 +80,7 @@ std::string VerdictLog::formatLine(const std::string& requestText, const std::st
         a2ui::Json request = a2ui::Json::object();
         try {
             request = a2ui::BoundedJsonParser::parse(requestText);
-        } catch (const std::exception&) {
+        } catch (const std::exception&) {  // NOLINT: hostile requests degrade by design
         }
         // Replies legitimately run to 256 KiB / tens of thousands of nodes;
         // parsing them under request limits would degrade valid verdicts.

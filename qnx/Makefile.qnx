@@ -10,7 +10,7 @@ QCC ?= qcc
 QFLAGS ?= -Vgcc_ntox86_64
 # gnu++17 (not strict c++17): the QNX binaries need POSIX-visible headers.
 CXXFLAGS ?= -O2 -Wall -Wextra -Werror -std=gnu++17
-INCLUDES = -I../core -I../ports -I../third-party
+INCLUDES = -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party
 
 CORE_SRCS = \
 	../core/action_class.cc \
@@ -38,6 +38,7 @@ CORE_OBJS = $(CORE_SRCS:.cc=.o)
 # fd stream). Compiled for QNX so the resmgr intake links the same parser
 # the host tests cover.
 PORTS_SRCS = \
+	../ports/adapters/bridge_util.cc \
 	../ports/adapters/can_map.cc \
 	../ports/adapters/someip_map.cc \
 	../ports/signal_parse.cc \

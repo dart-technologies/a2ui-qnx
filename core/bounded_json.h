@@ -14,7 +14,7 @@
 namespace a2ui {
 
 struct JsonLimits {
-    std::size_t maxBytes = 64 * 1024;  // matches channel/resmgr request caps
+    std::size_t maxBytes = std::size_t{64} * 1024;  // matches channel/resmgr request caps
     std::size_t maxDepth = 32;
     std::size_t maxNodes = 4096;
     std::size_t maxStringBytes = 4096;

@@ -24,6 +24,8 @@ add_library(a2ui_core STATIC
     message.h
     message_processor.cc
     message_processor.h
+    overlay_action_classes.cc
+    overlay_action_classes.h
     protocol_exception.h
     protocol_versions.h
     pruner.cc

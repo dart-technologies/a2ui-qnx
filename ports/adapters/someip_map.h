@@ -26,18 +26,26 @@ struct SomeipRule {
     uint16_t eventgroup = 0;
     uint16_t event = 0;
     int byte = 0;
-    int bits = 0;
+    int bits = 0;  // 0 = no bit test (threshold-only rule)
+    bool hasThreshold = false;
+    int thresholdOffset = 0;
+    int thresholdWidth = 1;
+    int thresholdGe = 0;
     int set = 0x1ff;
     int clear = 0;
 };
 
 // Parses rules JSON. False on any shape error (missing or unknown keys,
-// non-integers, id parts outside 0..65535, byte outside 0..7, bits outside
-// 1..255, set/clear outside 0..511, display outside [A-Za-z0-9_-] or longer
-// than 64 chars).
+// non-integers, id parts outside 0..65535, byte outside 0..63, bits
+// outside 1..255, malformed threshold, neither test present, set/clear
+// outside 0..511, display outside [A-Za-z0-9_-] or longer than 64 chars).
+// A rule may carry {"threshold": {"offset", "width" 1|2, "ge"}} instead of
+// (or with) a bit test: big-endian u8/u16 at offset tested >= ge, ANDed
+// with the bit test when both are present.
 bool parseSomeipRules(const std::string& text, std::vector<SomeipRule>& rules);
 
-// Evaluates one event payload. True + display/mask when a rule matches.
+// Evaluates one event payload. True + display/mask when a rule matches;
+// the mask ORs every matching rule for the first matching display.
 bool evalSomeipEvent(const std::vector<SomeipRule>& rules, uint16_t service, uint16_t instance,
                      uint16_t event, const uint8_t* data, int len, std::string& display,
                      int& mask);

@@ -52,6 +52,54 @@ TEST(bitClearYieldsClearMask) {
     CHECK_EQ(mask, 0);
 }
 
+TEST(matchingRulesOrTheirOutputs) {
+    std::vector<ports::SomeipRule> rules;
+    CHECK(parseSomeipRules(
+        R"({"rules": [{"display": "d", "service": 1, "instance": 1, "eventgroup": 1,)"
+        R"( "event": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0},)"
+        R"({"display": "d", "service": 1, "instance": 1, "eventgroup": 1,)"
+        R"( "event": 1, "byte": 1, "bits": 128, "set": 256, "clear": 0}]})",
+        rules));
+    uint8_t payload[8] = {0x01, 0x80, 0, 0, 0, 0, 0, 0};
+    std::string display;
+    int mask = -1;
+    CHECK(ports::evalSomeipEvent(rules, 1, 1, 1, payload, 8, display, mask));
+    CHECK_EQ(mask, 0x101);
+}
+
+TEST(thresholdComparesBigEndian) {
+    std::vector<ports::SomeipRule> rules;
+    CHECK(parseSomeipRules(
+        R"({"rules": [{"display": "d", "service": 1, "instance": 1, "eventgroup": 1,)"
+        R"( "event": 1, "threshold": {"offset": 0, "width": 2, "ge": 1000},)"
+        R"( "set": 511, "clear": 0}]})",
+        rules));
+    uint8_t hi[8] = {0x04, 0x00, 0, 0, 0, 0, 0, 0};  // 1024 >= 1000
+    uint8_t lo[8] = {0x03, 0x00, 0, 0, 0, 0, 0, 0};  // 768 < 1000
+    std::string display;
+    int mask = -1;
+    CHECK(ports::evalSomeipEvent(rules, 1, 1, 1, hi, 8, display, mask));
+    CHECK_EQ(mask, 511);
+    CHECK(ports::evalSomeipEvent(rules, 1, 1, 1, lo, 8, display, mask));
+    CHECK_EQ(mask, 0);
+}
+
+TEST(ruleShapeRejects) {
+    std::vector<ports::SomeipRule> rules;
+    auto base = [](const std::string& extra) {
+        return std::string(R"({"rules": [{"display": "d", "service": 1, "instance": 1,)"
+                           R"( "eventgroup": 1, "event": 1, )") +
+               extra + R"(, "set": 1, "clear": 0}]})";
+    };
+    CHECK(!parseSomeipRules(base(R"("byte": 0)"), rules));  // neither test
+    CHECK(!parseSomeipRules(base(R"("bits": 1)"), rules));  // bits w/o byte
+    CHECK(!parseSomeipRules(base(R"("byte": 64, "bits": 1)"), rules));
+    CHECK(!parseSomeipRules(
+        base(R"("threshold": {"offset": 0, "width": 4, "ge": 1})"), rules));
+    CHECK(!parseSomeipRules(
+        base(R"("threshold": {"offset": 0, "width": 2, "ge": 70000})"), rules));
+}
+
 TEST(wrongServiceOrShortPayloadPostsNothing) {
     std::vector<ports::SomeipRule> rules;
     CHECK(parseSomeipRules(kRules, rules));

@@ -15,6 +15,7 @@
 #include <memory>
 #include <string>
 #include <thread>
+#include <unordered_map>
 
 #include "verdict_log.h"
 
@@ -39,8 +40,31 @@ void usage(const char* prog) {
             "  --salt HEX16: projection-registry salt (default: /dev/urandom)\n"
             "  --admit-bind-state: refuse tokens superseded by newer issues\n"
             "                      or stricter display state (default: pure\n"
-            "                      byte-authenticity)\n",
+            "                      byte-authenticity)\n"
+            "  --actions PATH: OEM action-class table (see schemas/\n"
+            "                  action-classes-v1.json; bad file refuses start)\n",
             prog);
+}
+
+std::string readFile(const std::string& path, bool& ok) {
+    ok = false;
+    FILE* file = fopen(path.c_str(), "rb");
+    if (file == nullptr) {
+        return {};
+    }
+    std::string text;
+    char chunk[4096];
+    size_t count = 0;
+    while ((count = fread(chunk, 1, sizeof(chunk), file)) > 0) {
+        text.append(chunk, count);
+        if (text.size() > 1024 * 1024) {
+            fclose(file);
+            return {};
+        }
+    }
+    fclose(file);
+    ok = true;
+    return text;
 }
 
 }  // namespace
@@ -57,6 +81,7 @@ int main(int argc, char** argv) {
     int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
     int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
     std::string saltHex;
+    std::string actionsPath;
     int demoTcpPort = 0;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--demo-allow-client-snapshot") == 0) {
@@ -96,6 +121,8 @@ int main(int argc, char** argv) {
             saltHex = argv[++i];
         } else if (strcmp(argv[i], "--admit-bind-state") == 0) {
             bindAdmit = true;
+        } else if (strcmp(argv[i], "--actions") == 0 && i + 1 < argc) {
+            actionsPath = argv[++i];
         } else {
             usage(argv[0]);
             return 2;
@@ -134,11 +161,27 @@ int main(int argc, char** argv) {
         return 1;
     }
     a2ui::ProjectionRegistry projections(salt);
+    std::shared_ptr<a2ui::OverlayActionClasses> overlay;
+    if (!actionsPath.empty()) {
+        bool ok = false;
+        std::string text = readFile(actionsPath, ok);
+        std::unordered_map<std::string, a2ui::ActionClass> table;
+        if (!ok || !a2ui::OverlayActionClasses::parse(text, table)) {
+            fprintf(stderr, "a2uid: refusing to start: bad action table %s\n",
+                    actionsPath.c_str());
+            return 1;
+        }
+        size_t entries = table.size();
+        overlay = std::make_shared<a2ui::OverlayActionClasses>(std::move(table));
+        printf("a2uid: action overlay loaded (%zu entries)\n", entries);
+        fflush(stdout);
+    }
     a2ui::EndpointContext ctx;
     ctx.allowClientSnapshot = demoSnapshot;
     ctx.signals = &registry;
     ctx.registry = &projections;
     ctx.enforceAdmitBinding = bindAdmit;
+    ctx.actionOverlay = std::move(overlay);
     a2ui::ports::AuditSink audit;
     if (log) {
         a2ui_qnx::VerdictLog* raw = log.get();

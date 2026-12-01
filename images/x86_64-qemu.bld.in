@@ -88,6 +88,7 @@ a2ui-drive=qnx/a2ui-drive
 jitter_probe=qnx/jitter_probe
 fault_probe=qnx/fault_probe
 test_action_class=qnx/test_action_class
+test_action_overlay=qnx/test_action_overlay
 test_action_policy=qnx/test_action_policy
 test_bounded_json=qnx/test_bounded_json
 test_can_map=qnx/test_can_map

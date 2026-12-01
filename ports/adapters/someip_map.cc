@@ -27,7 +27,17 @@ bool noUnknownKeys(const Json& entry) {
         const std::string& key = it.key();
         if (key != "display" && key != "service" && key != "instance" &&
             key != "eventgroup" && key != "event" && key != "byte" && key != "bits" &&
-            key != "set" && key != "clear") {
+            key != "set" && key != "clear" && key != "threshold") {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool noUnknownThresholdKeys(const Json& threshold) {
+    for (auto it = threshold.begin(); it != threshold.end(); ++it) {
+        const std::string& key = it.key();
+        if (key != "offset" && key != "width" && key != "ge") {
             return false;
         }
     }
@@ -72,17 +82,25 @@ bool parseSomeipRulesInner(const std::string& text, std::vector<SomeipRule>& rul
     std::vector<SomeipRule> parsed;
     for (const Json& entry : wire["rules"]) {
         if (!entry.is_object() || !noUnknownKeys(entry) || !entry.contains("display") ||
-            !entry["display"].is_string() || !entry.contains("byte") ||
-            !entry["byte"].is_number_integer() || !entry.contains("bits") ||
-            !entry["bits"].is_number_integer() || !entry.contains("set") ||
+            !entry["display"].is_string() || !entry.contains("set") ||
             !entry["set"].is_number_integer() || !entry.contains("clear") ||
             !entry["clear"].is_number_integer()) {
             return false;
         }
+        // Bits and threshold are each optional, but at least one test must
+        // be present; byte rides with bits (validated when present).
+        bool hasBits = entry.contains("bits");
+        bool hasThreshold = entry.contains("threshold");
+        bool hasByte = entry.contains("byte");
+        if ((!hasBits && !hasThreshold) || (hasBits && !hasByte) ||
+            (hasByte && !entry["byte"].is_number_integer()) ||
+            (hasBits && !entry["bits"].is_number_integer())) {
+            return false;
+        }
         SomeipRule rule;
         rule.display = entry["display"].get<std::string>();
-        int64_t byte = entry["byte"].get<int64_t>();
-        int64_t bits = entry["bits"].get<int64_t>();
+        int64_t byte = hasByte ? entry["byte"].get<int64_t>() : 0;
+        int64_t bits = hasBits ? entry["bits"].get<int64_t>() : 0;
         int64_t set = entry["set"].get<int64_t>();
         int64_t clear = entry["clear"].get<int64_t>();
         if (!validDisplay(rule.display) || !u16(entry, "service", rule.service) ||
@@ -90,10 +108,31 @@ bool parseSomeipRulesInner(const std::string& text, std::vector<SomeipRule>& rul
             !u16(entry, "event", rule.event)) {
             return false;
         }
+        if (hasThreshold) {
+            const Json& threshold = entry["threshold"];
+            if (!threshold.is_object() || !noUnknownThresholdKeys(threshold) ||
+                !threshold.contains("offset") || !threshold["offset"].is_number_integer() ||
+                !threshold.contains("width") || !threshold["width"].is_number_integer() ||
+                !threshold.contains("ge") || !threshold["ge"].is_number_integer()) {
+                return false;
+            }
+            int64_t offset = threshold["offset"].get<int64_t>();
+            int64_t width = threshold["width"].get<int64_t>();
+            int64_t ge = threshold["ge"].get<int64_t>();
+            int64_t geMax = (width == 1) ? 255 : (width == 2 ? 65535 : -1);
+            if (offset < 0 || offset > 63 || geMax < 0 || ge < 0 || ge > geMax) {
+                return false;
+            }
+            rule.hasThreshold = true;
+            rule.thresholdOffset = static_cast<int>(offset);
+            rule.thresholdWidth = static_cast<int>(width);
+            rule.thresholdGe = static_cast<int>(ge);
+        }
         // set/clear cap at 0x1ff: the resolve path masks to 9 bits, so
-        // larger values would silently lose bits at enforce time.
-        if (byte < 0 || byte > 7 || bits < 1 || bits > 255 || set < 0 || set > 511 ||
-            clear < 0 || clear > 511) {
+        // larger values would silently lose bits at enforce time. An
+        // explicit bits: 0 rejects (absence already means "no bit test").
+        if (byte < 0 || byte > 63 || (hasBits && (bits < 1 || bits > 255)) || set < 0 ||
+            set > 511 || clear < 0 || clear > 511) {
             return false;
         }
         rule.byte = static_cast<int>(byte);
@@ -158,16 +197,39 @@ bool evalSomeipEvent(const std::vector<SomeipRule>& rules, uint16_t service, uin
     if (data == nullptr || len < 0) {
         return false;
     }
+    bool matched = false;
+    int composed = 0;
     for (const SomeipRule& rule : rules) {
         if (rule.service != service || rule.instance != instance || rule.event != event ||
             rule.byte >= len) {
             continue;
         }
-        display = rule.display;
-        mask = (data[rule.byte] & rule.bits) != 0 ? rule.set : rule.clear;
-        return true;
+        if (rule.hasThreshold && rule.thresholdOffset + rule.thresholdWidth > len) {
+            continue;  // cannot evaluate: not our signal (same as byte>=len)
+        }
+        bool hit = true;
+        if (rule.bits != 0) {
+            hit = (data[rule.byte] & rule.bits) != 0;
+        }
+        if (hit && rule.hasThreshold) {
+            int value = data[rule.thresholdOffset];
+            if (rule.thresholdWidth == 2) {
+                value = (value << 8) | data[rule.thresholdOffset + 1];
+            }
+            hit = value >= rule.thresholdGe;
+        }
+        if (!matched) {
+            display = rule.display;
+            matched = true;
+        } else if (rule.display != display) {
+            continue;  // first display wins; OR composes within it
+        }
+        composed |= hit ? rule.set : rule.clear;
     }
-    return false;
+    if (matched) {
+        mask = composed;
+    }
+    return matched;
 }
 
 }  // namespace ports

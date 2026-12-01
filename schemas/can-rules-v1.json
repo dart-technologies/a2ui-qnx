@@ -11,14 +11,25 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["display", "id", "byte", "bits", "set", "clear"],
+        "required": ["display", "id", "set", "clear"],
+        "anyOf": [{"required": ["bits"]}, {"required": ["threshold"]}],
         "additionalProperties": false,
         "properties": {
           "display": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$", "maxLength": 64},
           "id": {"type": "integer", "minimum": 0, "maximum": 536870911},
           "extended": {"type": "boolean"},
-          "byte": {"type": "integer", "minimum": 0, "maximum": 7},
+          "byte": {"type": "integer", "minimum": 0, "maximum": 63},
           "bits": {"type": "integer", "minimum": 1, "maximum": 255},
+          "threshold": {
+            "type": "object",
+            "required": ["offset", "width", "ge"],
+            "additionalProperties": false,
+            "properties": {
+              "offset": {"type": "integer", "minimum": 0, "maximum": 63},
+              "width": {"type": "integer", "enum": [1, 2]},
+              "ge": {"type": "integer", "minimum": 0, "maximum": 65535}
+            }
+          },
           "set": {"type": "integer", "minimum": 0, "maximum": 511},
           "clear": {"type": "integer", "minimum": 0, "maximum": 511}
         }

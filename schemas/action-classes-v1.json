@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dart-technologies.github.io/a2ui-qnx/schemas/action-classes-v1.json",
+  "title": "OEM action-class table (FileActionClasses)",
+  "description": "Program-specific action name -> ActionClass overrides, loaded via --actions. See core/overlay_action_classes.h.",
+  "type": "object",
+  "required": ["classes"],
+  "additionalProperties": false,
+  "properties": {
+    "classes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[A-Za-z0-9 _-]+$"},
+      "additionalProperties": {
+        "enum": ["SAFE", "NAVIGATION", "TEXT_ENTRY", "CONSEQUENTIAL", "DESTRUCTIVE"]
+      }
+    }
+  }
+}

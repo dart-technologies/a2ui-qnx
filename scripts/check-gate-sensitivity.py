@@ -160,8 +160,8 @@ MUTATIONS = [
     (
         "zero-bit CAN rule accepted",
         "ports/adapters/can_map.cc",
-        "        if (id < 0 || id > kMaxCanId || byte < 0 || byte > 7 || bits < 1 || bits > 255 ||",
-        "        if (id < 0 || id > kMaxCanId || byte < 0 || byte > 7 || bits < 0 || bits > 255 ||",
+        "(hasBits && (bits < 1 || bits > 255))",
+        "(hasBits && (bits < 0 || bits > 255))",
         "test_can_map",
     ),
     (

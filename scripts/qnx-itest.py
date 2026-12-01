@@ -26,7 +26,7 @@ IFS = sys.argv[1] if len(sys.argv) > 1 else 'images/x86_64-qemu.ifs'
 TESTS = ['test_signal_parse', 'test_framing', 'test_can_map',
          'test_someip_map', 'test_projection_registry', 'test_random_salt',
          'test_verdict_log', 'test_signal_registry', 'test_surface',
-         'test_bounded_json', 'test_serve_guards',
+         'test_bounded_json', 'test_serve_guards', 'test_action_overlay',
          'test_rule_examples /proc/boot/can-example.json'
          ' /proc/boot/someip-example.json']
 try:

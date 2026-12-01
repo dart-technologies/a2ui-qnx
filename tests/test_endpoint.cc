@@ -3,7 +3,9 @@
 // seams serve).
 #include <chrono>
 #include <cstdint>
+#include <memory>
 #include <string>
+#include <unordered_map>
 
 #include "a2ui_test.h"
 #include "endpoint.h"
@@ -206,6 +208,30 @@ TEST(unknownDisplayFailsClosedWithoutRegistry) {
     CHECK_EQ(response["mask"].get<int>(), 0x1ff);
     CHECK(!response["trustworthy"].get<bool>());
     CHECK_EQ(response["source"].get<std::string>(), "never-delivered");
+}
+
+TEST(invokeHonorsActionOverlay) {
+    // "venture-launch" is unknown to the built-in table (Destructive:
+    // CONFIRM parked); the overlay files it as Navigation (ALLOW parked).
+    std::unordered_map<std::string, ActionClass> table;
+    CHECK(OverlayActionClasses::parse(R"({"classes": {"venture-launch": "NAVIGATION"}})",
+                                      table));
+    SignalRegistry signals;
+    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    Json wire = Json::object();
+    wire["op"] = "invoke";
+    wire["action"] = "venture-launch";
+    wire["display"] = "driver";
+    EndpointContext plain;
+    plain.signals = &signals;
+    CHECK_EQ(Json::parse(driveTransaction(wire.dump(), plain))["decision"].get<std::string>(),
+             "CONFIRM");
+    EndpointContext overlaid;
+    overlaid.signals = &signals;
+    overlaid.actionOverlay = std::make_shared<OverlayActionClasses>(std::move(table));
+    Json withOverlay = Json::parse(driveTransaction(wire.dump(), overlaid));
+    CHECK_EQ(withOverlay["decision"].get<std::string>(), "ALLOW");
+    CHECK_EQ(withOverlay["class"].get<std::string>(), "NAVIGATION");
 }
 
 TEST(invokeAnswersPolicyWithoutASurface) {

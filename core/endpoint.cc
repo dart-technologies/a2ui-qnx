@@ -376,9 +376,17 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
     return request;
 }
 
-Json processInvokeRequest(const DriveRequest& request) {
-    ActionClass cls =
-        classifyAction(request.invokeAction, std::nullopt);
+ActionClass classifyWithOverlay(const EndpointContext& ctx,
+                               const std::optional<std::string>& action,
+                               std::optional<ActionClass> declared) {
+    if (ctx.actionOverlay == nullptr) {
+        return classifyAction(action, declared);
+    }
+    return ctx.actionOverlay->resolve(action.value_or(""), declared);
+}
+
+Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ctx) {
+    ActionClass cls = classifyWithOverlay(ctx, request.invokeAction, std::nullopt);
     Decision decision = request.snapshot.trustworthy
                             ? decideAction(cls, request.snapshot.mask, true)
                             : decideAction(cls, kFullyRestricted, true);
@@ -395,7 +403,7 @@ Json processInvokeRequest(const DriveRequest& request) {
 
 Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx) {
     if (request.op == "invoke") {
-        return processInvokeRequest(request);
+        return processInvokeRequest(request, ctx);
     }
     if (request.op == "admit") {
         // No registry (bare transaction) admits nothing: fail-closed.
@@ -411,6 +419,11 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         return response;
     }
     MessageProcessor processor("automotive", {"v0.9", "1.0"});
+    // The stateful path classifies through the same overlay (the resolver
+    // interface exists for exactly this): one table for both paths.
+    if (ctx.actionOverlay != nullptr) {
+        processor.setActionClassResolver(ctx.actionOverlay);
+    }
     // Honor the negotiated version: v0.9 surfaces carry no extended payload,
     // so their one-shot ingests components through the versioned update path
     // (dataModel stays empty, exactly as a v0.9 client would send). Anything
@@ -453,7 +466,8 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
     if (finalTree.has_value()) {
         std::function<void(const Component&)> walk = [&](const Component& node) {
             if (node.isInteractive() && node.id().has_value()) {
-                ActionClass cls = classifyAction(node.action(), node.actionClass());
+                ActionClass cls =
+                    classifyWithOverlay(ctx, node.action(), node.actionClass());
                 decisions[*node.id()] = decisionName(
                     decideAction(cls, request.snapshot.mask, request.snapshot.trustworthy));
                 classes[*node.id()] = className(cls);

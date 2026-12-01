@@ -19,6 +19,13 @@ restart recovers without waiting for the next bus change. A kernel
 waking the loop. Verified on Linux with vcan (frame bit flips drive
 verdicts); rule table unit-tested on all hosts (`test_can_map`).
 
+Rule power (both adapters): every rule matching one frame/event ORs its
+output into the first matching display's mask (bit decomposition across
+bytes); bytes address 0..63 (CAN-FD enabled; classic 16-byte and FD
+72-byte reads told apart by size); a rule may carry
+`{"threshold": {"offset", "width" 1|2, "ge"}}` instead of (or ANDed with)
+a bit test — big-endian u8/u16 compared `>= ge`.
+
 ## SOME/IP (`someip_map` + `someip_bridge`, Linux + vsomeip3)
 
 ```sh

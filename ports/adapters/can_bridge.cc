@@ -21,8 +21,10 @@
 
 #include "bridge_util.h"
 
-// can_bridge: SocketCAN bring-up adapter. Reads frames from a CAN interface,
-// evaluates the rule file (see can_map.h), and posts registry updates on
+// can_bridge: SocketCAN bring-up adapter. Reads frames from a CAN interface
+// (CAN-FD enabled: 16-byte classic and 72-byte FD reads told apart by
+// size), evaluates the rule file (see can_map.h), and posts registry
+// updates on
 // CHANGE only (a 100 Hz frame must not become 100 posts/sec), plus a
 // periodic refresh (--refresh-ms, default 5 s) so a daemon restart recovers
 // without waiting for the next bus change. Bring-up scaffold: programs
@@ -138,6 +140,15 @@ int main(int argc, char** argv) {
         close(fd);
         return 1;
     }
+    // CAN-FD frames: with the option on, the socket delivers both shapes
+    // and the read size tells them apart (16 = classic can_frame, 72 =
+    // canfd_frame); rules address bytes 0..63 uniformly.
+    int fdFrames = 1;
+    if (setsockopt(fd, SOL_CAN_RAW, CAN_RAW_FD_FRAMES, &fdFrames, sizeof(fdFrames)) != 0) {
+        perror("can_bridge: CAN_RAW_FD_FRAMES");
+        close(fd);
+        return 1;
+    }
     printf("can_bridge: %s -> %s (%zu rules)\n", iface.c_str(), signalPath.c_str(),
            rules.size());
     fflush(stdout);
@@ -154,7 +165,7 @@ int main(int argc, char** argv) {
     pollfd pfd;
     pfd.fd = fd;
     pfd.events = POLLIN;
-    can_frame frame;
+    uint8_t raw[sizeof(canfd_frame)];
     for (;;) {
         pfd.revents = 0;
         int ready = poll(&pfd, 1, refreshMs > 0 ? refreshMs : -1);
@@ -173,7 +184,7 @@ int main(int argc, char** argv) {
             }
             continue;
         }
-        ssize_t count = read(fd, &frame, sizeof(frame));
+        ssize_t count = read(fd, raw, sizeof(raw));
         if (count < 0) {
             if (errno == EINTR) {
                 continue;
@@ -182,13 +193,29 @@ int main(int argc, char** argv) {
             close(fd);
             return 1;
         }
-        if (static_cast<std::size_t>(count) < sizeof(can_frame)) {
-            continue;  // short read: never a valid frame
+        // Either wire shape, told apart by size; anything else is junk.
+        uint32_t canId = 0;
+        const uint8_t* data = nullptr;
+        int len = -1;
+        if (count == static_cast<ssize_t>(sizeof(can_frame))) {
+            const auto* frame = reinterpret_cast<can_frame*>(raw);
+            canId = frame->can_id;
+            data = frame->data;
+            len = frame->can_dlc <= 8 ? frame->can_dlc : 8;
+        } else if (count == static_cast<ssize_t>(sizeof(canfd_frame))) {
+            const auto* frame = reinterpret_cast<canfd_frame*>(raw);
+            if (frame->len > 64) {
+                continue;
+            }
+            canId = frame->can_id;
+            data = frame->data;
+            len = frame->len;
+        } else {
+            continue;
         }
         std::string display;
         int mask = 0;
-        if (!a2ui::ports::evalCanFrame(rules, frame.can_id, frame.data, frame.can_dlc,
-                                       display, mask)) {
+        if (!a2ui::ports::evalCanFrame(rules, canId, data, len, display, mask)) {
             continue;  // no rule matched: not our signal
         }
         auto known = lastMask.find(display);

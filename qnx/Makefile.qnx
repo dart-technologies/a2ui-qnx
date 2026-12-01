@@ -24,6 +24,7 @@ CORE_SRCS = \
 	../core/handoff.cc \
 	../core/message.cc \
 	../core/message_processor.cc \
+	../core/overlay_action_classes.cc \
 	../core/pruner.cc \
 	../core/projection_registry.cc \
 	../core/restriction_policy.cc \

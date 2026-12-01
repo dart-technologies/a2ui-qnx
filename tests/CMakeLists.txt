@@ -29,6 +29,7 @@ add_custom_target(conformance_json ALL DEPENDS ${CONFORMANCE_JSON})
 
 set(A2UI_TESTS
     test_action_class
+    test_action_overlay
     test_action_policy
     test_bounded_json
     test_can_map

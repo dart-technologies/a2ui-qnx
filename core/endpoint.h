@@ -33,11 +33,13 @@
 // Failures throw ProtocolException; seams render them as
 // {"error": {"category", "message"}}.
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "json.h"
+#include "overlay_action_classes.h"
 #include "projection_registry.h"
 #include "signal_registry.h"
 
@@ -71,6 +73,10 @@ struct EndpointContext {
     // by a stricter display state (see ProjectionRegistry::admitBound).
     // Off by default (pure byte-authenticity); --admit-bind-state opts in.
     bool enforceAdmitBinding = false;
+    // OEM action-class overlay (--actions PATH). Null means the built-in
+    // table; set means overlay entries override per name (unknown names
+    // still classify Destructive through the built-in fallback).
+    std::shared_ptr<OverlayActionClasses> actionOverlay;
 };
 
 struct DriveRequest {

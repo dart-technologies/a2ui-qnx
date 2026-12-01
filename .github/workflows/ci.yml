@@ -99,9 +99,11 @@ jobs:
       - name: clang-tidy (C++ bug scan)
         run: |
           command -v clang-tidy >/dev/null || sudo apt-get install -y -q clang-tidy
+          clang-tidy --version
           python3 -m pip install --quiet pyyaml
           cmake -S . -B build-tidy -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-          clang-tidy -p build-tidy $(ls core/*.cc ports/*.cc ports/linux/*.cc ports/adapters/*.cc)
+          # NB: someip_bridge/stub excluded (need vsomeip3 headers, absent here).
+          clang-tidy -p build-tidy $(ls core/*.cc ports/*.cc ports/linux/*.cc ports/adapters/*.cc | grep -v someip_bridge | grep -v someip_stub)
 
   qt-client:
     name: AGL Qt guest client interop

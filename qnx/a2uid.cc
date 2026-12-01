@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include <string>
 #include <unordered_map>
@@ -57,24 +58,21 @@ std::string readFile(const std::string& path, bool& ok) {
     if (file == nullptr) {
         return {};
     }
-    std::string text;
-    char chunk[4096];
-    for (;;) {
-        size_t count = fread(chunk, 1, sizeof(chunk), file);
-        if (count == 0) {
-            if (ferror(file)) {
-                fclose(file);  // read error: partial content never parses
-                return {};
-            }
-            break;  // clean EOF
-        }
-        text.append(chunk, count);
-        if (text.size() > kMaxTableBytes) {
-            fclose(file);
-            return {};
-        }
+    // Sized single read: the cap enforces before any byte is trusted, and
+    // no second read ever follows a short one. Short/failed reads refuse
+    // (partial content never parses).
+    struct stat info;
+    if (fstat(fileno(file), &info) != 0 || info.st_size < 0 ||
+        info.st_size > static_cast<off_t>(kMaxTableBytes)) {
+        fclose(file);
+        return {};
     }
+    std::string text(static_cast<std::size_t>(info.st_size), '\0');
+    size_t got = text.empty() ? 0 : fread(text.data(), 1, text.size(), file);
     fclose(file);
+    if (got != text.size()) {
+        return {};
+    }
     ok = true;
     return text;
 }

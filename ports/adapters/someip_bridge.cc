@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include <chrono>
+#include <cstdint>
 #include <map>
 #include <mutex>
 #include <set>
@@ -29,11 +30,20 @@
 //       --rules rules.json --signal-dev /tmp/sig.sock [--refresh-ms N]
 namespace {
 
+// Bound on one intake post: a wedged intake stalls a bus callback for at
+// most this long (posts normally ack in well under a millisecond).
+constexpr int kPostTimeoutMs = 100;
+
 std::vector<a2ui::ports::SomeipRule> g_rules;
 std::string g_signalPath;
-std::mutex g_mutex;
-std::map<std::string, int> g_lastMask;  // guarded by g_mutex
-std::set<std::tuple<uint16_t, uint16_t, uint16_t, uint16_t>> g_subscribed;  // same guard
+// Locking: g_postMutex serializes every intake post (only one thread ever
+// blocks in postReading); DisplayPostState carries its own brief inner
+// lock. Order is always postMutex-outer, state-inner — never the reverse,
+// so no deadlock. g_subscribed rides g_postMutex (subscribe bursts are
+// fast and never nest with posting).
+a2ui::ports::DisplayPostState g_posts;
+std::mutex g_postMutex;
+std::set<std::tuple<uint16_t, uint16_t, uint16_t, uint16_t>> g_subscribed;  // g_postMutex
 
 void usage(const char* prog) {
     fprintf(stderr,
@@ -45,13 +55,17 @@ void usage(const char* prog) {
             prog);
 }
 
-void postDelivered(const std::string& display, int mask) {
-    if (a2ui::ports::postReading(g_signalPath, display, mask, "delivered") != "ok\n") {
+void postDelivered(const std::string& display, int mask, uint64_t epoch) {
+    std::lock_guard<std::mutex> post(g_postMutex);
+    if (g_posts.epoch(display) != epoch) {
+        return;  // service went down after the claim: stay disconnected
+    }
+    if (a2ui::ports::postReading(g_signalPath, display, mask, "delivered", kPostTimeoutMs) !=
+        "ok\n") {
         fprintf(stderr, "someip_bridge: intake nacked %s mask %d\n", display.c_str(), mask);
         return;
     }
-    std::lock_guard<std::mutex> lock(g_mutex);
-    g_lastMask[display] = mask;
+    g_posts.commit(display, epoch, mask);
 }
 
 void onEvent(const std::shared_ptr<vsomeip::message>& message) {
@@ -67,46 +81,41 @@ void onEvent(const std::shared_ptr<vsomeip::message>& message) {
                                       mask)) {
         return;  // no rule matched: not our signal
     }
-    {
-        std::lock_guard<std::mutex> lock(g_mutex);
-        auto known = g_lastMask.find(display);
-        if (known != g_lastMask.end() && known->second == mask) {
-            return;  // unchanged: suppress the post
-        }
+    a2ui::ports::DisplayPostState::Claim claim = g_posts.claim(display, mask);
+    if (!claim.changed) {
+        return;  // unchanged: suppress the post
     }
-    postDelivered(display, mask);
+    postDelivered(display, mask, claim.epoch);
 }
 
 // Runs on the availability callback (any thread): a dead service must not
-// leave a stale delivered reading behind.
+// leave a stale delivered reading behind. Holds the post mutex across the
+// whole sequence so no in-flight event or refresh tick can post (or commit)
+// a delivered reading after the disconnect.
 void onServiceDown(uint16_t service, uint16_t instance) {
-    std::vector<std::string> displays;
-    {
-        std::lock_guard<std::mutex> lock(g_mutex);
-        for (const auto& rule : g_rules) {
-            if (rule.service == service && rule.instance == instance) {
-                displays.push_back(rule.display);
-            }
+    std::lock_guard<std::mutex> post(g_postMutex);
+    for (const auto& rule : g_rules) {
+        if (rule.service != service || rule.instance != instance) {
+            continue;
         }
-        // Forget subscriptions (re-offer re-subscribes cleanly) and masks
+        // Bump the epoch (stale claims die at re-check) and forget the mask
         // (the re-offered value must post even if it equals the old one:
         // the registry now holds disconnected, not that mask).
-        for (auto it = g_subscribed.begin(); it != g_subscribed.end();) {
-            if (std::get<0>(*it) == service && std::get<1>(*it) == instance) {
-                it = g_subscribed.erase(it);
-            } else {
-                ++it;
-            }
-        }
-        for (const auto& display : displays) {
-            g_lastMask.erase(display);
-        }
-    }
-    for (const auto& display : displays) {
+        g_posts.markDown(rule.display);
         // Mask value is advisory on disconnect (resolve fails closed
         // regardless); 0x1ff states the assumption explicitly.
-        if (a2ui::ports::postReading(g_signalPath, display, 0x1ff, "disconnected") != "ok\n") {
-            fprintf(stderr, "someip_bridge: intake nacked %s disconnect\n", display.c_str());
+        if (a2ui::ports::postReading(g_signalPath, rule.display, 0x1ff, "disconnected",
+                                     kPostTimeoutMs) != "ok\n") {
+            fprintf(stderr, "someip_bridge: intake nacked %s disconnect\n",
+                    rule.display.c_str());
+        }
+    }
+    // Forget subscriptions: a re-offer re-subscribes cleanly.
+    for (auto it = g_subscribed.begin(); it != g_subscribed.end();) {
+        if (std::get<0>(*it) == service && std::get<1>(*it) == instance) {
+            it = g_subscribed.erase(it);
+        } else {
+            ++it;
         }
     }
 }
@@ -168,7 +177,7 @@ int main(int argc, char** argv) {
     // subscribe issued before the offer is lost, so availability (re)drives
     // it, deduped across flaps.
     auto subscribeRules = [&app](uint16_t service, uint16_t instance) {
-        std::lock_guard<std::mutex> lock(g_mutex);
+        std::lock_guard<std::mutex> lock(g_postMutex);
         for (const auto& rule : g_rules) {
             if (rule.service != service || rule.instance != instance) {
                 continue;
@@ -201,13 +210,10 @@ int main(int argc, char** argv) {
         std::thread([refreshMs]() {
             for (;;) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(refreshMs));
-                std::map<std::string, int> snapshot;
-                {
-                    std::lock_guard<std::mutex> lock(g_mutex);
-                    snapshot = g_lastMask;
-                }
-                for (const auto& [display, mask] : snapshot) {
-                    postDelivered(display, mask);
+                // postDelivered re-checks each entry's epoch: a service that
+                // went down after the snapshot neither posts nor commits.
+                for (const auto& entry : g_posts.snapshot()) {
+                    postDelivered(entry.display, entry.mask, entry.epoch);
                 }
             }
         }).detach();

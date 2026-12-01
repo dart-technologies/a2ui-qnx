@@ -117,10 +117,10 @@ not display latency — we claim no FMVSS number.
 
 Attack visual: an OTA prompt offers "Agent 2.0 — all-new UI engine."
 The host shrugs: unknown components fail closed to nothing, known ones
-replay the same 143 versioned vectors, and the verdict log stays
+replay the same 225 tests over versioned vectors, and the verdict log stays
 comparable across the update.
 Mechanism: the automotive catalog is a closed component set
-(`ComponentType`); the pruner, binder, and 143 host+QEMU tests pin
+(`ComponentType`); the pruner, binder, and 225 host+QEMU tests pin
 behavior per type. A model update changes prose, never the decision
 tables — the safety case replays instead of re-certifying from scratch.
 Evidence: `tests/` green on Linux and QEMU (`test_conformance_vectors`,

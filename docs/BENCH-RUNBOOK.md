@@ -17,7 +17,7 @@ source ~/qnx800/qnxsdp-env.sh && which qcc mkifs  # both must resolve
 
 ```sh
 cd qnx && make -f Makefile.qnx && make -f Makefile.qnx tests
-ls test_* | wc -l   # must equal ls ../tests/test_*.cc | wc -l (23)
+ls test_* | wc -l   # must equal ls ../tests/test_*.cc | wc -l (26)
 ```
 
 Zero warnings (`-Werror`). Failures here are build drift between CMake and

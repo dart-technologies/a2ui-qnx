@@ -16,10 +16,17 @@
 // outside int32 range (a raw 0x80000001 id could never parse).
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace a2ui {
 namespace ports {
+
+// SocketCAN id layout, mirrored from <linux/can.h> (which this portable
+// mapper cannot include). can_bridge.cc static_asserts the values.
+inline constexpr uint32_t kCanEffFlag = 0x80000000u;
+inline constexpr uint32_t kCanEffMask = 0x1fffffffu;
+inline constexpr uint32_t kCanSffMask = 0x7ffu;
 
 struct CanRule {
     std::string display;
@@ -41,6 +48,14 @@ bool parseCanRules(const std::string& text, std::vector<CanRule>& rules);
 // Evaluates one frame. True + display/mask when a rule matches.
 bool evalCanFrame(const std::vector<CanRule>& rules, uint32_t id, const uint8_t* data,
                   int len, std::string& display, int& mask);
+
+// Kernel filter specs for one socket: (can_id, can_mask) pairs, one per
+// distinct rule id (duplicates merge: the kernel ORs entries). Empty rules
+// yield no specs: the bridge installs a zero-length CAN_RAW_FILTER, which
+// drops every frame in kernel space instead of waking userland for frames
+// eval would discard.
+std::vector<std::pair<uint32_t, uint32_t>> canFilterSpecs(
+    const std::vector<CanRule>& rules);
 
 }  // namespace ports
 }  // namespace a2ui

@@ -17,7 +17,10 @@ Reply (or `{"error": {"category", "message"}}`):
 
     {"display": ..., "mask": ..., "trustworthy": ..., "source": ...,
      "projection": {...}, "decisions": {id: "ALLOW"|"CONFIRM"|"REFUSE"},
-     "classes": {...}, "removed": [...]}
+     "classes": {...}, "removed": [...], "token": {"id", "tag"}}
+
+(`token` only when the daemon holds a projection registry; see Projection
+admission below.)
 
 Limits: request 64 KiB, reply 256 KiB, identical error shapes on every
 backend (see ports/transaction_server.h). Stream transports frame with u32

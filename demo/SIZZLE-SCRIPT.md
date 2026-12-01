@@ -81,6 +81,6 @@ drivers and OEMs.
 | 12 | Architecture loop (animated data flows) | arch (new) | 6 |
 | 13 | QR close: repo | cta (reuse) | 6 |
 
-Build: `demo/render-sizzle-v3.py` (needs ELEVENLABS_API_KEY for new lines only:
-grid, sowhat, cta, arch, redteam). Outputs `demo/a2ui-qnx-sizzle-v3.mp4`
+Build: `demo/render-sizzle-v4.py` (needs ELEVENLABS_API_KEY for new lines only:
+grid, sowhat, cta, arch, redteam). Outputs `demo/a2ui-qnx-sizzle-v4.mp4`
 (gitignored).

@@ -151,6 +151,33 @@ TEST(masksCappedAt511) {
         rules));
 }
 
+TEST(filterSpecsDedupeAndCoverExtended) {
+    std::vector<ports::CanRule> rules;
+    CHECK(parseCanRules(
+        R"({"rules": [{"display": "a", "id": 416, "byte": 0, "bits": 1, "set": 1, "clear": 0},)"
+        R"({"display": "b", "id": 416, "byte": 1, "bits": 2, "set": 1, "clear": 0},)"
+        R"({"display": "c", "id": 1, "extended": true, "byte": 0, "bits": 1,)"
+        R"( "set": 1, "clear": 0}]})",
+        rules));
+    // Two rules share id 416: one kernel entry (the kernel ORs entries).
+    auto specs = ports::canFilterSpecs(rules);
+    CHECK_EQ(specs.size(), static_cast<std::size_t>(2));
+    CHECK_EQ(specs[0].first, 416u);
+    CHECK_EQ(specs[0].second, 0x7ffu);
+    CHECK_EQ(specs[1].first, 0x80000001u);
+    CHECK_EQ(specs[1].second, 0x80000000u | 0x1fffffffu);
+}
+
+TEST(filterSpecsEmptyMeansDropAll) {
+    // No specs: the bridge installs a zero-length CAN_RAW_FILTER, which the
+    // kernel honors as drop-all (loop-verified on Linux; no filter at all
+    // would deliver everything).
+    std::vector<ports::CanRule> rules;
+    CHECK(ports::canFilterSpecs(rules).empty());
+    CHECK(parseCanRules(R"({"rules": []})", rules));
+    CHECK(ports::canFilterSpecs(rules).empty());
+}
+
 TEST(displayLengthCappedAt64) {
     std::vector<ports::CanRule> rules;
     std::string ok(64, 'a');

@@ -60,7 +60,8 @@ messages.
   `components`, `dataModel`, `root`, `display`). No `snapshot` key: its
   presence rejects (demo loopback is a daemon flag, never a guest right).
 - Reply: u32be length + response JSON (`display`, `mask`, `trustworthy`,
-  `source`, `projection`, `decisions`, `classes`, `removed`) or
+  `source`, `projection`, `decisions`, `classes`, `removed`, optional
+  `token` when the daemon holds a projection registry) or
   `{"error": {"category", "message"}}`.
 - Timeouts (client-side): 250 ms per request; on timeout the renderer treats
   the surface as untrusted (fail closed) and retries on the next signal.

@@ -9,6 +9,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <system_error>
 #include <thread>
 
 namespace a2ui {
@@ -69,7 +70,14 @@ int runTcpServer(const EndpointContext& ctx, int port, AuditSink audit,
             close(conn);  // saturated: refuse, don't spawn
             continue;
         }
-        std::thread(serveFramedConnection, conn, ctx, audit).detach();
+        try {
+            std::thread(serveFramedConnection, conn, ctx, audit).detach();
+        } catch (const std::system_error&) {
+            // Thread exhaustion must refuse one connection, not leak a slot
+            // and an FD permanently.
+            releaseConnection();
+            close(conn);
+        }
     }
     return 0;
 }

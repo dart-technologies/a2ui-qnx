@@ -168,6 +168,15 @@ TEST(clientSnapshotRejectedByDefault) {
           std::string::npos);
 }
 
+TEST(nonStringComponentIsMalformedOnTheWire) {
+    // End-to-end of the projectOne shape check: a non-string component
+    // renders malformed, not integrity/internal-error.
+    Json wire = driveRequest(0x0, true);
+    wire["components"] = Json::array({Json::object({{"id", "root"}, {"component", 7}})});
+    Json error = Json::parse(driveTransaction(wire.dump(), demoCtx()));
+    CHECK_EQ(error["error"]["category"].get<std::string>(), "malformed");
+}
+
 TEST(surfaceOnlyRequestResolvesFromRegistry) {
     SignalRegistry signals;
     signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());

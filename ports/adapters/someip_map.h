@@ -11,6 +11,8 @@
 // service/instance/event and (payload[byte] & bits) != 0, the display's
 // mask becomes `set`, else `clear`. First matching rule wins.
 #include <cstdint>
+#include <map>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -39,6 +41,47 @@ bool parseSomeipRules(const std::string& text, std::vector<SomeipRule>& rules);
 bool evalSomeipEvent(const std::vector<SomeipRule>& rules, uint16_t service, uint16_t instance,
                      uint16_t event, const uint8_t* data, int len, std::string& display,
                      int& mask);
+
+// Per-display posting state for someip_bridge: epoch + last committed mask.
+// Pure logic (no sockets, no vsomeip, internally locked): host-testable.
+// The epoch defeats delivered-after-disconnected: a service going down bumps
+// the epoch and forgets the mask, so an in-flight event or refresh tick from
+// before the outage can neither post nor resurrect the reading. Displays
+// come from the bridge's rule table, so entries stay bounded by rule count.
+class DisplayPostState {
+  public:
+    struct Claim {
+        uint64_t epoch = 0;
+        bool changed = false;  // mask differs from the last committed one
+        bool known = false;    // a mask was ever committed for this display
+    };
+    struct Snapshot {
+        std::string display;
+        int mask = 0;
+        uint64_t epoch = 0;
+    };
+
+    // Claim the right to post (display, mask): captures the current epoch
+    // and whether the mask changed. Never blocks.
+    Claim claim(const std::string& display, int mask);
+    // Current epoch, for the re-check under the bridge's post mutex.
+    uint64_t epoch(const std::string& display) const;
+    // Commit after a successful post; ignored when the epoch moved.
+    void commit(const std::string& display, uint64_t epoch, int mask);
+    // Service down: bump the epoch, forget the mask.
+    void markDown(const std::string& display);
+    // Refresh snapshot: one entry per display with a committed mask.
+    std::vector<Snapshot> snapshot() const;
+
+  private:
+    struct Entry {
+        uint64_t epoch = 0;
+        bool known = false;
+        int mask = 0;
+    };
+    mutable std::mutex mutex_;
+    std::map<std::string, Entry> entries_;
+};
 
 }  // namespace ports
 }  // namespace a2ui

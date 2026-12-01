@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 #include "can_map.h"
 
+#include <algorithm>
+
 #include "bounded_json.h"
 
 namespace a2ui {
@@ -97,6 +99,20 @@ bool parseCanRulesInner(const std::string& text, std::vector<CanRule>& rules) {
 }
 
 }  // namespace
+
+std::vector<std::pair<uint32_t, uint32_t>> canFilterSpecs(
+    const std::vector<CanRule>& rules) {
+    std::vector<std::pair<uint32_t, uint32_t>> specs;
+    for (const CanRule& rule : rules) {
+        uint32_t mask = (rule.id & kCanEffFlag) != 0 ? (kCanEffFlag | kCanEffMask)
+                                                     : kCanSffMask;
+        std::pair<uint32_t, uint32_t> spec{rule.id, mask};
+        if (std::find(specs.begin(), specs.end(), spec) == specs.end()) {
+            specs.push_back(spec);
+        }
+    }
+    return specs;
+}
 
 bool evalCanFrame(const std::vector<CanRule>& rules, uint32_t id, const uint8_t* data,
                   int len, std::string& display, int& mask) {

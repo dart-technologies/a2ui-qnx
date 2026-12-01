@@ -84,10 +84,13 @@ std::string VerdictLog::formatLine(const std::string& requestText, const std::st
         }
         // Replies legitimately run to 256 KiB / tens of thousands of nodes;
         // parsing them under request limits would degrade valid verdicts.
+        // maxKeysPerObject covers a flat decisions object at the projection
+        // cap (1000 components) with headroom, inside the node budget.
         a2ui::JsonLimits replyLimits;
         replyLimits.maxBytes = a2ui::kMaxReplyBytes;
         replyLimits.maxNodes = 32768;
         replyLimits.maxStringBytes = 65536;
+        replyLimits.maxKeysPerObject = 2048;
         a2ui::Json reply = a2ui::BoundedJsonParser::parse(replyText, replyLimits);
         a2ui::Json line = a2ui::Json::object();
         line["tMonoNs"] = steadyNs();

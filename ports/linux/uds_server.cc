@@ -9,6 +9,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+#include <system_error>
 #include <thread>
 
 #include "serve_transaction.h"
@@ -78,7 +79,14 @@ int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, Audi
             close(conn);  // saturated: refuse, don't spawn
             continue;
         }
-        std::thread(serveFramedConnection, conn, ctx, audit).detach();
+        try {
+            std::thread(serveFramedConnection, conn, ctx, audit).detach();
+        } catch (const std::system_error&) {
+            // Thread exhaustion must refuse one connection, not leak a slot
+            // and an FD permanently.
+            releaseConnection();
+            close(conn);
+        }
     }
     return 0;
 }

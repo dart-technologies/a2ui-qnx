@@ -182,7 +182,16 @@ Component Surface::projectOne(const std::string& id, const Json& props,
     }
     ++expanded;
 
-    std::string typeName = props.value("component", "");
+    // Explicit shape check (parity with MessageProcessor::checkComponent):
+    // props.value("component", "") would throw a bare nlohmann type_error
+    // on non-string values, miscategorized downstream as integrity.
+    auto typeIt = props.find("component");
+    if (typeIt != props.end() && !typeIt->is_string()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "component " + id + " has non-string type " +
+                                    typeIt->dump());
+    }
+    std::string typeName = typeIt != props.end() ? typeIt->get<std::string>() : "";
     std::optional<ComponentType> type = fromCatalogName(typeName);
     if (!type.has_value()) {
         throw ProtocolException(ProtocolCategory::Catalog,

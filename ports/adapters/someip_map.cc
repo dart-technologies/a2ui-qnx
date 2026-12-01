@@ -108,6 +108,50 @@ bool parseSomeipRulesInner(const std::string& text, std::vector<SomeipRule>& rul
 
 }  // namespace
 
+DisplayPostState::Claim DisplayPostState::claim(const std::string& display, int mask) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    Entry& entry = entries_[display];
+    Claim out;
+    out.epoch = entry.epoch;
+    out.known = entry.known;
+    out.changed = !entry.known || entry.mask != mask;
+    return out;
+}
+
+uint64_t DisplayPostState::epoch(const std::string& display) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto it = entries_.find(display);
+    return it == entries_.end() ? 0 : it->second.epoch;
+}
+
+void DisplayPostState::commit(const std::string& display, uint64_t epoch, int mask) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto it = entries_.find(display);
+    if (it == entries_.end() || it->second.epoch != epoch) {
+        return;  // service went down mid-post: never resurrect the reading
+    }
+    it->second.known = true;
+    it->second.mask = mask;
+}
+
+void DisplayPostState::markDown(const std::string& display) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    Entry& entry = entries_[display];
+    ++entry.epoch;
+    entry.known = false;
+}
+
+std::vector<DisplayPostState::Snapshot> DisplayPostState::snapshot() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::vector<Snapshot> out;
+    for (const auto& [display, entry] : entries_) {
+        if (entry.known) {
+            out.push_back(Snapshot{display, entry.mask, entry.epoch});
+        }
+    }
+    return out;
+}
+
 bool evalSomeipEvent(const std::vector<SomeipRule>& rules, uint16_t service, uint16_t instance,
                      uint16_t event, const uint8_t* data, int len, std::string& display,
                      int& mask) {

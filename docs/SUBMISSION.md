@@ -32,7 +32,7 @@ DEMO.
 Under the hood is a port of Dart's working AAOS A2UI policy layer to
 portable C++17 with zero QNX headers in `core/`, fronted by two thin
 QNX-native seams: a channel server (`name_attach` + `MsgReceive`/`MsgReply`)
-and a resource-manager frontend (`/dev/a2ui`). The same 143 tests replay the
+and a resource-manager frontend (`/dev/a2ui`). The same 225 tests replay the
 same vendored vectors on the Linux host and on QEMU, and a boot-time jitter
 probe floods the engine with ~19k mixed transactions while a SCHED_FIFO
 watchdog holds 100Hz with 0 missed 5ms deadlines on QEMU TCG.
@@ -48,9 +48,10 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
   --test-dir build` (GCC/Clang, Python 3 + PyYAML for the vector export).
 - Target build: `source ~/qnx800/qnxsdp-env.sh && cd qnx && make -f
   Makefile.qnx tests` (the Makefile assumes `qnx/` as cwd; `tests` is
-  required, not optional — `mkifs` fails when the 13 suite binaries are
+  required, not optional — `mkifs` fails when the 24 suite binaries are
   absent, e.g. right after `make clean`).
-- Image: `mkifs images/x86_64-qemu.bld images/x86_64-qemu.ifs`; boot:
+- Image: `make -f qnx/Makefile.qnx image` (renders `images/x86_64-qemu.bld`
+  from the template with a fresh demo salt, then `mkifs`); boot:
   `qemu-system-x86_64 -cpu max -smp 1 -m 2048 -display none -kernel
   images/x86_64-qemu.ifs -serial file:boot.log`. The four-beat demo plus the
   jitter probe run at boot; the transcript is `demo/transcript.txt` verbatim
@@ -85,7 +86,7 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
 
 - [ ] Flip this repo to public (Settings → Change visibility) and confirm the
   Apache-2.0 license shows in About.
-- [ ] Upload `demo/a2ui-qnx-sizzle-v3.mp4` (136.6 s) to YouTube as public;
+- [ ] Upload `demo/a2ui-qnx-sizzle-v4.mp4` (163.4 s) to YouTube as public;
   paste the link (video must stay up through judging, end of Jan 2027).
 - [ ] Submit the Devpost form with the text above + category + links.
 - [ ] Keep the repo + video available, free of charge, until judging ends.

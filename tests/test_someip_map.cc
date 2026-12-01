@@ -2,6 +2,7 @@
 // Contract tests for the SOME/IP rule table: parse validation and eval.
 #include <cstdint>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "a2ui_test.h"
@@ -125,6 +126,76 @@ TEST(displayLengthCappedAt64) {
             R"(", "service": 1, "instance": 1, "eventgroup": 1,)"
             R"( "event": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0}]})",
         rules));
+}
+
+TEST(postStateSuppressesRepeats) {
+    ports::DisplayPostState state;
+    ports::DisplayPostState::Claim first = state.claim("driver", 5);
+    CHECK(first.changed);
+    CHECK(!first.known);
+    CHECK_EQ(first.epoch, 0ULL);
+    state.commit("driver", first.epoch, 5);
+    ports::DisplayPostState::Claim repeat = state.claim("driver", 5);
+    CHECK(!repeat.changed);
+    CHECK(repeat.known);
+    CHECK(state.claim("driver", 6).changed);
+}
+
+TEST(postStateDownDefeatsStaleCommits) {
+    // The delivered-after-disconnected race: a claim from before the outage
+    // must neither post (bridge re-checks the epoch) nor commit.
+    ports::DisplayPostState state;
+    state.commit("driver", state.claim("driver", 5).epoch, 5);
+    uint64_t beforeDown = state.epoch("driver");
+    state.markDown("driver");
+    CHECK_EQ(state.epoch("driver"), beforeDown + 1);
+    state.commit("driver", beforeDown, 5);  // stale: ignored
+    ports::DisplayPostState::Claim after = state.claim("driver", 5);
+    CHECK(!after.known);
+    CHECK(after.changed);  // re-offered value posts even if equal
+    CHECK(state.snapshot().empty());
+}
+
+TEST(postStateSnapshotCoversKnownOnly) {
+    ports::DisplayPostState state;
+    state.commit("a", state.claim("a", 1).epoch, 1);
+    state.commit("b", state.claim("b", 2).epoch, 2);
+    state.markDown("a");
+    auto snapshot = state.snapshot();
+    CHECK_EQ(snapshot.size(), static_cast<std::size_t>(1));
+    if (!snapshot.empty()) {
+        CHECK_EQ(snapshot[0].display, "b");
+        CHECK_EQ(snapshot[0].mask, 2);
+        CHECK_EQ(snapshot[0].epoch, state.epoch("b"));
+    }
+}
+
+TEST(postStateConcurrentHammer) {
+    // Event callbacks, availability flaps, and the refresh tick share one
+    // state: hammer all five methods, then require internal consistency.
+    ports::DisplayPostState state;
+    std::vector<std::thread> threads;
+    for (int t = 0; t < 4; ++t) {
+        threads.emplace_back([&state, t]() {
+            std::string display = "d" + std::to_string(t);
+            for (int i = 0; i < 500; ++i) {
+                auto claim = state.claim(display, i);
+                if (i % 7 == 0) {
+                    state.markDown(display);
+                } else if (claim.changed) {
+                    state.commit(display, claim.epoch, i);
+                }
+                state.epoch(display);
+                state.snapshot();
+            }
+        });
+    }
+    for (auto& thread : threads) {
+        thread.join();
+    }
+    for (const auto& entry : state.snapshot()) {
+        CHECK_EQ(entry.epoch, state.epoch(entry.display));
+    }
 }
 
 A2UI_TEST_MAIN()

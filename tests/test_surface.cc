@@ -145,6 +145,15 @@ TEST(misshapenChildrenAreMalformed) {
                           ProtocolCategory::Malformed);
 }
 
+TEST(nonStringComponentIsMalformed) {
+    // A present-but-non-string "component" rejects as Malformed (wire
+    // shape), not a bare type_error the seam would call integrity.
+    Surface surface("s", "automotive");
+    surface.putComponent("root", propsWith({{"id", "root"}, {"component", Json(7)}}));
+    CHECK_THROWS_CATEGORY(surface.project("root"), ProtocolException,
+                          ProtocolCategory::Malformed);
+}
+
 TEST(nullIntermediateReadsNull) {
     // A null intermediate holds no values below it: same answer as a
     // missing key (writeDataModel replaces nulls with objects, so read

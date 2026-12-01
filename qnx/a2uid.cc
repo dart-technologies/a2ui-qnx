@@ -26,6 +26,14 @@ struct ResmgrArgs {
     a2ui_qnx::VerdictLog* log = nullptr;
 };
 
+// Static for the detached resmgr thread: main's frame must not own anything
+// the thread touches. An early channel failure exits main while resmgr may
+// still run; stack-owned args/context/registries would dangle.
+ResmgrArgs& resmgrArgs() {
+    static ResmgrArgs args;
+    return args;
+}
+
 void* resmgrThread(void* arg) {
     auto* args = static_cast<ResmgrArgs*>(arg);
     return reinterpret_cast<void*>(
@@ -69,7 +77,8 @@ int main(int argc, char** argv) {
         printf("a2uid: DEMO MODE: trusting client snapshots (--demo-allow-client-snapshot)\n");
         fflush(stdout);
     }
-    std::unique_ptr<a2ui_qnx::VerdictLog> log;
+    // Static with the registries above: the resmgr thread's g_log points here.
+    static std::unique_ptr<a2ui_qnx::VerdictLog> log;
     if (!verdictPath.empty()) {
         try {
             log = std::make_unique<a2ui_qnx::VerdictLog>(verdictPath);
@@ -80,7 +89,9 @@ int main(int argc, char** argv) {
         printf("a2uid: verdict log at %s\n", verdictPath.c_str());
         fflush(stdout);
     }
-    a2ui::SignalRegistry registry;
+    // Static: the detached resmgr thread reaches all of these through its
+    // context copy, so main's frame must not own them (see resmgrArgs).
+    static a2ui::SignalRegistry registry;
     // No /dev/urandom in minimal images: the salt is operator-fed (the QEMU
     // image template injects a fresh one per assembly; production feeds
     // per-boot entropy from the hypervisor/BSP).
@@ -89,12 +100,15 @@ int main(int argc, char** argv) {
         fprintf(stderr, "a2uid: --salt HEX16 is required (no local entropy)\n");
         return 1;
     }
-    a2ui::ProjectionRegistry projections(salt);
+    static a2ui::ProjectionRegistry projections(salt);
     a2ui::EndpointContext ctx;
     ctx.allowClientSnapshot = demoSnapshot;
     ctx.signals = &registry;
     ctx.registry = &projections;
-    ResmgrArgs args{ctx, signalPath, log.get()};
+    ResmgrArgs& args = resmgrArgs();
+    args.ctx = ctx;
+    args.signalPath = signalPath;
+    args.log = log.get();
     pthread_t resmgr;
     if (pthread_create(&resmgr, nullptr, resmgrThread, &args) != 0) {
         perror("a2uid: pthread_create(resmgr)");

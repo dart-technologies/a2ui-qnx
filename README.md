@@ -17,18 +17,21 @@ vendors the upstream JSON/YAML artifacts byte-for-byte at the pinned commit.
 
 ```
 core/      portable C++17: surface validation, pruner, policy, protocol encode
+ports/     daemon seams: framing, UDS/TCP servers, signal intake, adapters
 qnx/       thin QNX adapter: channel server + resource-manager frontend
 vectors/   vendored upstream artifacts (schemas, conformance, scenarios)
 tests/     C++ harness replaying the vendored vectors (host + QEMU)
 images/    mkifs buildfile + QEMU launch for the demo
+schemas/   JSON Schemas for rule tables and wire shapes (CI-validated)
+scripts/   gates (mutation, conformance, rules) + QNX test driver
 codelab/   tutorial: the port, step by step
 ```
 
 ## Status
 
-Submission-ready: `core/` ports all 16 policy/protocol/model files (zero
-QNX headers, enforced by test); `qnx/` serves them over channel IPC and
-`/dev/a2ui` with byte-identical verdicts; 107 tests green on Linux and QEMU;
-99-second demo video (`demo/render-video.py`); final codelab (`codelab/`) and
+Submission-ready: `core/` ports the policy/protocol/model engine (23 modules,
+zero QNX headers, enforced by test); `qnx/` serves it over channel IPC and
+`/dev/a2ui` with byte-identical verdicts; 225 tests green on Linux and QEMU;
+163-second demo video (`demo/render-video.py`); final codelab (`codelab/`) and
 submission package (`docs/SUBMISSION.md`, `docs/CATEGORY-STRATEGY.md`).
 Sprint plan: `docs/PRD-A2UI-QNX-HACKATHON.md`. License: Apache-2.0.

@@ -121,17 +121,18 @@ int main(int argc, char** argv) {
     }
     // Kernel-side filter from the rule ids: don't wake on unrelated 100 Hz
     // bus traffic. Extended rules match with the EFF flag bit included.
+    static_assert(a2ui::ports::kCanEffFlag == CAN_EFF_FLAG, "can_map mirrors linux/can.h");
+    static_assert(a2ui::ports::kCanEffMask == CAN_EFF_MASK, "can_map mirrors linux/can.h");
+    static_assert(a2ui::ports::kCanSffMask == CAN_SFF_MASK, "can_map mirrors linux/can.h");
     std::vector<can_filter> filters;
-    for (const auto& rule : rules) {
-        can_filter filter;
-        filter.can_id = rule.id;
-        filter.can_mask = (rule.id & CAN_EFF_FLAG) != 0
-                              ? (CAN_EFF_FLAG | CAN_EFF_MASK)
-                              : CAN_SFF_MASK;
-        filters.push_back(filter);
+    for (const auto& [id, mask] : a2ui::ports::canFilterSpecs(rules)) {
+        filters.push_back(can_filter{id, mask});
     }
-    if (!filters.empty() &&
-        setsockopt(fd, SOL_CAN_RAW, CAN_RAW_FILTER, filters.data(),
+    // Installed unconditionally: with empty rules the zero-length filter
+    // drops every frame in kernel space (verified on 6.8: NULL/0 receives
+    // nothing, while no filter at all would wake userland on all traffic).
+    if (setsockopt(fd, SOL_CAN_RAW, CAN_RAW_FILTER,
+                   filters.empty() ? nullptr : filters.data(),
                    static_cast<socklen_t>(filters.size() * sizeof(can_filter))) != 0) {
         perror("can_bridge: CAN_RAW_FILTER");
         close(fd);
@@ -140,8 +141,10 @@ int main(int argc, char** argv) {
     printf("can_bridge: %s -> %s (%zu rules)\n", iface.c_str(), signalPath.c_str(),
            rules.size());
     fflush(stdout);
+    // 100 ms bound: a wedged intake stalls one poll iteration, not the bus.
     auto postLive = [&](const std::string& display, int mask) {
-        if (a2ui::ports::postReading(signalPath, display, mask, "delivered") != "ok\n") {
+        if (a2ui::ports::postReading(signalPath, display, mask, "delivered",
+                                     /*timeoutMs=*/100) != "ok\n") {
             fprintf(stderr, "can_bridge: intake nacked %s mask %d\n", display.c_str(), mask);
             return false;
         }

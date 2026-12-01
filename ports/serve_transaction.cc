@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include <atomic>
+#include <cstring>
 #include <string>
 
 #include "fd_stream.h"
@@ -21,14 +22,19 @@ namespace {
 constexpr int kIdleTimeoutMs = 10000;
 constexpr int kMaxConnections = 32;
 
+// Fixed buffer, filled at install time: the handler runs on a signal stack
+// where touching a std::string is undefined behavior. 256 covers sun_path
+// (107 max; over-long paths refuse before install).
+constexpr std::size_t kUnlinkPathMax = 256;
+char g_unlinkPath[kUnlinkPathMax] = {0};
+
 std::atomic<int> g_liveConnections{0};
-std::string g_unlinkOnShutdown;
 void (*g_oldSigint)(int) = SIG_DFL;
 void (*g_oldSigterm)(int) = SIG_DFL;
 
 void onShutdownSignal(int signum) {
-    if (!g_unlinkOnShutdown.empty()) {
-        unlink(g_unlinkOnShutdown.c_str());
+    if (g_unlinkPath[0] != '\0') {
+        unlink(g_unlinkPath);
     }
     signal(signum, signum == SIGINT ? g_oldSigint : g_oldSigterm);
     raise(signum);
@@ -37,9 +43,22 @@ void onShutdownSignal(int signum) {
 }  // namespace
 
 void installShutdownHandler(const std::string& socketPathToUnlink) {
-    g_unlinkOnShutdown = socketPathToUnlink;
-    g_oldSigint = signal(SIGINT, onShutdownSignal);
-    g_oldSigterm = signal(SIGTERM, onShutdownSignal);
+    std::size_t len = socketPathToUnlink.size();
+    if (len >= kUnlinkPathMax) {
+        len = kUnlinkPathMax - 1;
+    }
+    memcpy(g_unlinkPath, socketPathToUnlink.data(), len);
+    g_unlinkPath[len] = '\0';
+    // Re-arm guard: installing twice must not chain the handler to itself
+    // (re-raise would recurse forever). First install wins.
+    void (*oldInt)(int) = signal(SIGINT, onShutdownSignal);
+    if (oldInt != onShutdownSignal) {
+        g_oldSigint = oldInt;
+    }
+    void (*oldTerm)(int) = signal(SIGTERM, onShutdownSignal);
+    if (oldTerm != onShutdownSignal) {
+        g_oldSigterm = oldTerm;
+    }
 }
 
 bool tryAcquireConnection() {

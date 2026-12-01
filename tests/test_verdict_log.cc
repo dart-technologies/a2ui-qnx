@@ -139,6 +139,24 @@ TEST(largeValidReplyLogsFully) {
     CHECK(line.contains("decisions"));
 }
 
+TEST(flatLargeDecisionsLogFully) {
+    // A flat decisions object past the 256-key request budget still logs
+    // (the reply budget covers the projection cap): no "unparseable".
+    Json reply = Json::object();
+    reply["display"] = "driver";
+    reply["mask"] = 511;
+    Json decisions = Json::object();
+    for (int i = 0; i < 300; ++i) {
+        decisions["action" + std::to_string(i)] = "REFUSE";
+    }
+    reply["decisions"] = decisions;
+    Json line = Json::parse(a2ui_qnx::VerdictLog::formatLine("{}", reply.dump()));
+    CHECK_EQ(line["display"].get<std::string>(), "driver");
+    CHECK_EQ(line["mask"].get<int>(), 511);
+    CHECK(line.contains("decisions"));
+    CHECK_EQ(line["decisions"].size(), static_cast<std::size_t>(300));
+}
+
 TEST(appendsToRealFile) {
     char path[] = "/tmp/a2ui-verdict-test-XXXXXX";
     int fd = mkstemp(path);

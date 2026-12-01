@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dart-technologies.github.io/a2ui-qnx/schemas/can-rules-v1.json",
+  "title": "CAN rule table (can_bridge)",
+  "description": "Maps CAN frames to signal-registry updates. See ports/adapters/can_map.h.",
+  "type": "object",
+  "required": ["rules"],
+  "additionalProperties": false,
+  "properties": {
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["display", "id", "byte", "bits", "set", "clear"],
+        "additionalProperties": false,
+        "properties": {
+          "display": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$", "maxLength": 64},
+          "id": {"type": "integer", "minimum": 0, "maximum": 536870911},
+          "extended": {"type": "boolean"},
+          "byte": {"type": "integer", "minimum": 0, "maximum": 7},
+          "bits": {"type": "integer", "minimum": 1, "maximum": 255},
+          "set": {"type": "integer", "minimum": 0, "maximum": 511},
+          "clear": {"type": "integer", "minimum": 0, "maximum": 511}
+        }
+      }
+    }
+  }
+}

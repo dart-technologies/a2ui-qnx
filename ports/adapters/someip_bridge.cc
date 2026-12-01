@@ -4,25 +4,29 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <chrono>
 #include <map>
 #include <mutex>
 #include <set>
 #include <string>
+#include <thread>
 #include <tuple>
 #include <utility>
 #include <vector>
 
 #include <vsomeip/vsomeip.hpp>
 
-#include "signal_post.h"
+#include "bridge_util.h"
 
 // someip_bridge: vsomeip bring-up adapter. Subscribes to the service events
 // in the rule file (see someip_map.h) and posts registry updates on CHANGE
-// only. Bring-up scaffold: programs replace the rule table with their
-// service catalog; the subscribe/eval/post loop stays.
+// only, plus a periodic refresh (--refresh-ms, default 5 s) so a daemon
+// restart recovers without waiting for the next bus change. Bring-up
+// scaffold: programs replace the rule table with their service catalog;
+// the subscribe/eval/post loop stays.
 //
 //   VSOMEIP_CONFIGURATION=bridge-vsomeip.json someip_bridge
-//       --rules rules.json --signal-dev /tmp/sig.sock
+//       --rules rules.json --signal-dev /tmp/sig.sock [--refresh-ms N]
 namespace {
 
 std::vector<a2ui::ports::SomeipRule> g_rules;
@@ -33,10 +37,21 @@ std::set<std::tuple<uint16_t, uint16_t, uint16_t, uint16_t>> g_subscribed;  // s
 
 void usage(const char* prog) {
     fprintf(stderr,
-            "usage: VSOMEIP_CONFIGURATION=<json> %s --rules PATH --signal-dev PATH\n"
+            "usage: VSOMEIP_CONFIGURATION=<json> %s --rules PATH --signal-dev PATH "
+            "[--refresh-ms N]\n"
             "  --rules PATH: rule-table JSON (see ports/adapters/someip_map.h)\n"
-            "  --signal-dev PATH: signal intake socket\n",
+            "  --signal-dev PATH: signal intake socket\n"
+            "  --refresh-ms N: re-post live readings every N ms (default 5000, 0 disables)\n",
             prog);
+}
+
+void postDelivered(const std::string& display, int mask) {
+    if (a2ui::ports::postReading(g_signalPath, display, mask, "delivered") != "ok\n") {
+        fprintf(stderr, "someip_bridge: intake nacked %s mask %d\n", display.c_str(), mask);
+        return;
+    }
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_lastMask[display] = mask;
 }
 
 void onEvent(const std::shared_ptr<vsomeip::message>& message) {
@@ -59,26 +74,61 @@ void onEvent(const std::shared_ptr<vsomeip::message>& message) {
             return;  // unchanged: suppress the post
         }
     }
-    char update[256];
-    snprintf(update, sizeof(update),
-             R"({"display":"%s","mask":%d,"source":"delivered"})", display.c_str(), mask);
-    if (a2ui::ports::postSignalUpdate(g_signalPath, update) != "ok\n") {
-        fprintf(stderr, "someip_bridge: intake nacked %s mask %d\n", display.c_str(), mask);
-        return;
+    postDelivered(display, mask);
+}
+
+// Runs on the availability callback (any thread): a dead service must not
+// leave a stale delivered reading behind.
+void onServiceDown(uint16_t service, uint16_t instance) {
+    std::vector<std::string> displays;
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        for (const auto& rule : g_rules) {
+            if (rule.service == service && rule.instance == instance) {
+                displays.push_back(rule.display);
+            }
+        }
+        // Forget subscriptions (re-offer re-subscribes cleanly) and masks
+        // (the re-offered value must post even if it equals the old one:
+        // the registry now holds disconnected, not that mask).
+        for (auto it = g_subscribed.begin(); it != g_subscribed.end();) {
+            if (std::get<0>(*it) == service && std::get<1>(*it) == instance) {
+                it = g_subscribed.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        for (const auto& display : displays) {
+            g_lastMask.erase(display);
+        }
     }
-    std::lock_guard<std::mutex> lock(g_mutex);
-    g_lastMask[display] = mask;
+    for (const auto& display : displays) {
+        // Mask value is advisory on disconnect (resolve fails closed
+        // regardless); 0x1ff states the assumption explicitly.
+        if (a2ui::ports::postReading(g_signalPath, display, 0x1ff, "disconnected") != "ok\n") {
+            fprintf(stderr, "someip_bridge: intake nacked %s disconnect\n", display.c_str());
+        }
+    }
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
     std::string rulesPath, signalPath;
+    int refreshMs = 5000;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--rules") == 0 && i + 1 < argc) {
             rulesPath = argv[++i];
         } else if (strcmp(argv[i], "--signal-dev") == 0 && i + 1 < argc) {
             signalPath = argv[++i];
+        } else if (strcmp(argv[i], "--refresh-ms") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long value = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || value < 0 || value > 3600000) {
+                fprintf(stderr, "someip_bridge: --refresh-ms must be 0-3600000\n");
+                return 2;
+            }
+            refreshMs = static_cast<int>(value);
         } else {
             usage(argv[0]);
             return 2;
@@ -140,10 +190,27 @@ int main(int argc, char** argv) {
                 [subscribeRules](uint16_t service, uint16_t instance, bool available) {
                     if (available) {
                         subscribeRules(service, instance);
+                    } else {
+                        onServiceDown(service, instance);
                     }
                 });
         }
         app->register_message_handler(rule.service, rule.instance, rule.event, onEvent);
+    }
+    if (refreshMs > 0) {
+        std::thread([refreshMs]() {
+            for (;;) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(refreshMs));
+                std::map<std::string, int> snapshot;
+                {
+                    std::lock_guard<std::mutex> lock(g_mutex);
+                    snapshot = g_lastMask;
+                }
+                for (const auto& [display, mask] : snapshot) {
+                    postDelivered(display, mask);
+                }
+            }
+        }).detach();
     }
     app->register_state_handler([&app, &requested](vsomeip::state_type_e state) {
         if (state != vsomeip::state_type_e::ST_REGISTERED) {

@@ -9,7 +9,7 @@ namespace ports {
 namespace {
 
 bool validDisplay(const std::string& display) {
-    if (display.empty()) {
+    if (display.empty() || display.size() > 64) {
         return false;
     }
     for (char c : display) {
@@ -22,11 +22,24 @@ bool validDisplay(const std::string& display) {
     return true;
 }
 
+bool noUnknownKeys(const Json& entry) {
+    for (auto it = entry.begin(); it != entry.end(); ++it) {
+        const std::string& key = it.key();
+        if (key != "display" && key != "service" && key != "instance" &&
+            key != "eventgroup" && key != "event" && key != "byte" && key != "bits" &&
+            key != "set" && key != "clear") {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool u16(const Json& entry, const char* key, uint16_t& out) {
     if (!entry.contains(key) || !entry[key].is_number_integer()) {
         return false;
     }
-    int value = entry[key].get<int>();
+    // int64 first: get<int>() silently truncates out-of-range values.
+    int64_t value = entry[key].get<int64_t>();
     if (value < 0 || value > 65535) {
         return false;
     }
@@ -34,21 +47,31 @@ bool u16(const Json& entry, const char* key, uint16_t& out) {
     return true;
 }
 
+bool parseSomeipRulesInner(const std::string& text, std::vector<SomeipRule>& rules);
+
 }  // namespace
 
 bool parseSomeipRules(const std::string& text, std::vector<SomeipRule>& rules) {
-    Json wire;
+    // try/catch-all: is_number_integer does not bound the int range, so a
+    // hostile 9999999999999 would otherwise throw out_of_range instead of
+    // rejecting. Any failure rejects.
     try {
-        wire = BoundedJsonParser::parse(text);
+        return parseSomeipRulesInner(text, rules);
     } catch (const std::exception&) {
         return false;
     }
+}
+
+namespace {
+bool parseSomeipRulesInner(const std::string& text, std::vector<SomeipRule>& rules) {
+    Json wire;
+    wire = BoundedJsonParser::parse(text);
     if (!wire.is_object() || !wire.contains("rules") || !wire["rules"].is_array()) {
         return false;
     }
     std::vector<SomeipRule> parsed;
     for (const Json& entry : wire["rules"]) {
-        if (!entry.is_object() || !entry.contains("display") ||
+        if (!entry.is_object() || !noUnknownKeys(entry) || !entry.contains("display") ||
             !entry["display"].is_string() || !entry.contains("byte") ||
             !entry["byte"].is_number_integer() || !entry.contains("bits") ||
             !entry["bits"].is_number_integer() || !entry.contains("set") ||
@@ -58,24 +81,32 @@ bool parseSomeipRules(const std::string& text, std::vector<SomeipRule>& rules) {
         }
         SomeipRule rule;
         rule.display = entry["display"].get<std::string>();
-        rule.byte = entry["byte"].get<int>();
-        rule.bits = entry["bits"].get<int>();
-        rule.set = entry["set"].get<int>();
-        rule.clear = entry["clear"].get<int>();
+        int64_t byte = entry["byte"].get<int64_t>();
+        int64_t bits = entry["bits"].get<int64_t>();
+        int64_t set = entry["set"].get<int64_t>();
+        int64_t clear = entry["clear"].get<int64_t>();
         if (!validDisplay(rule.display) || !u16(entry, "service", rule.service) ||
             !u16(entry, "instance", rule.instance) || !u16(entry, "eventgroup", rule.eventgroup) ||
             !u16(entry, "event", rule.event)) {
             return false;
         }
-        if (rule.byte < 0 || rule.byte > 7 || rule.bits < 1 || rule.bits > 255 ||
-            rule.set < 0 || rule.clear < 0) {
+        // set/clear cap at 0x1ff: the resolve path masks to 9 bits, so
+        // larger values would silently lose bits at enforce time.
+        if (byte < 0 || byte > 7 || bits < 1 || bits > 255 || set < 0 || set > 511 ||
+            clear < 0 || clear > 511) {
             return false;
         }
+        rule.byte = static_cast<int>(byte);
+        rule.bits = static_cast<int>(bits);
+        rule.set = static_cast<int>(set);
+        rule.clear = static_cast<int>(clear);
         parsed.push_back(rule);
     }
     rules = parsed;
     return true;
 }
+
+}  // namespace
 
 bool evalSomeipEvent(const std::vector<SomeipRule>& rules, uint16_t service, uint16_t instance,
                      uint16_t event, const uint8_t* data, int len, std::string& display,

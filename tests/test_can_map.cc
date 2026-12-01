@@ -22,6 +22,9 @@ TEST(validRulesParse) {
     std::vector<ports::CanRule> rules;
     CHECK(parseCanRules(kRules, rules));
     CHECK_EQ(rules.size(), static_cast<std::size_t>(2));
+    if (rules.empty()) {
+        return;
+    }
     CHECK_EQ(rules[0].display, "driver");
     CHECK_EQ(rules[0].id, 416u);
     CHECK_EQ(rules[0].set, 511);
@@ -59,6 +62,37 @@ TEST(idMismatchAndShortFramePostNothing) {
     CHECK(!ports::evalCanFrame(rules, 416, nullptr, 8, display, mask));
 }
 
+TEST(extendedFlagRidesABool) {
+    // Raw flag ids (0x80000001) cannot pass the bounded parser's int32
+    // range, so EFF is an explicit bool on a 29-bit id.
+    std::vector<ports::CanRule> rules;
+    CHECK(parseCanRules(
+        R"({"rules": [{"display": "d", "id": 1, "extended": true, "byte": 0, "bits": 1,)"
+        R"( "set": 1, "clear": 0}]})",
+        rules));
+    if (rules.empty()) {
+        CHECK(false);
+        return;
+    }
+    CHECK_EQ(rules[0].id, 0x80000001u);
+    CHECK(!parseCanRules(
+        R"({"rules": [{"display": "d", "id": 536870912, "byte": 0, "bits": 1,)"
+        R"( "set": 1, "clear": 0}]})",
+        rules));
+    CHECK(!parseCanRules(
+        R"({"rules": [{"display": "d", "id": 1, "extended": "yes", "byte": 0, "bits": 1,)"
+        R"( "set": 1, "clear": 0}]})",
+        rules));
+}
+
+TEST(hugeIntegersRejectWithoutThrowing) {
+    std::vector<ports::CanRule> rules;
+    CHECK(!parseCanRules(
+        R"({"rules": [{"display": "d", "id": 1, "byte": 9999999999999, "bits": 1,)"
+        R"( "set": 1, "clear": 0}]})",
+        rules));
+}
+
 TEST(firstMatchWins) {
     std::vector<ports::CanRule> rules;
     CHECK(parseCanRules(kRules, rules));
@@ -89,6 +123,45 @@ TEST(badRulesReject) {
         rules));
     CHECK(!parseCanRules(
         R"({"rules": [{"display": "", "id": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0}]})",
+        rules));
+}
+
+TEST(unknownKeysReject) {
+    // A typo'd key must fail loudly, not parse as a weaker rule. (The
+    // optional "extended" bool stays accepted: see extendedFlagRidesABool.)
+    std::vector<ports::CanRule> rules;
+    CHECK(!parseCanRules(
+        R"({"rules": [{"display": "d", "id": 1, "byte": 0, "bits": 1,)"
+        R"( "set": 1, "clear": 0, "comment": "x"}]})",
+        rules));
+}
+
+TEST(masksCappedAt511) {
+    // The resolve path masks to 9 bits; larger values would silently lose
+    // bits at enforce time, so the loader refuses them.
+    std::vector<ports::CanRule> rules;
+    CHECK(!parseCanRules(
+        R"({"rules": [{"display": "d", "id": 1, "byte": 0, "bits": 1, "set": 512, "clear": 0}]})",
+        rules));
+    CHECK(!parseCanRules(
+        R"({"rules": [{"display": "d", "id": 1, "byte": 0, "bits": 1, "set": 1, "clear": 512}]})",
+        rules));
+    CHECK(parseCanRules(
+        R"({"rules": [{"display": "d", "id": 1, "byte": 0, "bits": 1, "set": 511, "clear": 511}]})",
+        rules));
+}
+
+TEST(displayLengthCappedAt64) {
+    std::vector<ports::CanRule> rules;
+    std::string ok(64, 'a');
+    std::string tooLong(65, 'a');
+    CHECK(parseCanRules(
+        R"({"rules": [{"display": ")" + ok +
+            R"(", "id": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0}]})",
+        rules));
+    CHECK(!parseCanRules(
+        R"({"rules": [{"display": ")" + tooLong +
+            R"(", "id": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0}]})",
         rules));
 }
 

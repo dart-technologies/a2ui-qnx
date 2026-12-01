@@ -29,9 +29,10 @@ struct SomeipRule {
     int clear = 0;
 };
 
-// Parses rules JSON. False on any shape error (missing keys, non-integers,
-// id parts outside 0..65535, byte outside 0..7, bits outside 1..255,
-// negative masks, display outside [A-Za-z0-9_-]).
+// Parses rules JSON. False on any shape error (missing or unknown keys,
+// non-integers, id parts outside 0..65535, byte outside 0..7, bits outside
+// 1..255, set/clear outside 0..511, display outside [A-Za-z0-9_-] or longer
+// than 64 chars).
 bool parseSomeipRules(const std::string& text, std::vector<SomeipRule>& rules);
 
 // Evaluates one event payload. True + display/mask when a rule matches.

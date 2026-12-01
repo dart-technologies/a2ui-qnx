@@ -10,6 +10,10 @@
 // (data[byte] & bits) != 0, the display's mask becomes `set`, else `clear`.
 // First matching rule wins; no match (or byte past the frame) posts nothing.
 // Source is always delivered: a live bus frame IS a delivered reading.
+//
+// Extended frames: {"id": <29-bit id>, "extended": true} — the flag bit is
+// a bool, not part of the id, because the bounded parser rejects integers
+// outside int32 range (a raw 0x80000001 id could never parse).
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -26,11 +30,12 @@ struct CanRule {
     int clear = 0;
 };
 
-// Parses rules JSON. False on any shape error (missing keys, non-integers,
-// byte outside 0..7, bits outside 1..255, negative masks, display outside
-// [A-Za-z0-9_-] — displays render into JSON, so the charset is closed).
-// Frame ids compare raw 32-bit: extended frames carry CAN_EFF_FLAG in the
-// id, so EFF rules must include the flag bit.
+// Parses rules JSON. False on any shape error (missing or unknown keys,
+// non-integers, id outside the 29-bit CAN range, byte outside 0..7, bits
+// outside 1..255, set/clear outside 0..511, display outside [A-Za-z0-9_-]
+// or longer than 64 chars — displays render into JSON, so the charset is
+// closed). Frame ids compare raw 32-bit against
+// id | (extended ? CAN_EFF_FLAG : 0).
 bool parseCanRules(const std::string& text, std::vector<CanRule>& rules);
 
 // Evaluates one frame. True + display/mask when a rule matches.

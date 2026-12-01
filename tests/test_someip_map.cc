@@ -23,6 +23,9 @@ TEST(validRulesParse) {
     std::vector<ports::SomeipRule> rules;
     CHECK(parseSomeipRules(kRules, rules));
     CHECK_EQ(rules.size(), static_cast<std::size_t>(1));
+    if (rules.empty()) {
+        return;
+    }
     CHECK_EQ(rules[0].service, 4660u);
     CHECK_EQ(rules[0].event, 32769u);
 }
@@ -59,6 +62,14 @@ TEST(wrongServiceOrShortPayloadPostsNothing) {
     CHECK(!ports::evalSomeipEvent(rules, 4660, 22136, 32769, nullptr, 8, display, mask));
 }
 
+TEST(hugeIntegersRejectWithoutThrowing) {
+    std::vector<ports::SomeipRule> rules;
+    CHECK(!parseSomeipRules(
+        R"({"rules": [{"display": "d", "service": 9999999999999, "instance": 1,)"
+        R"( "eventgroup": 1, "event": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0}]})",
+        rules));
+}
+
 TEST(badRulesReject) {
     std::vector<ports::SomeipRule> rules;
     CHECK(!parseSomeipRules("not json", rules));
@@ -70,6 +81,49 @@ TEST(badRulesReject) {
     CHECK(!parseSomeipRules(
         R"({"rules": [{"display": "d!", "service": 1, "instance": 1, "eventgroup": 1,)"
         R"( "event": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0}]})",
+        rules));
+}
+
+TEST(unknownKeysReject) {
+    // A typo'd key must fail loudly, not parse as a weaker rule.
+    std::vector<ports::SomeipRule> rules;
+    CHECK(!parseSomeipRules(
+        R"({"rules": [{"display": "d", "service": 1, "instance": 1, "eventgroup": 1,)"
+        R"( "event": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0, "comment": "x"}]})",
+        rules));
+}
+
+TEST(masksCappedAt511) {
+    // The resolve path masks to 9 bits; larger values would silently lose
+    // bits at enforce time, so the loader refuses them.
+    std::vector<ports::SomeipRule> rules;
+    CHECK(!parseSomeipRules(
+        R"({"rules": [{"display": "d", "service": 1, "instance": 1, "eventgroup": 1,)"
+        R"( "event": 1, "byte": 0, "bits": 1, "set": 512, "clear": 0}]})",
+        rules));
+    CHECK(!parseSomeipRules(
+        R"({"rules": [{"display": "d", "service": 1, "instance": 1, "eventgroup": 1,)"
+        R"( "event": 1, "byte": 0, "bits": 1, "set": 1, "clear": 512}]})",
+        rules));
+    CHECK(parseSomeipRules(
+        R"({"rules": [{"display": "d", "service": 1, "instance": 1, "eventgroup": 1,)"
+        R"( "event": 1, "byte": 0, "bits": 1, "set": 511, "clear": 511}]})",
+        rules));
+}
+
+TEST(displayLengthCappedAt64) {
+    std::vector<ports::SomeipRule> rules;
+    std::string ok(64, 'a');
+    std::string tooLong(65, 'a');
+    CHECK(parseSomeipRules(
+        R"({"rules": [{"display": ")" + ok +
+            R"(", "service": 1, "instance": 1, "eventgroup": 1,)"
+            R"( "event": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0}]})",
+        rules));
+    CHECK(!parseSomeipRules(
+        R"({"rules": [{"display": ")" + tooLong +
+            R"(", "service": 1, "instance": 1, "eventgroup": 1,)"
+            R"( "event": 1, "byte": 0, "bits": 1, "set": 1, "clear": 0}]})",
         rules));
 }
 

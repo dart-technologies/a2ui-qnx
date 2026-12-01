@@ -5,7 +5,9 @@
 #include <linux/can.h>
 #include <linux/can/raw.h>
 #include <net/if.h>
+#include <poll.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
@@ -17,23 +19,26 @@
 #include <string>
 #include <vector>
 
-#include "signal_post.h"
+#include "bridge_util.h"
 
 // can_bridge: SocketCAN bring-up adapter. Reads frames from a CAN interface,
 // evaluates the rule file (see can_map.h), and posts registry updates on
-// CHANGE only (a 100 Hz frame must not become 100 posts/sec). Bring-up
-// scaffold: programs replace the rule table with their DBC-derived mapping;
-// the socket loop and change suppression stay.
+// CHANGE only (a 100 Hz frame must not become 100 posts/sec), plus a
+// periodic refresh (--refresh-ms, default 5 s) so a daemon restart recovers
+// without waiting for the next bus change. Bring-up scaffold: programs
+// replace the rule table with their DBC-derived mapping; the socket loop,
+// change suppression, and kernel filter stay.
 //
 //   can_bridge --can vcan0 --rules rules.json --signal-dev /tmp/sig.sock
 namespace {
 
 void usage(const char* prog) {
     fprintf(stderr,
-            "usage: %s --can IFACE --rules PATH --signal-dev PATH\n"
+            "usage: %s --can IFACE --rules PATH --signal-dev PATH [--refresh-ms N]\n"
             "  --can IFACE: SocketCAN interface (vcan0 for bring-up)\n"
             "  --rules PATH: rule-table JSON (see ports/adapters/can_map.h)\n"
-            "  --signal-dev PATH: signal intake socket\n",
+            "  --signal-dev PATH: signal intake socket\n"
+            "  --refresh-ms N: re-post live readings every N ms (default 5000, 0 disables)\n",
             prog);
 }
 
@@ -52,6 +57,7 @@ bool readFile(const std::string& path, std::string& out) {
 
 int main(int argc, char** argv) {
     std::string iface, rulesPath, signalPath;
+    int refreshMs = 5000;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--can") == 0 && i + 1 < argc) {
             iface = argv[++i];
@@ -59,6 +65,14 @@ int main(int argc, char** argv) {
             rulesPath = argv[++i];
         } else if (strcmp(argv[i], "--signal-dev") == 0 && i + 1 < argc) {
             signalPath = argv[++i];
+        } else if (strcmp(argv[i], "--refresh-ms") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long value = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || value < 0 || value > 3600000) {
+                fprintf(stderr, "can_bridge: --refresh-ms must be 0-3600000\n");
+                return 2;
+            }
+            refreshMs = static_cast<int>(value);
         } else {
             usage(argv[0]);
             return 2;
@@ -105,12 +119,57 @@ int main(int argc, char** argv) {
         close(fd);
         return 1;
     }
+    // Kernel-side filter from the rule ids: don't wake on unrelated 100 Hz
+    // bus traffic. Extended rules match with the EFF flag bit included.
+    std::vector<can_filter> filters;
+    for (const auto& rule : rules) {
+        can_filter filter;
+        filter.can_id = rule.id;
+        filter.can_mask = (rule.id & CAN_EFF_FLAG) != 0
+                              ? (CAN_EFF_FLAG | CAN_EFF_MASK)
+                              : CAN_SFF_MASK;
+        filters.push_back(filter);
+    }
+    if (!filters.empty() &&
+        setsockopt(fd, SOL_CAN_RAW, CAN_RAW_FILTER, filters.data(),
+                   static_cast<socklen_t>(filters.size() * sizeof(can_filter))) != 0) {
+        perror("can_bridge: CAN_RAW_FILTER");
+        close(fd);
+        return 1;
+    }
     printf("can_bridge: %s -> %s (%zu rules)\n", iface.c_str(), signalPath.c_str(),
            rules.size());
     fflush(stdout);
+    auto postLive = [&](const std::string& display, int mask) {
+        if (a2ui::ports::postReading(signalPath, display, mask, "delivered") != "ok\n") {
+            fprintf(stderr, "can_bridge: intake nacked %s mask %d\n", display.c_str(), mask);
+            return false;
+        }
+        return true;
+    };
     std::map<std::string, int> lastMask;
+    pollfd pfd;
+    pfd.fd = fd;
+    pfd.events = POLLIN;
     can_frame frame;
     for (;;) {
+        pfd.revents = 0;
+        int ready = poll(&pfd, 1, refreshMs > 0 ? refreshMs : -1);
+        if (ready < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            perror("can_bridge: poll");
+            close(fd);
+            return 1;
+        }
+        if (ready == 0) {
+            // Refresh tick: re-post live readings (daemon-restart recovery).
+            for (const auto& [display, mask] : lastMask) {
+                postLive(display, mask);
+            }
+            continue;
+        }
         ssize_t count = read(fd, &frame, sizeof(frame));
         if (count < 0) {
             if (errno == EINTR) {
@@ -133,15 +192,9 @@ int main(int argc, char** argv) {
         if (known != lastMask.end() && known->second == mask) {
             continue;  // unchanged: suppress the post
         }
-        char update[256];
-        snprintf(update, sizeof(update),
-                 R"({"display":"%s","mask":%d,"source":"delivered"})", display.c_str(), mask);
-        std::string ack = a2ui::ports::postSignalUpdate(signalPath, update);
-        if (ack != "ok\n") {
-            fprintf(stderr, "can_bridge: intake nacked %s mask %d\n", display.c_str(), mask);
-            continue;  // keep bridging; the registry keeps its last reading
+        if (postLive(display, mask)) {
+            lastMask[display] = mask;
         }
-        lastMask[display] = mask;
     }
     return 0;
 }

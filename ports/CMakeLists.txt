@@ -3,6 +3,8 @@
 # the Linux UDS drive server + signal intake build here (POSIX sockets, so
 # macOS hosts run the same backend the Linux target ships).
 add_library(a2ui_ports STATIC
+    adapters/bridge_util.cc
+    adapters/bridge_util.h
     adapters/can_map.cc
     adapters/can_map.h
     adapters/someip_map.cc

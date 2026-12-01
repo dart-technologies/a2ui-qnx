@@ -2,6 +2,7 @@
 #include "channel_server.h"
 #include "resmgr_frontend.h"
 
+#include <cstddef>
 #include <memory>
 #include <pthread.h>
 #include <stdint.h>
@@ -45,6 +46,11 @@ void* resmgrThread(void* arg) {
                                                           args->log)));
 }
 
+// Typed 1 MiB caps (plain 1024*1024 trips sign/widening checks in both
+// directions depending on the comparison partner).
+constexpr std::size_t kMaxTableBytes = 1048576;
+constexpr long kMaxMbFlag = 1048576;
+
 std::string readFile(const std::string& path, bool& ok) {
     ok = false;
     FILE* file = fopen(path.c_str(), "rb");
@@ -56,7 +62,7 @@ std::string readFile(const std::string& path, bool& ok) {
     size_t count = 0;
     while ((count = fread(chunk, 1, sizeof(chunk), file)) > 0) {
         text.append(chunk, count);
-        if (text.size() > 1024 * 1024) {
+        if (text.size() > kMaxTableBytes) {
             fclose(file);
             return {};
         }
@@ -105,7 +111,7 @@ int main(int argc, char** argv) {
         } else if (strcmp(argv[i], "--verdict-log-max-mb") == 0 && i + 1 < argc) {
             char* end = nullptr;
             long mb = strtol(argv[++i], &end, 10);
-            if (end == nullptr || *end != '\0' || mb < 0 || mb > 1024 * 1024) {
+            if (end == nullptr || *end != '\0' || mb < 0 || mb > kMaxMbFlag) {
                 fprintf(stderr, "a2uid: --verdict-log-max-mb needs 0-1048576\n");
                 return 2;
             }

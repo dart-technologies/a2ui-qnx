@@ -32,33 +32,9 @@ std::string strOr(const a2ui::Json& obj, const char* key, const char* fallback) 
     return fallback;
 }
 
-}  // namespace
-
-VerdictLog::VerdictLog(const std::string& path, int64_t maxBytes, int keepFiles)
-    : path_(path), maxBytes_(maxBytes), keepFiles_(keepFiles) {
-    if (keepFiles_ < 1) {
-        throw std::runtime_error("verdict log needs keepFiles >= 1");
-    }
-    fd_ = open(path_.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
-    if (fd_ == -1) {
-        throw std::runtime_error(std::string("verdict log open failed: ") + strerror(errno));
-    }
-    // Seed from fstat: reopening a non-empty log must not reset the cap.
-    struct stat info;
-    if (fstat(fd_, &info) == 0 && info.st_size > 0) {
-        size_ = static_cast<int64_t>(info.st_size);
-    }
-}
-
-VerdictLog::~VerdictLog() {
-    if (fd_ != -1) {
-        close(fd_);
-    }
-}
-
 // Copies one backup generation. True when the destination holds the
 // source's bytes; a missing source is not an error (fresh log).
-static bool copyBackup(const std::string& from, const std::string& to) {
+bool copyBackup(const std::string& from, const std::string& to) {
     int inFd = open(from.c_str(), O_RDONLY | O_CLOEXEC);
     if (inFd == -1) {
         return errno == ENOENT;
@@ -110,6 +86,30 @@ static bool copyBackup(const std::string& from, const std::string& to) {
     close(inFd);
     close(outFd);
     return ok;
+}
+
+}  // namespace
+
+VerdictLog::VerdictLog(const std::string& path, int64_t maxBytes, int keepFiles)
+    : path_(path), maxBytes_(maxBytes), keepFiles_(keepFiles) {
+    if (keepFiles_ < 1) {
+        throw std::runtime_error("verdict log needs keepFiles >= 1");
+    }
+    fd_ = open(path_.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
+    if (fd_ == -1) {
+        throw std::runtime_error(std::string("verdict log open failed: ") + strerror(errno));
+    }
+    // Seed from fstat: reopening a non-empty log must not reset the cap.
+    struct stat info;
+    if (fstat(fd_, &info) == 0 && info.st_size > 0) {
+        size_ = static_cast<int64_t>(info.st_size);
+    }
+}
+
+VerdictLog::~VerdictLog() {
+    if (fd_ != -1) {
+        close(fd_);
+    }
 }
 
 void VerdictLog::rotateLocked() {

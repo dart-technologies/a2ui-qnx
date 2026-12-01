@@ -9,3 +9,6 @@
 # structs), easily-swappable-parameters (would demand API redesign).
 Checks: '-*,bugprone-*,clang-analyzer-*,misc-*,-misc-include-cleaner,-misc-no-recursion,-misc-const-correctness,-misc-non-private-member-variables-in-classes,-bugprone-easily-swappable-parameters'
 WarningsAsErrors: '*'
+# Only our own headers: without this, third-party (nlohmann) and system
+# headers drown the run (observed: 500k+ findings on CI).
+HeaderFilterRegex: '.*/(core|ports)/.*'

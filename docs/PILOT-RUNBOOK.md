@@ -70,6 +70,12 @@ lines carry `admit` (`allow` | `unsigned-projection` |
 that never parses degrades the known fields to `?`/`-1` rather than
 dropping the line (see `ports/verdict_log.cc`).
 
+Rotation: past `--verdict-log-max-mb` (default 8) the backups shift by
+copy (`PATH.1` newest, `PATH.(keep-1)` falls off; `--verdict-log-keep`,
+default 3 files total) and the live file truncates in place, so its
+inode is stable across rotations. Rotation never drops the line being
+written; only an unwritable disk does.
+
 Keep logs for the soak; they are the replay input for any disputed verdict.
 
 ## 5. Security & compliance notes

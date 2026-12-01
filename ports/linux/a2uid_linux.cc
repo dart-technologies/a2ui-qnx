@@ -32,6 +32,8 @@ void usage(const char* prog) {
             "  --socket PATH: drive seam (default /tmp/a2ui.sock)\n"
             "  --signal-dev PATH: trusted signal intake (default /tmp/a2ui_signals.sock)\n"
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
+            "  --verdict-log-max-mb N: rotate each N MiB (default 8, 0 disables)\n"
+            "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --demo-tcp PORT: also serve framed drive on 127.0.0.1:PORT (demo only)\n"
             "  --salt HEX16: projection-registry salt (default: /dev/urandom)\n",
@@ -48,6 +50,8 @@ int main(int argc, char** argv) {
     std::string socketPath = "/tmp/a2ui.sock";
     std::string signalPath = "/tmp/a2ui_signals.sock";
     std::string verdictPath;
+    int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
+    int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
     std::string saltHex;
     int demoTcpPort = 0;
     for (int i = 1; i < argc; ++i) {
@@ -59,6 +63,22 @@ int main(int argc, char** argv) {
             signalPath = argv[++i];
         } else if (strcmp(argv[i], "--verdict-log") == 0 && i + 1 < argc) {
             verdictPath = argv[++i];
+        } else if (strcmp(argv[i], "--verdict-log-max-mb") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long mb = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || mb < 0 || mb > 1024 * 1024) {
+                fprintf(stderr, "a2uid: --verdict-log-max-mb needs 0-1048576\n");
+                return 2;
+            }
+            verdictMaxBytes = static_cast<int64_t>(mb) * 1024 * 1024;
+        } else if (strcmp(argv[i], "--verdict-log-keep") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long keep = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || keep < 1 || keep > 1000) {
+                fprintf(stderr, "a2uid: --verdict-log-keep needs 1-1000\n");
+                return 2;
+            }
+            verdictKeep = static_cast<int>(keep);
         } else if (strcmp(argv[i], "--demo-tcp") == 0 && i + 1 < argc) {
             // Strict: atoi("abc") == 0 would silently disable the seam.
             char* end = nullptr;
@@ -82,7 +102,8 @@ int main(int argc, char** argv) {
     std::unique_ptr<a2ui_qnx::VerdictLog> log;
     if (!verdictPath.empty()) {
         try {
-            log = std::make_unique<a2ui_qnx::VerdictLog>(verdictPath);
+            log = std::make_unique<a2ui_qnx::VerdictLog>(verdictPath, verdictMaxBytes,
+                                                         verdictKeep);
         } catch (const std::exception& e) {
             fprintf(stderr, "a2uid: %s\n", e.what());
             return 1;

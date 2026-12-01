@@ -6,6 +6,7 @@
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "endpoint.h"
@@ -48,6 +49,8 @@ void usage(const char* prog) {
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --signal-dev PATH: trusted signal device (default /dev/a2ui_signals)\n"
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
+            "  --verdict-log-max-mb N: rotate each N MiB (default 8, 0 disables)\n"
+            "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
             "  --salt HEX16: projection-registry salt (required: no urandom here)\n",
             prog);
 }
@@ -58,6 +61,8 @@ int main(int argc, char** argv) {
     bool demoSnapshot = false;
     std::string signalPath = "/dev/a2ui_signals";
     std::string verdictPath;
+    int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
+    int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
     std::string saltHex;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--demo-allow-client-snapshot") == 0) {
@@ -66,6 +71,22 @@ int main(int argc, char** argv) {
             signalPath = argv[++i];
         } else if (strcmp(argv[i], "--verdict-log") == 0 && i + 1 < argc) {
             verdictPath = argv[++i];
+        } else if (strcmp(argv[i], "--verdict-log-max-mb") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long mb = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || mb < 0 || mb > 1024 * 1024) {
+                fprintf(stderr, "a2uid: --verdict-log-max-mb needs 0-1048576\n");
+                return 2;
+            }
+            verdictMaxBytes = static_cast<int64_t>(mb) * 1024 * 1024;
+        } else if (strcmp(argv[i], "--verdict-log-keep") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long keep = strtol(argv[++i], &end, 10);
+            if (end == nullptr || *end != '\0' || keep < 1 || keep > 1000) {
+                fprintf(stderr, "a2uid: --verdict-log-keep needs 1-1000\n");
+                return 2;
+            }
+            verdictKeep = static_cast<int>(keep);
         } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
             saltHex = argv[++i];
         } else {
@@ -81,7 +102,8 @@ int main(int argc, char** argv) {
     static std::unique_ptr<a2ui_qnx::VerdictLog> log;
     if (!verdictPath.empty()) {
         try {
-            log = std::make_unique<a2ui_qnx::VerdictLog>(verdictPath);
+            log = std::make_unique<a2ui_qnx::VerdictLog>(verdictPath, verdictMaxBytes,
+                                                         verdictKeep);
         } catch (const std::exception& e) {
             fprintf(stderr, "a2uid: %s\n", e.what());
             return 1;

@@ -54,6 +54,48 @@ Json driveRequest() {
     return wire;
 }
 
+// Flat files, not mkdtemp dirs: the live verdict log already proves
+// /tmp writes work on every target, while mkdtemp proved fussy on QNX.
+std::string uniquePath(const char* tag) {
+    return "/tmp/a2ui-vlog-" + std::to_string(static_cast<int>(getpid())) + "-" + tag +
+           ".jsonl";
+}
+
+std::string readWhole(const std::string& path) {
+    std::ifstream file(path);
+    std::ostringstream out;
+    out << file.rdbuf();
+    return out.str();
+}
+
+bool exists(const std::string& path) {
+    std::ifstream file(path);
+    return file.good();
+}
+
+int lineCount(const std::string& path) {
+    std::ifstream file(path);
+    std::string line;
+    int count = 0;
+    while (std::getline(file, line)) {
+        ++count;
+    }
+    return count;
+}
+
+std::string invokeRequest(int n) {
+    Json wire = Json::object();
+    wire["op"] = "invoke";
+    wire["action"] = "act" + std::to_string(n);
+    wire["display"] = "driver";
+    return wire.dump();
+}
+
+void appendInvoke(a2ui_qnx::VerdictLog& log, int n) {
+    std::string request = invokeRequest(n);
+    log.append(request, driveTransaction(request, demoCtx()));
+}
+
 }  // namespace
 
 TEST(driveLineCarriesVerdictsAndProvenance) {
@@ -155,6 +197,98 @@ TEST(flatLargeDecisionsLogFully) {
     CHECK_EQ(line["mask"].get<int>(), 511);
     CHECK(line.contains("decisions"));
     CHECK_EQ(line["decisions"].size(), static_cast<std::size_t>(300));
+}
+
+TEST(rotationShiftsBackupsAndDropsOldest) {
+    // maxBytes == one line: every append after the first rotates. Six
+    // lines into keep=3 leaves exactly the newest three, newest live.
+    std::string path = uniquePath("rot");
+    std::string first = invokeRequest(0);
+    int64_t oneLine =
+        static_cast<int64_t>(a2ui_qnx::VerdictLog::formatLine(first, driveTransaction(first, demoCtx()))
+                                 .size());
+    {
+        a2ui_qnx::VerdictLog log(path, oneLine, 3);
+        for (int i = 0; i < 6; ++i) {
+            appendInvoke(log, i);
+        }
+    }
+    CHECK_EQ(lineCount(path), 1);
+    CHECK_EQ(lineCount(path + ".1"), 1);
+    CHECK_EQ(lineCount(path + ".2"), 1);
+    CHECK(!exists(path + ".3"));
+    CHECK(readWhole(path).find("\"act5\"") != std::string::npos);
+    CHECK(readWhole(path + ".1").find("\"act4\"") != std::string::npos);
+    CHECK(readWhole(path + ".2").find("\"act3\"") != std::string::npos);
+    std::remove(path.c_str());
+    std::remove((path + ".1").c_str());
+    std::remove((path + ".2").c_str());
+}
+
+TEST(keepOneRestartsLiveFile) {
+    std::string path = uniquePath("keep1");
+    std::string first = invokeRequest(0);
+    int64_t oneLine =
+        static_cast<int64_t>(a2ui_qnx::VerdictLog::formatLine(first, driveTransaction(first, demoCtx()))
+                                 .size());
+    {
+        a2ui_qnx::VerdictLog log(path, oneLine, 1);
+        for (int i = 0; i < 3; ++i) {
+            appendInvoke(log, i);
+        }
+    }
+    CHECK_EQ(lineCount(path), 1);
+    CHECK(readWhole(path).find("\"act2\"") != std::string::npos);
+    CHECK(!exists(path + ".1"));
+    std::remove(path.c_str());
+}
+
+TEST(unboundedWhenMaxBytesZero) {
+    std::string path = uniquePath("unbounded");
+    {
+        a2ui_qnx::VerdictLog log(path, 0, 3);
+        for (int i = 0; i < 5; ++i) {
+            appendInvoke(log, i);
+        }
+    }
+    CHECK_EQ(lineCount(path), 5);
+    CHECK(!exists(path + ".1"));
+    std::remove(path.c_str());
+}
+
+TEST(existingSizeSeedsTheCap) {
+    // Reopening a log that already crossed the cap rotates on the first
+    // append (the pre-existing content moves to path.1 intact).
+    std::string path = uniquePath("seed");
+    std::string first = invokeRequest(0);
+    int64_t oneLine =
+        static_cast<int64_t>(a2ui_qnx::VerdictLog::formatLine(first, driveTransaction(first, demoCtx()))
+                                 .size());
+    {
+        std::ofstream prefill(path);
+        for (int i = 0; i < 3; ++i) {
+            prefill << "{\"seed\":" << i << "}\n";
+        }
+    }
+    {
+        a2ui_qnx::VerdictLog log(path, oneLine, 2);
+        appendInvoke(log, 7);
+    }
+    CHECK_EQ(lineCount(path), 1);
+    CHECK_EQ(lineCount(path + ".1"), 3);
+    CHECK(readWhole(path).find("\"act7\"") != std::string::npos);
+    std::remove(path.c_str());
+    std::remove((path + ".1").c_str());
+}
+
+TEST(badKeepThrows) {
+    bool threw = false;
+    try {
+        a2ui_qnx::VerdictLog log(uniquePath("badkeep"), 1024, 0);
+    } catch (const std::runtime_error&) {
+        threw = true;
+    }
+    CHECK(threw);
 }
 
 TEST(appendsToRealFile) {

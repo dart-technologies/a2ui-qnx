@@ -1,4 +1,4 @@
-# qnx/ — thin QNX adapter (LANDED, week 2 in progress)
+# qnx/ — thin QNX adapter (LANDED)
 
 - Channel server (`channel_server.cc`): `name_attach("a2ui")` +
   `MsgReceive`/`MsgReply` round-trip, 64 KiB cap, pulses ignored.

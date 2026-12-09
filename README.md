@@ -31,7 +31,10 @@ codelab/   tutorial: the port, step by step
 
 Submission-ready: `core/` ports the policy/protocol/model engine (23 modules,
 zero QNX headers, enforced by test); `qnx/` serves it over channel IPC and
-`/dev/a2ui` with byte-identical verdicts; 254 tests green on Linux and QEMU;
+`/dev/a2ui` with byte-identical verdicts; 255 tests green on Linux and QEMU;
 163-second demo video (`demo/render-video.py`); final codelab (`codelab/`) and
 submission package (`docs/SUBMISSION.md`, `docs/CATEGORY-STRATEGY.md`).
+Operators start at the living runbooks: `docs/PILOT-RUNBOOK.md`
+(acceptance, operator profiles), `docs/BENCH-RUNBOOK.md` (build, boot,
+itest), `images/BOOT-NOTES.md` (QNX platform findings).
 Sprint plan: `docs/PRD-A2UI-QNX-HACKATHON.md`. License: Apache-2.0.

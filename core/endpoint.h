@@ -27,7 +27,8 @@
 // "token": {"id", "tag"}} (token only when the daemon holds a registry).
 // Admit request: {"op": "admit", "token": {"id": "<u64>", "tag": "<u64>"},
 // "projection": "<verbatim bytes>"}; admit response:
-// {"admit": "allow"|"unsigned-projection"|"projection-tampered"}.
+// {"admit": "allow"|"unsigned-projection"|"projection-tampered"} plus
+// "superseded-state", but only when enforceAdmitBinding is on.
 // Ids/tags ride as decimal strings: the bounded parser caps wire integers
 // at int32, and JSON numbers lose u64 precision in several languages.
 // Failures throw ProtocolException; seams render them as

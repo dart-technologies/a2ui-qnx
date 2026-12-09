@@ -1,11 +1,13 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 // Contract tests for the JSONL verdict log: line shape for drive/invoke/
 // error transactions, unparseable inputs, and real file appends.
+#include <cerrno>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <string>
 #include <unistd.h>
@@ -309,6 +311,19 @@ TEST(appendsToRealFile) {
     CHECK(Json::parse(first).contains("decisions"));
     CHECK_EQ(Json::parse(second)["error"].get<std::string>(), "malformed");
     std::remove(path);
+}
+
+TEST(mkdtempProbeForBootNotes) {
+    // Platform observation, not an assertion: records how /tmp behaves on
+    // the minimal QNX guest for images/BOOT-NOTES.md. Prints only when
+    // mkdtemp fails; rmdirs on success. Read the line (if any) from the
+    // itest serial log, never from ctest output.
+    char tmpl[] = "/tmp/a2ui-mkdtemp-XXXXXX";
+    if (mkdtemp(tmpl) == nullptr) {
+        std::cout << "mkdtemp errno=" << errno << "\n";
+    } else {
+        rmdir(tmpl);
+    }
 }
 
 A2UI_TEST_MAIN()

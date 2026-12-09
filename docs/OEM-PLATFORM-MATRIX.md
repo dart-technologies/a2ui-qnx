@@ -37,8 +37,10 @@ reported (reputable press), inferred (reference-design fit), unknown.
 
 ## What this scopes (phase 2)
 
-Priority order falls out of the matrix: S2 Linux backend first (GM T2 +
-AGL host/guest validation), S4 portable guest framing second (one core
-for AAOS Kotlin and AGL Qt/C++ SDKs), S1 packaging third, VxWorks shim
-last (interface-only until toolchain access). QNX stays the T1 reference
-backend and is not touched behaviorally.
+Priority order falls out of the matrix; the first two landed: S2 Linux
+backend DONE (`a2uid-linux` daemon, GM T2 + AGL host/guest validation),
+S4 portable guest framing DONE (one core; Python + Qt/C++ SDKs proven,
+Java `a2ui-guest-client` covers AAOS — no Kotlin client ships). Left:
+S1 packaging, then VxWorks shim last (interface-only until toolchain
+access). QNX stays the T1 reference backend and is not touched
+behaviorally.

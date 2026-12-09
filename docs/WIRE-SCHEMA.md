@@ -55,9 +55,10 @@ The display path admits only projections the daemon computed:
   CSPRNG exists); guests never see it.
 - Admit check: the renderer sends `{"op": "admit", "token": {...},
   "projection": "<verbatim bytes>"}` and gets `{"admit": "allow"}` or
-  `{"admit": "unsigned-projection" | "projection-tampered"}`. The bytes
-  must be forwarded verbatim (substring, never re-encoded); any
-  re-serialization fails as tampered.
+  `{"admit": "unsigned-projection" | "projection-tampered"}` — plus
+  `"superseded-state"`, but only when the daemon runs with
+  `--admit-bind-state`. The bytes must be forwarded verbatim (substring,
+  never re-encoded); any re-serialization fails as tampered.
 - Replay binding (`--admit-bind-state`, off by default): tokens file per
   display (one display's churn cannot evict another's), and admission
   also refuses `superseded-state` when a newer token exists for the
@@ -71,8 +72,12 @@ The display path admits only projections the daemon computed:
 Status: daemon-side issuance + `admit` verb shipped, unit-tested, and
 fault-probed on both QNX seams; the AAOS renderer check is phase-2 work.
 Until it lands, forgery refusal is daemon-side only (see PILOT-RUNBOOK §6).
-Known residual: a token replayed with its genuine bytes re-shows an old
-real screen (never a forgery); sessions/nonces are the future fix.
+Known residual: with the flag off (the default), a token replayed with
+its genuine bytes re-shows an old real screen — never a forgery, but
+possibly a stale state. `--admit-bind-state` closes the state-replay
+half (newer issues and uncovered states refuse as `superseded-state`);
+what remains is same-state replay inside the window, for which
+sessions/nonces are the future fix. The tag function stays FNV-1a.
 
 ## Backend parity rule
 

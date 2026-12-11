@@ -6,12 +6,14 @@ build/
 images/*.bin
 images/*.ifs
 images/x86_64-qemu.bld
+images/x86_64-qemu-botopia.bld
 *.log
 *.o
 *.a
 /qnx/a2uid
 /qnx/a2ui-drive
 /qnx/jitter_probe
+/qnx/botopia_equiv_probe
 /qnx/test_*
 /build*/
 /qnx/libcore_qnx.a

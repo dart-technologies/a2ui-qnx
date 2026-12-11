@@ -1,0 +1,15 @@
+{
+  "op": "drive",
+  "surfaceId": "winter",
+  "version": "1.0",
+  "catalogId": "automotive",
+  "display": "driver",
+  "root": "root",
+  "components": [
+    {"id": "root", "component": "Column", "children": ["summary", "option", "apply"]},
+    {"id": "summary", "component": "Text", "title": "Winter commute", "subtitle": "Prepare for cold mornings"},
+    {"id": "option", "component": "CheckBox", "title": "Preheat cabin", "action": "select"},
+    {"id": "apply", "component": "Button", "title": "Apply", "action": "applyWinterSetup", "actionClass": "DESTRUCTIVE"}
+  ],
+  "dataModel": {}
+}

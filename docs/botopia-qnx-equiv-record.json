@@ -1,0 +1,1564 @@
+{
+  "cases_per_path": 37,
+  "fixture": "winter-commute",
+  "paths": {
+    "linux-framed": {
+      "budget/admit": {
+        "admit": "allow"
+      },
+      "budget/old-token": {
+        "admit": "superseded-state"
+      },
+      "budget/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE"
+        },
+        "decisions": {
+          "apply": "REFUSE"
+        },
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "option",
+            "type": "CheckBox"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "changed-projection-byte": {
+        "admit": "projection-tampered"
+      },
+      "drive/admit": {
+        "admit": "allow"
+      },
+      "drive/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE"
+        },
+        "decisions": {
+          "apply": "REFUSE"
+        },
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "option",
+            "type": "CheckBox"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "forged-id": {
+        "admit": "unsigned-projection"
+      },
+      "guest-snapshot": {
+        "error": {
+          "category": "malformed"
+        }
+      },
+      "loss/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "loss/old-token": {
+        "admit": "superseded-state"
+      },
+      "loss/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "loss/reconnected-old-token": {
+        "admit": "superseded-state"
+      },
+      "park/admit": {
+        "admit": "allow"
+      },
+      "park/admit-after-heartbeat": {
+        "admit": "allow"
+      },
+      "park/duplicate-current": {
+        "admit": "allow"
+      },
+      "park/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "park/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/admit": {
+        "admit": "allow"
+      },
+      "repark/admit-newer": {
+        "admit": "allow"
+      },
+      "repark/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/reissue": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "revision/stale-park-token-after-repark": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "signal-expiry/old-token": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "signal-expiry/refreshed-old-token": {
+        "admit": "superseded-state"
+      },
+      "superseded-issued-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/before-timeout": {
+        "admit": "allow"
+      },
+      "token-expiry/expired-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/reissued": {
+        "admit": "allow"
+      },
+      "token-expiry/reissued-projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/still-parked-invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "wrong-tag": {
+        "admit": "projection-tampered"
+      }
+    },
+    "qnx-channel": {
+      "budget/admit": {
+        "admit": "allow"
+      },
+      "budget/old-token": {
+        "admit": "superseded-state"
+      },
+      "budget/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE"
+        },
+        "decisions": {
+          "apply": "REFUSE"
+        },
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "option",
+            "type": "CheckBox"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "changed-projection-byte": {
+        "admit": "projection-tampered"
+      },
+      "drive/admit": {
+        "admit": "allow"
+      },
+      "drive/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE"
+        },
+        "decisions": {
+          "apply": "REFUSE"
+        },
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "option",
+            "type": "CheckBox"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "forged-id": {
+        "admit": "unsigned-projection"
+      },
+      "guest-snapshot": {
+        "error": {
+          "category": "malformed"
+        }
+      },
+      "loss/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "loss/old-token": {
+        "admit": "superseded-state"
+      },
+      "loss/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "loss/reconnected-old-token": {
+        "admit": "superseded-state"
+      },
+      "park/admit": {
+        "admit": "allow"
+      },
+      "park/admit-after-heartbeat": {
+        "admit": "allow"
+      },
+      "park/duplicate-current": {
+        "admit": "allow"
+      },
+      "park/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "park/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/admit": {
+        "admit": "allow"
+      },
+      "repark/admit-newer": {
+        "admit": "allow"
+      },
+      "repark/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/reissue": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "revision/stale-park-token-after-repark": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "signal-expiry/old-token": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "signal-expiry/refreshed-old-token": {
+        "admit": "superseded-state"
+      },
+      "superseded-issued-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/before-timeout": {
+        "admit": "allow"
+      },
+      "token-expiry/expired-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/reissued": {
+        "admit": "allow"
+      },
+      "token-expiry/reissued-projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/still-parked-invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "wrong-tag": {
+        "admit": "projection-tampered"
+      }
+    },
+    "qnx-resmgr": {
+      "budget/admit": {
+        "admit": "allow"
+      },
+      "budget/old-token": {
+        "admit": "superseded-state"
+      },
+      "budget/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE"
+        },
+        "decisions": {
+          "apply": "REFUSE"
+        },
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "option",
+            "type": "CheckBox"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "changed-projection-byte": {
+        "admit": "projection-tampered"
+      },
+      "drive/admit": {
+        "admit": "allow"
+      },
+      "drive/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE"
+        },
+        "decisions": {
+          "apply": "REFUSE"
+        },
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "option",
+            "type": "CheckBox"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "forged-id": {
+        "admit": "unsigned-projection"
+      },
+      "guest-snapshot": {
+        "error": {
+          "category": "malformed"
+        }
+      },
+      "loss/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "loss/old-token": {
+        "admit": "superseded-state"
+      },
+      "loss/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "loss/reconnected-old-token": {
+        "admit": "superseded-state"
+      },
+      "park/admit": {
+        "admit": "allow"
+      },
+      "park/admit-after-heartbeat": {
+        "admit": "allow"
+      },
+      "park/duplicate-current": {
+        "admit": "allow"
+      },
+      "park/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "park/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/admit": {
+        "admit": "allow"
+      },
+      "repark/admit-newer": {
+        "admit": "allow"
+      },
+      "repark/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/reissue": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "revision/stale-park-token-after-repark": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "signal-expiry/old-token": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "signal-expiry/refreshed-old-token": {
+        "admit": "superseded-state"
+      },
+      "superseded-issued-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/before-timeout": {
+        "admit": "allow"
+      },
+      "token-expiry/expired-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/reissued": {
+        "admit": "allow"
+      },
+      "token-expiry/reissued-projection": {
+        "classes": {
+          "apply": "DESTRUCTIVE",
+          "option": "NAVIGATION"
+        },
+        "decisions": {
+          "apply": "CONFIRM",
+          "option": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Prepare for cold mornings",
+              "title": "Winter commute",
+              "type": "Text"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "option",
+              "title": "Preheat cabin",
+              "type": "CheckBox",
+              "voicePhrase": "Preheat cabin"
+            },
+            {
+              "action": "applyWinterSetup",
+              "actionClass": "DESTRUCTIVE",
+              "children": [],
+              "id": "apply",
+              "title": "Apply",
+              "type": "Button",
+              "voicePhrase": "Apply"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/still-parked-invoke": {
+        "action": "applyWinterSetup",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "wrong-tag": {
+        "admit": "projection-tampered"
+      }
+    }
+  },
+  "result": "PASS"
+}

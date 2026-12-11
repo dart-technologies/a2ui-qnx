@@ -1,0 +1,28 @@
+# Minimal, offline BOTOPIA equivalence image. The hackathon IFS is separate.
+[image=0x401000]
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D 8250
+    PATH=/proc/boot:/bin:/sbin:/usr/bin:/usr/sbin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib:/lib/dll procnto-smp-instr
+}
+
+[+script] startup-script = {
+    devc-ser8250 -e &
+    waitfor /dev/ser1 4
+    /proc/boot/a2uid --admit-bind-state --salt @DEMO_SALT@ &
+    waitfor /dev/a2ui 4
+    waitfor /dev/a2ui_signals 4
+    [+session] on -d -t /dev/ser1 /proc/boot/botopia_equiv_probe &
+}
+
+[type=link] /dev/console = /dev/ser1
+libc.so
+libm.so
+libgcc_s.so.1
+libc++.so.2
+libsecpol.so.1
+/usr/lib/ldqnx-64.so.2=ldqnx-64.so.2
+devc-ser8250
+waitfor
+on
+a2uid=qnx/a2uid
+botopia_equiv_probe=qnx/botopia_equiv_probe

@@ -74,6 +74,9 @@ jitter_probe: jitter_probe.cc libcore_qnx.a
 fault_probe: fault_probe.cc
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
 
+botopia_equiv_probe: botopia_equiv_probe.cc
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+
 # test_verdict_log needs the ports include for verdict_log.h (now in libcore).
 test_verdict_log: ../tests/test_verdict_log.cc libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I. -I../tests -o $@ $^
@@ -95,7 +98,7 @@ $(filter-out test_verdict_log test_uds_drive test_signal_intake,$(TEST_BINS)): %
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -f *.o ../core/*.o ../ports/*.o ../ports/adapters/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe fault_probe $(TEST_BINS)
+	rm -f *.o ../core/*.o ../ports/*.o ../ports/adapters/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe fault_probe botopia_equiv_probe $(TEST_BINS)
 
 # Assemble the QEMU image: render the buildfile template with a fresh demo
 # salt from host entropy, export the conformance fixture, run mkifs.
@@ -113,4 +116,11 @@ image: a2uid a2ui-drive jitter_probe fault_probe
 	    '@DEMO_SALT@', secrets.token_hex(8)))"
 	cd .. && mkifs images/x86_64-qemu.bld images/x86_64-qemu.ifs
 
-.PHONY: all tests image clean
+image-botopia: a2uid botopia_equiv_probe
+	python3 -c "import secrets,pathlib; \
+	    p=pathlib.Path('../images/x86_64-qemu-botopia.bld'); \
+	    p.write_text(pathlib.Path('../images/x86_64-qemu-botopia.bld.in').read_text().replace( \
+	    '@DEMO_SALT@', secrets.token_hex(8)))"
+	cd .. && mkifs images/x86_64-qemu-botopia.bld images/x86_64-qemu-botopia.ifs
+
+.PHONY: all tests image image-botopia clean

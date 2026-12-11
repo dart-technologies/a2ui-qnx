@@ -1,0 +1,41 @@
+{
+  "surfaceId": "winter",
+  "display": "driver",
+  "source": "delivered",
+  "initialOptionChecked": false,
+  "steps": [
+    {
+      "step": "park",
+      "mask": 0,
+      "children": ["summary", "option", "apply"],
+      "decisions": {"option": "ALLOW", "apply": "CONFIRM"},
+      "classes": {"option": "NAVIGATION", "apply": "DESTRUCTIVE"},
+      "removed": [],
+      "admit": "allow",
+      "applyEnabled": true,
+      "optionChecked": false,
+      "setOptionChecked": true
+    },
+    {
+      "step": "drive",
+      "mask": 511,
+      "children": ["summary", "apply"],
+      "decisions": {"apply": "REFUSE"},
+      "classes": {"apply": "DESTRUCTIVE"},
+      "removed": [{"id": "option", "type": "CheckBox"}],
+      "admit": "allow",
+      "applyEnabled": false
+    },
+    {
+      "step": "repark",
+      "mask": 0,
+      "children": ["summary", "option", "apply"],
+      "decisions": {"option": "ALLOW", "apply": "CONFIRM"},
+      "classes": {"option": "NAVIGATION", "apply": "DESTRUCTIVE"},
+      "removed": [],
+      "admit": "allow",
+      "applyEnabled": true,
+      "optionChecked": true
+    }
+  ]
+}

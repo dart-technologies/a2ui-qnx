@@ -1,0 +1,13 @@
+{
+  "surfaceId": "winter",
+  "version": "1.0",
+  "catalogId": "automotive",
+  "display": "driver",
+  "root": "root",
+  "components": [
+    {"id": "root", "component": "Column", "children": ["summary", "setup", "apply"]},
+    {"id": "summary", "component": "Text", "title": "Winter commute: seats 22C, defrost on"},
+    {"id": "setup", "component": "CheckBox", "title": "Heated steering wheel"},
+    {"id": "apply", "component": "Button", "title": "Apply winter setup", "action": "applyWinterSetup"}
+  ]
+}

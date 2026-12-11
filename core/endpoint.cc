@@ -382,6 +382,15 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
         request.snapshot.maxItems = optionalInt(snapshot, "maxItems");
         request.snapshot.maxDepth = optionalInt(snapshot, "maxDepth");
         request.snapshot.source = RestrictionsSource::Demo;
+        if (ctx.enforceAdmitBinding && ctx.signals != nullptr) {
+            auto live = ctx.signals->resolve(request.snapshot.display, steadyNs(),
+                                             ctx.allowDemoSignals);
+            const auto& demo = request.snapshot;
+            if (live.sameEffectiveState(
+                    {demo.mask, demo.trustworthy, demo.maxString, demo.maxItems, demo.maxDepth})) {
+                request.stateRevision = live.revision;
+            }
+        }
         return request;
     }
     // Production path: resolve from trusted signals (fail-closed default when

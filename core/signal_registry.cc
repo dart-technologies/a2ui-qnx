@@ -4,23 +4,23 @@
 #include "value_limits.h"
 
 namespace a2ui {
-namespace {
 
-bool sameEffectiveState(const ResolvedSignals& a, const ResolvedSignals& b) {
-    if (a.trustworthy != b.trustworthy || a.mask != b.mask) {
+bool ResolvedSignals::sameEffectiveState(const ResolvedSignals& other) const {
+    if (trustworthy != other.trustworthy) {
         return false;
     }
-    if (!a.trustworthy) {
+    if (!trustworthy) {
         return true;
     }
-    auto limitsA = ValueLimits::from(a.mask, a.maxString, a.maxItems, a.maxDepth);
-    auto limitsB = ValueLimits::from(b.mask, b.maxString, b.maxItems, b.maxDepth);
+    if (mask != other.mask) {
+        return false;
+    }
+    auto limitsA = ValueLimits::from(mask, maxString, maxItems, maxDepth);
+    auto limitsB = ValueLimits::from(other.mask, other.maxString, other.maxItems, other.maxDepth);
     return limitsA.maxStringLength() == limitsB.maxStringLength() &&
            limitsA.maxContentItems() == limitsB.maxContentItems() &&
            limitsA.maxContentDepth() == limitsB.maxContentDepth();
 }
-
-}  // namespace
 
 const char* sourceName(RestrictionsSource source) {
     switch (source) {
@@ -45,8 +45,8 @@ void SignalRegistry::update(const std::string& display, int mask, RestrictionsSo
     for (bool allowDemo : {false, true}) {
         // Compare at update time so a heartbeat after a freshness gap starts
         // a new generation even if nobody resolved the expired reading.
-        if (inserted || !sameEffectiveState(resolveEntry(it->second, nowNs, allowDemo),
-                                             resolveEntry(next, nowNs, allowDemo))) {
+        if (inserted || !resolveEntry(it->second, nowNs, allowDemo)
+                             .sameEffectiveState(resolveEntry(next, nowNs, allowDemo))) {
             nextGeneration_ += 2;
             next.generations[allowDemo] = nextGeneration_;
         } else {

@@ -436,6 +436,35 @@ TEST(boundAdmitUsesEffectiveBudgetAndSuppliedTag) {
     CHECK_EQ(verdict(tag), "superseded-state");
 }
 
+TEST(boundDemoSnapshotMustMatchTrustedState) {
+    SignalRegistry signals;
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 60, 6, 2, nowNs());
+    ProjectionRegistry registry(7);
+    EndpointContext ctx = registryCtx(registry);
+    ctx.signals = &signals;
+    ctx.enforceAdmitBinding = true;
+
+    auto request = driveRequest(0x1ff, true);
+    auto admission = [&] {
+        auto text = driveTransaction(request.dump(), ctx);
+        auto token = Json::parse(text)["token"];
+        return admitJson(token["id"].get<std::string>(), token["tag"].get<std::string>(),
+                         verbatimProjection(text));
+    };
+    auto verdict = [&](const std::string& admit) {
+        return Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>();
+    };
+    // The default snapshot budget matches the explicitly posted limits.
+    auto matching = admission();
+    CHECK_EQ(verdict(matching), "allow");
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 30, 6, 2, nowNs());
+    CHECK_EQ(verdict(matching), "superseded-state");
+    auto mismatched = admission();
+    CHECK_EQ(verdict(mismatched), "superseded-state");
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 60, 6, 2, nowNs());
+    CHECK_EQ(verdict(mismatched), "superseded-state");
+}
+
 TEST(admitRefusesForgedAndTampered) {
     ProjectionRegistry registry(7);
     EndpointContext ctx = registryCtx(registry);

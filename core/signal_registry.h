@@ -39,6 +39,7 @@ struct ResolvedSignals {
     uint64_t revision = 0;
 
     static ResolvedSignals neverDelivered() { return ResolvedSignals(); }
+    bool sameEffectiveState(const ResolvedSignals& other) const;
 };
 
 class SignalRegistry {

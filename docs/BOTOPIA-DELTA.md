@@ -25,4 +25,6 @@ Scope: the `botopia` branches only. The starting commits below are Dart's existi
 
 ## QNX-native equivalence
 
-[QNX #10](https://github.com/dart-technologies/a2ui-qnx/pull/10) added a separate Linode check comparing the winter commute projection, action decisions and refusal outcomes across native QNX channel IPC, `/dev/a2ui`, and Linux framed TCP. The [record](botopia-qnx-equiv-record.json) shows 37 cases passed on each path. Neither the POSIX demo nor the QNX baseline build/boot establishes that equivalence. See the [assurance index](BOTOPIA-ASSURANCE-EVIDENCE.md) for this PR's CI and Outpost results.
+[QNX #10](https://github.com/dart-technologies/a2ui-qnx/pull/10) (merge commit [`72842bd`](https://github.com/dart-technologies/a2ui-qnx/commit/72842bd1d719941cab672686cf114f83bdbde3b7)) added a dedicated QNX test image and a semantic equivalence check for the winter commute fixture. On `dart-qnx-linode`, [all 37 cases passed on each of three paths](botopia-qnx-equiv-record.json): Linux framed TCP, native QNX channel IPC, and native QNX `/dev/a2ui`. The recorded run matched projections, action decisions, and refusal outcomes across all three. Portable Linux CTest passed 31/31; the QNX SDP 8.0 cross-build and `image-botopia` exited 0.
+
+Neither the POSIX demo nor the QNX baseline build/boot establishes that equivalence. See the [assurance index](BOTOPIA-ASSURANCE-EVIDENCE.md) for the separate CI and Outpost results.

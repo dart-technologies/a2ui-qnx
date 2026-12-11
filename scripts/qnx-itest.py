@@ -1,10 +1,10 @@
 # Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 """Interactive QNX test driver: boots the IFS on QEMU with a socket serial,
-syncs with the guest shell, and runs every staged unit suite.
+syncs with the guest shell, and runs selected staged unit suites.
 
-Usage: python3 scripts/qnx-itest.py [path/to/x86_64-qemu.ifs]
+Usage: python3 scripts/qnx-itest.py [path/to/x86_64-qemu.ifs] [--endpoint]
 
-Covers the suites staged in the image (pure core/ports: no sockets). The
+Covers pure core/ports suites. --endpoint also runs /proc/boot/test_endpoint. The
 UDS loopback suites cross-compile but are not staged: AF_UNIX needs
 io-sock + npm modules the minimal image omits (see docs/BENCH-RUNBOOK.md).
 
@@ -14,28 +14,41 @@ between the last open tag and its close is scored; serial lags under TCG,
 so every wait is generous and the shell is synced with bare newlines
 before the first command.
 """
+import argparse
+import os
 import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
-import os
 
-SOCK = '/tmp/qnx-sh.sock'
-IFS = sys.argv[1] if len(sys.argv) > 1 else 'images/x86_64-qemu.ifs'
+parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+parser.add_argument('ifs', nargs='?', default='images/x86_64-qemu.ifs')
+parser.add_argument('--endpoint', action='store_true', help='also run test_endpoint')
+args = parser.parse_args()
 TESTS = ['test_signal_parse', 'test_framing', 'test_can_map',
          'test_someip_map', 'test_projection_registry', 'test_random_salt',
          'test_verdict_log', 'test_signal_registry', 'test_surface',
          'test_bounded_json', 'test_serve_guards', 'test_action_overlay',
          'test_rule_examples /proc/boot/can-example.json'
          ' /proc/boot/someip-example.json']
-try:
-    os.unlink(SOCK)
-except FileNotFoundError:
-    pass
+if args.endpoint:
+    TESTS.append('/proc/boot/test_endpoint')
+
+
+def recv_serial(conn):
+    data = conn.recv(4096)
+    if not data:
+        raise ConnectionError('QEMU serial connection closed')
+    return data
+
+
+sock_dir = tempfile.TemporaryDirectory(prefix='qnx-itest-', dir='/tmp')
+SOCK = os.path.join(sock_dir.name, 'serial.sock')
 qemu = subprocess.Popen(
     ['qemu-system-x86_64', '-cpu', 'max', '-smp', '1', '-display', 'none',
-     '-kernel', IFS, '-serial', f'unix:{SOCK},server,nowait'],
+     '-kernel', args.ifs, '-serial', f'unix:{SOCK},server,nowait'],
     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 c = None
 try:
@@ -48,12 +61,12 @@ try:
     buf = b''
     c.settimeout(240)
     while b'verdict log recorded the run' not in buf:
-        buf += c.recv(4096)
+        buf += recv_serial(c)
     time.sleep(5)  # let the shell settle; serial lags under TCG
     c.settimeout(2)
     try:
-        while c.recv(4096):
-            pass
+        while True:
+            recv_serial(c)
     except socket.timeout:
         pass
     synced = False
@@ -64,7 +77,7 @@ try:
         end = time.time() + 10
         while time.time() < end:
             try:
-                probe += c.recv(4096)
+                probe += recv_serial(c)
             except socket.timeout:
                 continue
             if re.search(br'# $', probe):
@@ -85,7 +98,7 @@ try:
         end = time.time() + 60
         while time.time() < end and buf.count(etag) < 2:
             try:
-                buf += c.recv(4096)
+                buf += recv_serial(c)
             except socket.timeout:
                 continue
         text = buf.decode('utf-8', 'replace')
@@ -98,8 +111,8 @@ try:
     print('QNX-ITEST', 'PASS' if all(v == 'PASS' for v in results.values()) else 'FAIL')
     sys.exit(0 if all(v == 'PASS' for v in results.values()) else 1)
 finally:
-    try:
+    if c is not None:
         c.close()
-    except Exception:
-        pass
     qemu.terminate()
+    qemu.wait()
+    sock_dir.cleanup()

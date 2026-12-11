@@ -1,0 +1,17 @@
+{
+  "op": "drive",
+  "surfaceId": "dice-errand",
+  "version": "1.0",
+  "catalogId": "automotive",
+  "display": "driver",
+  "root": "root",
+  "components": [
+    {"id": "root", "component": "Column", "children": ["summary", "details", "stop", "save", "stores"]},
+    {"id": "summary", "component": "Text", "title": "Arrived: Queens Center", "subtitle": "Ready for your errand"},
+    {"id": "details", "component": "Card", "title": "Target", "subtitle": "Pick up household essentials"},
+    {"id": "stop", "component": "Card", "title": "Add stop", "subtitle": "Target", "action": "select"},
+    {"id": "save", "component": "Card", "title": "Save list", "subtitle": "Paper towels · Laundry detergent", "action": "diceSaveList"},
+    {"id": "stores", "component": "Card", "title": "All stores", "subtitle": "Queens Center", "action": "open"}
+  ],
+  "dataModel": {}
+}

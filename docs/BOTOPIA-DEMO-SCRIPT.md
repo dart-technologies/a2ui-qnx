@@ -1,4 +1,25 @@
-# BOTOPIA demo: winter commute (3 minutes)
+# BOTOPIA demo: DICE errand concierge
+
+**Run DICE:** On AAOS, build and install the Host B debug APK and use
+`python3 scripts/botopia-integrated-transaction.py <out> --scenario dice --a2ui-qnx <qnx-checkout>`
+from the AAOS repo. The verifier starts the portable daemon with `--admit-bind-state` and runs
+the separate operator simulator. No phone, live speech, network model, VHAL permissions or vehicle
+writes are needed. ETA and arrival are simulated; Start trip shows route context, not turn-by-turn
+navigation.
+
+| Beat | Show and explain |
+| --- | --- |
+| Plan (parked) | “I'm at Hudson Yards and need to run an errand at Queens Center.” DICE assembles native route and store rows from bundled errand data and the A2UI catalog; the driver can open store details and add a stop. |
+| Depart | Tap **Start trip**; the proposal changes to “En route” and is admitted again. The operator, not the proposal, supplies the driving signal. |
+| Drive | Only the brief trip summary remains. Show the mask and admit verdict: the Dart Automotive Agent Policy Runtime pruned the same rich proposal before Host B rendered it. |
+| Repark | Show **Arrived: Queens Center** after fresh admission. Open **Target**, add the stop, and save the list with fresh confirmation; all actions are local demo intents. |
+| Assurance | Show the stale-signal and service-loss verdicts and the reduced/withdrawn UI. Dart Continuous Assurance records the trace; this AAOS run uses the portable daemon, not the QNX runtime. Use a separate native equivalence record before claiming DICE parity. |
+
+Portable regression: `ctest --test-dir build -V -R '^(guest_python_interop|safety_signal_sim_timeline)$'`.
+To generate DICE native parity evidence on the SDP outpost, add `--fixture dice-errand` to
+the `scripts/botopia-qnx-equiv.py` command in [Assurance Evidence](BOTOPIA-ASSURANCE-EVIDENCE.md).
+
+## Archived winter regression (3 minutes)
 
 **Before the clock:** Stage the AAOS Host B debug app and `a2uid-linux` with loopback TCP and `--admit-bind-state`, using the [merged integration runbook](https://github.com/dart-technologies/aaos-car-libs/blob/6f98d694e13675271bfcde28eb6072df0fb4a3e4/docs/BOTOPIA-INTEGRATED-TRANSACTION.md). Put Host B and the daemon verdict log side by side. Run the [separate operator simulator](../demo/botopia/README.md) with `--timeline park,drive,park,silence --manual --aaos-uxr`; do not enable guest snapshots. No real vehicle actions or live model are needed.
 

@@ -25,6 +25,7 @@ from a2ui_client import DriveClient, extract_verbatim_projection  # noqa: E402
 
 SIM = os.path.join(HERE, "safety_signal_sim.py")
 FIXTURE = os.path.join(ROOT, "demo", "botopia", "winter-commute.json")
+DICE_VECTORS = os.path.join(ROOT, "vectors", "botopia")
 HEARTBEAT_MS = 150
 STALE_MS = 800
 ACTION = "applyWinterSetup"
@@ -83,9 +84,9 @@ class Sim:
 class Guest:
     """The proposal side: framed TCP, the same fixture every time."""
 
-    def __init__(self, port):
+    def __init__(self, port, fixture=FIXTURE):
         self.client = DriveClient.tcp("127.0.0.1", port)
-        with open(FIXTURE, encoding="utf-8") as handle:
+        with open(fixture, encoding="utf-8") as handle:
             self.fixture = json.load(handle)
 
     def drive(self):
@@ -211,6 +212,68 @@ def run_timeline(daemon, tmp):
                 pass
 
 
+def run_dice(daemon, tmp):
+    sig_sock = f"{tmp}-dice-sig.sock"
+    drive_sock = f"{tmp}-dice.sock"
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
+    with open(os.path.join(DICE_VECTORS, "dice-errand-verdicts.json"), encoding="utf-8") as data:
+        expected = json.load(data)
+    proc = subprocess.Popen([daemon, "--socket", drive_sock, "--signal-dev", sig_sock,
+                             "--demo-tcp", str(port), "--admit-bind-state"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    sim = guest = None
+    try:
+        if not wait_for(drive_sock) or not wait_for(sig_sock):
+            check("dice-daemon-bind", False)
+            return
+        guest = Guest(port, os.path.join(DICE_VECTORS, "dice-errand.json"))
+        action = next(node["action"] for node in guest.fixture["components"]
+                      if node["id"] == expected["invokeId"])
+        sim = Sim(sig_sock, "park,drive,park,silence")
+        latest = None
+        for step in expected["steps"]:
+            name = f"dice-{step['step']}"
+            event = sim.advance()
+            check(name + "-signal", event.get("ack") == "ok\n"
+                  and event.get("mask") == step["mask"], json.dumps(event))
+            if latest is not None:
+                check(name + "-old-token", guest.admit(latest) == "superseded-state")
+            reply = guest.drive()
+            latest = reply["_pair"]
+            check(name + "-reading", (reply["mask"], reply["source"], reply["trustworthy"])
+                  == (step["mask"], expected["source"], True))
+            check(name + "-children", child_ids(reply["projection"]) == step["children"])
+            for key in ("decisions", "classes", "removed"):
+                check(name + "-" + key, reply[key] == step[key], json.dumps(reply[key]))
+            check(name + "-admit", guest.admit(latest) == step["admit"])
+            check(name + "-invoke", guest.client.invoke(action)["decision"]
+                  == step["decisions"].get(expected["invokeId"], "REFUSE"))
+        sim.advance()
+        time.sleep(STALE_MS * 2 / 1000.0)
+        check("dice-silence-old-token", guest.admit(latest) == "superseded-state")
+        lost = guest.drive()
+        check("dice-silence-summary-only", not lost["trustworthy"]
+              and child_ids(lost["projection"]) == ["summary"])
+        check("dice-silence-invoke", guest.client.invoke(action)["decision"] == "REFUSE")
+        sim.finish()
+        sim = None
+    finally:
+        if guest is not None:
+            guest.client.close()
+        if sim is not None:
+            sim.proc.kill()
+            sim.proc.wait(timeout=5)
+        proc.terminate()
+        proc.wait(timeout=10)
+        for path in (drive_sock, sig_sock):
+            try:
+                os.unlink(path)
+            except FileNotFoundError:
+                pass
+
+
 def run_timed(daemon, tmp):
     """Timed mode end to end: phases in order, every step acknowledged."""
     drive_sock, sig_sock = f"{tmp}-t.sock", f"{tmp}-t-sig.sock"
@@ -254,6 +317,7 @@ def main():
                                                            "a2uid-linux")
     tmp = f"/tmp/a2ui-sim-{os.getpid()}"
     run_timeline(daemon, tmp)
+    run_dice(daemon, tmp)
     run_timed(daemon, tmp)
     print(f"{len(FAILURES)} failures" if FAILURES else "ALL PASS")
     return 1 if FAILURES else 0

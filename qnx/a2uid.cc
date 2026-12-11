@@ -87,9 +87,9 @@ void usage(const char* prog) {
             "  --verdict-log-max-mb N: rotate each N MiB (default 8, 0 disables)\n"
             "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
             "  --salt HEX16: projection-registry salt (required: no urandom here)\n"
-            "  --admit-bind-state: refuse tokens superseded by newer issues\n"
-            "                      or stricter display state (default: pure\n"
-            "                      byte-authenticity)\n"
+            "  --admit-bind-state: verify tags and refuse expired tokens or\n"
+            "                      tokens superseded by a newer issue or state\n"
+            "                      revision (default: pure byte-authenticity)\n"
             "  --actions PATH: OEM action-class table (see schemas/\n"
             "                  action-classes-v1.json; bad file refuses start)\n",
             prog);

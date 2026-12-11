@@ -25,14 +25,14 @@ uint64_t ProjectionRegistry::tagFor(uint64_t salt, uint64_t id, std::string_view
 }
 
 ProjectionToken ProjectionRegistry::issue(const std::string& display,
-                                                    std::string_view projection, int mask,
-                                                    bool trustworthy) {
+                                          std::string_view projection,
+                                          std::optional<Binding> binding) {
     std::lock_guard<std::mutex> lock(mutex_);
     ProjectionToken token;
     token.id = ++nextId_;  // 0 stays reserved: default tokens never admit.
     token.tag = tagFor(salt_, token.id, projection);
     Partition& partition = partitions_[display];
-    partition.entries.push_back(Entry{token.id, token.tag, mask, trustworthy});
+    partition.entries.push_back(Entry{token.id, token.tag, binding});
     while (partition.entries.size() > capacity_) {
         partition.entries.pop_front();
     }
@@ -78,25 +78,22 @@ std::optional<std::string> ProjectionRegistry::displayFor(ProjectionToken token)
 }
 
 ProjectionRegistry::Admit ProjectionRegistry::admitBound(ProjectionToken token,
-                                                         std::string_view projection, int curMask,
-                                                         bool curTrustworthy) const {
+                                                         std::string_view projection,
+                                                         Binding current) const {
     std::lock_guard<std::mutex> lock(mutex_);
     const Partition* partition = nullptr;
     const Entry* entry = findEntry(token.id, nullptr, &partition);
     if (entry == nullptr) {
         return Admit::Unsigned;
     }
-    if (entry->tag != tagFor(salt_, token.id, projection)) {
+    if (token.tag != entry->tag || entry->tag != tagFor(salt_, token.id, projection)) {
         return Admit::Tampered;
     }
-    if (token.id < partition->maxIssuedId) {
-        return Admit::Superseded;  // a newer projection exists for this display
-    }
-    // Effective masks: untrusted decides as fully restricted on both sides.
-    int issued = entry->trustworthy ? entry->mask : 0x1ff;
-    int current = curTrustworthy ? curMask : 0x1ff;
-    if ((current & issued) != current) {
-        return Admit::Superseded;  // current state escapes the issuance state
+    if (!entry->binding || token.id < partition->maxIssuedId ||
+        current.revision != entry->binding->revision ||
+        current.timeNs < entry->binding->timeNs ||
+        current.timeNs - entry->binding->timeNs >= kBoundTokenLifetimeNs) {
+        return Admit::Superseded;
     }
     return Admit::Allow;
 }

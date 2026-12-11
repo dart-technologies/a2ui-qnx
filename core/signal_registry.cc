@@ -1,7 +1,26 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 #include "signal_registry.h"
 
+#include "value_limits.h"
+
 namespace a2ui {
+namespace {
+
+bool sameEffectiveState(const ResolvedSignals& a, const ResolvedSignals& b) {
+    if (a.trustworthy != b.trustworthy || a.mask != b.mask) {
+        return false;
+    }
+    if (!a.trustworthy) {
+        return true;
+    }
+    auto limitsA = ValueLimits::from(a.mask, a.maxString, a.maxItems, a.maxDepth);
+    auto limitsB = ValueLimits::from(b.mask, b.maxString, b.maxItems, b.maxDepth);
+    return limitsA.maxStringLength() == limitsB.maxStringLength() &&
+           limitsA.maxContentItems() == limitsB.maxContentItems() &&
+           limitsA.maxContentDepth() == limitsB.maxContentDepth();
+}
+
+}  // namespace
 
 const char* sourceName(RestrictionsSource source) {
     switch (source) {
@@ -21,14 +40,20 @@ void SignalRegistry::update(const std::string& display, int mask, RestrictionsSo
                             int maxString, int maxItems, int maxDepth, int64_t nowNs,
                             int64_t maxStalenessNs) {
     std::lock_guard<std::mutex> lock(mutex_);
-    Entry& entry = entries_[display];
-    entry.mask = mask;
-    entry.source = source;
-    entry.maxString = maxString;
-    entry.maxItems = maxItems;
-    entry.maxDepth = maxDepth;
-    entry.updatedAtNs = nowNs;
-    entry.maxStalenessNs = maxStalenessNs;
+    auto [it, inserted] = entries_.try_emplace(display);
+    Entry next{mask, source, maxString, maxItems, maxDepth, nowNs, maxStalenessNs};
+    for (bool allowDemo : {false, true}) {
+        // Compare at update time so a heartbeat after a freshness gap starts
+        // a new generation even if nobody resolved the expired reading.
+        if (inserted || !sameEffectiveState(resolveEntry(it->second, nowNs, allowDemo),
+                                             resolveEntry(next, nowNs, allowDemo))) {
+            nextGeneration_ += 2;
+            next.generations[allowDemo] = nextGeneration_;
+        } else {
+            next.generations[allowDemo] = it->second.generations[allowDemo];
+        }
+    }
+    it->second = next;
     // Bounded map: evict the stalest-updated display past capacity (O(n),
     // n <= 65, on the intake path only — resolve stays a lookup).
     while (entries_.size() > kSignalRegistryCapacity) {
@@ -39,6 +64,9 @@ void SignalRegistry::update(const std::string& display, int mask, RestrictionsSo
             }
         }
         entries_.erase(stalest);
+        // A missing display cannot regain a pre-eviction revision.
+        nextGeneration_ += 2;
+        missingGeneration_ = nextGeneration_;
     }
 }
 
@@ -47,22 +75,30 @@ ResolvedSignals SignalRegistry::resolve(const std::string& display, int64_t nowN
     std::lock_guard<std::mutex> lock(mutex_);
     auto it = entries_.find(display);
     if (it == entries_.end()) {
-        return ResolvedSignals::neverDelivered();
+        ResolvedSignals out;
+        out.revision = missingGeneration_;
+        return out;
     }
-    const Entry& entry = it->second;
+    return resolveEntry(it->second, nowNs, allowDemo);
+}
+
+ResolvedSignals SignalRegistry::resolveEntry(const Entry& entry, int64_t nowNs, bool allowDemo) {
+    ResolvedSignals out;
+    out.revision = entry.generations[allowDemo];
     int64_t effectiveStaleness =
         entry.maxStalenessNs > 0 ? entry.maxStalenessNs : kDefaultMaxStalenessNs;
     if (nowNs - entry.updatedAtNs > effectiveStaleness) {
-        return ResolvedSignals::neverDelivered();
+        return out;
     }
     if (entry.source == RestrictionsSource::Demo && !allowDemo) {
-        return ResolvedSignals::neverDelivered();
+        return out;
     }
     if (entry.source != RestrictionsSource::Delivered &&
         entry.source != RestrictionsSource::Demo) {
-        return ResolvedSignals::neverDelivered();
+        return out;
     }
-    ResolvedSignals out;
+    // The odd revision is only live while this generation is trusted.
+    ++out.revision;
     out.mask = entry.mask;
     out.trustworthy = true;
     out.maxString = entry.maxString;

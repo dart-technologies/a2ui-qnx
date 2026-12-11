@@ -59,20 +59,24 @@ The display path admits only projections the daemon computed:
   must be forwarded verbatim (substring, never re-encoded); any
   re-serialization fails as tampered.
 - Replay binding (`--admit-bind-state`, off by default): tokens file per
-  display (one display's churn cannot evict another's), and admission
-  also refuses `superseded-state` when a newer token exists for the
-  display or the display's live state is no longer covered by the
-  issuance state (current must be a subset-or-equal of issued;
-  untrusted counts as fully restricted). A parked dialog replayed at
-  speed refuses; a pruned projection shown parked still allows.
+  display and the supplied tag must match the issued tag. Admission
+  also refuses `superseded-state` when a newer token exists for that
+  display, its effective state revision has changed, or the token is
+  at least two seconds old by the daemon's monotonic clock. The revision
+  tracks mask, trust and effective value limits, including state lost to
+  expiry or disconnect; an identical fresh heartbeat does not change it.
+  Park → drive → park requires a new token even if nothing was issued
+  while driving. Neither revision nor issuance time is sent on the wire.
+  When supplying `--salt` manually, use a fresh value on every daemon start.
 - Renderer rule: render only `allow` projections. A renderer that cannot
   reach the daemon fails closed (renders nothing new).
 
 Status: daemon-side issuance + `admit` verb shipped, unit-tested, and
 fault-probed on both QNX seams; the AAOS renderer check is phase-2 work.
 Until it lands, forgery refusal is daemon-side only (see PILOT-RUNBOOK §6).
-Known residual: a token replayed with its genuine bytes re-shows an old
-real screen (never a forgery); sessions/nonces are the future fix.
+Bound-mode admission is not single-use: a duplicate of the latest pair
+can still admit within its lifetime at the same revision. The tag is
+not a MAC and does not authenticate the daemon or the outer reply.
 
 ## Backend parity rule
 

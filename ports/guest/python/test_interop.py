@@ -69,6 +69,86 @@ def check_tcp_binding(client, sig_sock):
           json.dumps(stale))
 
 
+def expect_reply(name, response, key, expected):
+    check(name, response.get(key) == expected, json.dumps(response))
+
+
+def check_tcp_hardening(client, sig_sock):
+    def post(mask=0, source="delivered", **limits):
+        ack = post_signal(sig_sock, {"display": "driver", "mask": mask,
+                                     "source": source, **limits})
+        if ack != "ok\n":
+            raise RuntimeError(f"signal rejected: {ack!r}")
+
+    def admit(name, pair, expected="allow"):
+        expect_reply("tcp-bind-" + name, client.admit(*pair), "admit", expected)
+
+    def invoke(name, expected):
+        expect_reply("tcp-invoke-" + name, client.invoke("purchase"), "decision", expected)
+
+    request = drive_vector()
+    post()
+    parked = issue(client, request)
+    admit("parked", parked)
+    admit("duplicate", parked)
+    invoke("parked", "CONFIRM")
+    post()
+    admit("heartbeat", parked)
+    passenger = issue(client, dict(request, display="passenger"))
+    admit("passenger", passenger)
+    admit("driver-after-passenger", parked)
+    token, projection = parked
+    admit("wrong-id", (dict(token, id="4242"), projection), "unsigned-projection")
+    admit("wrong-tag", (dict(token, tag=str(int(token["tag"]) ^ 1)), projection),
+          "projection-tampered")
+    admit("changed-byte", (token, projection[:-1] + " "), "projection-tampered")
+
+    post(mask=511)
+    admit("at-speed", parked, "superseded-state")
+    invoke("after-motion", "REFUSE")
+    post()
+    admit("repark-before-new-issue", parked, "superseded-state")
+    admit("repark-fresh", issue(client, request))
+    invoke("new-parked-intent", "CONFIRM")
+
+    post(mask=511, maxString=60)
+    driving = issue(client, request)
+    admit("driving-fresh", driving)
+    post(mask=511, maxString=30)
+    admit("tighter-budget", driving, "superseded-state")
+
+    post()
+    parked = issue(client, request)
+    post(source="disconnected")
+    admit("disconnected", parked, "superseded-state")
+    invoke("after-disconnect", "REFUSE")
+    post()
+    admit("reconnected-old-token", parked, "superseded-state")
+    parked = issue(client, request)
+    post(maxStalenessMs=50)
+    time.sleep(0.1)
+    admit("signal-expired", parked, "superseded-state")
+    invoke("after-signal-expiry", "REFUSE")
+    post()
+    admit("signal-refreshed-old-token", parked, "superseded-state")
+
+    fresh = issue(client, request)
+    admit("fresh-after-loss", fresh)
+    time.sleep(2.05)
+    invoke("after-token-expiry-still-parked", "CONFIRM")
+    admit("token-expired", fresh, "superseded-state")
+    admit("reissued-after-expiry", issue(client, request))
+
+
+def wait_for_daemon(proc, drive_sock):
+    deadline = time.monotonic() + 10
+    while not os.path.exists(drive_sock):
+        if proc.poll() is not None or time.monotonic() > deadline:
+            return False
+        time.sleep(0.05)
+    return True
+
+
 def main():
     daemon = os.environ.get("A2UI_DAEMON") or os.path.join(HERE, "..", "..", "..",
                                                             "ports", "a2uid-linux")
@@ -103,16 +183,15 @@ def main():
                              "--admit-bind-state"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        deadline = time.time() + 10
-        while not os.path.exists(drive_sock):
-            if time.time() > deadline:
-                check("daemon-bind", False, "no socket in 10s")
-                return 1
-            time.sleep(0.05)
+        if not wait_for_daemon(proc, drive_sock):
+            check("daemon-bind", False, "no socket in 10s")
+            return 1
         check("daemon-bind", True)
 
         with DriveClient.unix(drive_sock) as client:
-            before = client.drive(drive_vector())
+            raw_before = client.transact_raw(drive_vector())
+            before = json.loads(raw_before)
+            old_boot = before["token"], extract_verbatim_projection(raw_before)
             check("never-delivered",
                   before["source"] == "never-delivered"
                   and before["decisions"]["store"] == "REFUSE", json.dumps(before))
@@ -195,6 +274,31 @@ def main():
         check("audit-admits", [line["admit"] for line in admits] ==
               ["allow", "unsigned-projection", "allow", "superseded-state",
                "allow", "superseded-state"], json.dumps(admits))
+
+        with DriveClient.tcp("127.0.0.1", tcp_port) as tcp:
+            check_tcp_hardening(tcp, sig_sock)
+            proc.terminate()
+            proc.wait(timeout=10)
+            try:
+                tcp.invoke("purchase")
+                check("tcp-invoke-service-loss", False, "received a verdict after shutdown")
+            except OSError:
+                check("tcp-invoke-service-loss", True)
+
+        proc = subprocess.Popen(proc.args, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL)
+        if not wait_for_daemon(proc, drive_sock):
+            check("daemon-restart-bind", False, "no socket in 10s")
+            return 1
+        with DriveClient.tcp("127.0.0.1", tcp_port) as tcp:
+            expect_reply("tcp-bind-restart-empty", tcp.admit(*old_boot), "admit",
+                         "unsigned-projection")
+            new_boot = issue(tcp, drive_vector())
+            check("tcp-bind-restart-same-id-and-projection",
+                  new_boot[0]["id"] == old_boot[0]["id"] and new_boot[1] == old_boot[1])
+            expect_reply("tcp-bind-restart-old-tag", tcp.admit(*old_boot), "admit",
+                         "projection-tampered")
+            expect_reply("tcp-bind-restart-fresh", tcp.admit(*new_boot), "admit", "allow")
     finally:
         proc.terminate()
         proc.wait(timeout=10)

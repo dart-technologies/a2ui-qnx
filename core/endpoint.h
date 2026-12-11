@@ -27,7 +27,7 @@
 // "token": {"id", "tag"}} (token only when the daemon holds a registry).
 // Admit request: {"op": "admit", "token": {"id": "<u64>", "tag": "<u64>"},
 // "projection": "<verbatim bytes>"}; admit response:
-// {"admit": "allow"|"unsigned-projection"|"projection-tampered"}.
+// {"admit": "allow"|"unsigned-projection"|"projection-tampered"|"superseded-state"}.
 // Ids/tags ride as decimal strings: the bounded parser caps wire integers
 // at int32, and JSON numbers lose u64 precision in several languages.
 // Failures throw ProtocolException; seams render them as
@@ -69,8 +69,8 @@ struct EndpointContext {
     // bare transactions) means drive replies carry no token and every
     // admit refuses as unsigned-projection: fail-closed, never open.
     ProjectionRegistry* registry = nullptr;
-    // Bound admission: also refuse tokens superseded by a newer issue or
-    // by a stricter display state (see ProjectionRegistry::admitBound).
+    // Bound admission: verify the tag and refuse expired or superseded
+    // tokens (see ProjectionRegistry::admitBound).
     // Off by default (pure byte-authenticity); --admit-bind-state opts in.
     bool enforceAdmitBinding = false;
     // OEM action-class overlay (--actions PATH). Null means the built-in
@@ -87,6 +87,7 @@ struct DriveRequest {
     Json dataModel = Json::object();
     std::string root;
     DriveSnapshot snapshot;
+    std::optional<uint64_t> stateRevision;
     // Operation: "drive" (full projection, default), "invoke" (stateless
     // policy question: what would this action decide?), or "admit" (display
     // path: is this (token, projection) pair daemon-issued and unmodified?).

@@ -117,7 +117,9 @@ jobs:
           persist-credentials: false
 
       - name: Install Qt6
-        run: sudo apt-get install -y -q qt6-base-dev
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y -q qt6-base-dev
 
       - name: Configure and build with Qt
         run: >

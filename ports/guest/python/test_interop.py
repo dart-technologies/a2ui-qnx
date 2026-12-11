@@ -45,6 +45,30 @@ def drive_vector():
     }
 
 
+def issue(client, request):
+    raw = client.transact_raw(request)
+    return json.loads(raw)["token"], extract_verbatim_projection(raw)
+
+
+def check_tcp_binding(client, sig_sock):
+    signal = {"display": "driver", "mask": 0, "source": "delivered"}
+    check("tcp-bind-park", post_signal(sig_sock, signal) == "ok\n")
+    first = issue(client, drive_vector())
+    admitted = client.admit(*first)
+    check("tcp-bind-allow", admitted.get("admit") == "allow", json.dumps(admitted))
+    latest = issue(client, drive_vector())
+    replay = client.admit(*first)
+    check("tcp-bind-superseded", replay.get("admit") == "superseded-state",
+          json.dumps(replay))
+    admitted = client.admit(*latest)
+    check("tcp-bind-latest", admitted.get("admit") == "allow", json.dumps(admitted))
+    signal["mask"] = 511
+    check("tcp-bind-drive", post_signal(sig_sock, signal) == "ok\n")
+    stale = client.admit(*latest)
+    check("tcp-bind-state-changed", stale.get("admit") == "superseded-state",
+          json.dumps(stale))
+
+
 def main():
     daemon = os.environ.get("A2UI_DAEMON") or os.path.join(HERE, "..", "..", "..",
                                                             "ports", "a2uid-linux")
@@ -75,7 +99,8 @@ def main():
             pass
     tcp_port = 20000 + (os.getpid() % 10000)
     proc = subprocess.Popen([daemon, "--socket", drive_sock, "--signal-dev", sig_sock,
-                             "--verdict-log", log, "--demo-tcp", str(tcp_port)],
+                             "--verdict-log", log, "--demo-tcp", str(tcp_port),
+                             "--admit-bind-state"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         deadline = time.time() + 10
@@ -129,6 +154,7 @@ def main():
             ping = tcp.drive(drive_vector())
             check("tcp-drive", ping["decisions"]["store"] == "REFUSE"
                   and "token" in ping, json.dumps(ping)[:120])
+            check_tcp_binding(tcp, sig_sock)
             # TCP fault paths: refused port + oversize prefix, no hangs.
             try:
                 DriveClient.tcp("127.0.0.1", 1, timeout=1.0)
@@ -161,13 +187,14 @@ def main():
                 raw_sock.close()
         with open(log, encoding="utf-8") as handle:
             lines = [line for line in handle if line.strip()]
-        check("audit-lines", len(lines) == 10, f"{len(lines)} lines")
+        check("audit-lines", len(lines) == 16, f"{len(lines)} lines")
         malformed = sum(1 for line in lines if '"error":"malformed"' in line)
         check("audit-oversize", malformed == 2, f"{malformed} malformed lines")
         admits = [json.loads(line) for line in lines
                   if json.loads(line).get("op") == "admit"]
         check("audit-admits", [line["admit"] for line in admits] ==
-              ["allow", "unsigned-projection"], json.dumps(admits))
+              ["allow", "unsigned-projection", "allow", "superseded-state",
+               "allow", "superseded-state"], json.dumps(admits))
     finally:
         proc.terminate()
         proc.wait(timeout=10)

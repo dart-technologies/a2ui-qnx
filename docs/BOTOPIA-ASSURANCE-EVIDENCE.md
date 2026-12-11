@@ -29,6 +29,11 @@ Each linked PR **CI** run passed seven jobs: host build/CTest, ASan and UBSan, T
 
 The Linux CI and Linode counts above are recorded independently. The Linode PR reports do not enumerate the CTest cases, so the difference is not attributed to a specific test here.
 
+## External artifacts
+
+- [Demo recording (`winter-commute.mp4`)](https://app.devin.ai/attachments/cc4f1537-1ffc-49a2-a9ec-5ee18f77c851/winter-commute.mp4) (3:10, offline AAOS emulator; Devin sign-in required). Park, drive, repark, and stale-signal behavior were captured live on Host B. Tamper, replay, and unauthorized cases are from portable tests and are labeled as such in the recording.
+- [Verdict log (`verdicts.jsonl`)](https://app.devin.ai/attachments/2d57fb46-c342-4faa-b758-14141226e6b0/verdicts.jsonl) (Devin attachment). The local copy has 1,042 lines; SHA-256: `04aabe8773f7a3f40703fc4f8a350edf83a67a0068ad9cfe74d814425464747e`.
+
 ## Reproduce
 
 Run each command from the corresponding repository root at the [candidate product snapshot](BOTOPIA-RELEASE-NOTES.md). Use a fresh output directory for each Outpost run.

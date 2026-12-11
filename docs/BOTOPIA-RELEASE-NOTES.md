@@ -22,4 +22,4 @@
 
 See the [continuous-assurance evidence index and reproduction commands](BOTOPIA-ASSURANCE-EVIDENCE.md) for the merged PRs, CI logs, and recorded Outpost checks. The vehicle signals and Apply action are simulated; results apply to the listed commits and environments. This candidate makes no ASIL or certification claim.
 
-**Demo recording:** To be linked when the separate recording is available.
+**Demo recording:** See [external artifacts](BOTOPIA-ASSURANCE-EVIDENCE.md#external-artifacts) for the video and verdict log.

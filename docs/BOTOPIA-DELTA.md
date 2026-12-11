@@ -23,6 +23,6 @@ Scope: the `botopia` branches only. The starting commits below are Dart's existi
 | [QNX #6](https://github.com/dart-technologies/a2ui-qnx/pull/6) | Bound admission now verifies the tag and rejects tokens after effective safety-state changes or after 2 seconds; same-mask budget changes count. | 29/29 CTest; Python interop 59 PASS, ALL PASS; mutation registry 31 mutations with anchors exact-once. |
 | [QNX #8](https://github.com/dart-technologies/a2ui-qnx/pull/8) | Reproducible QNX Outpost baseline runner; optional `--endpoint` adds the existing endpoint test to the QEMU run. | On `dart-qnx-linode`: 31/31 portable Linux CTest; QNX SDP 8.0 cross-build and IFS image passed; `QNX-ITEST PASS` (13 suites plus `test_endpoint` passed). |
 
-## QNX-native equivalence — pending
+## QNX-native equivalence
 
-The separate Linode run is in progress. Add the tested commit, merged PR, and results comparing the winter commute projection, action decisions and refusal outcomes over native QNX channel IPC and `/dev/a2ui` with the framed reference path. Neither the POSIX demo nor the QNX baseline build/boot establishes that equivalence.
+[QNX #10](https://github.com/dart-technologies/a2ui-qnx/pull/10) (merge commit [`72842bd`](https://github.com/dart-technologies/a2ui-qnx/commit/72842bd1d719941cab672686cf114f83bdbde3b7)) added a dedicated QNX test image and a semantic equivalence check for the winter commute fixture. On `dart-qnx-linode`, [all 37 cases passed on each of three paths](botopia-qnx-equiv-record.json): Linux framed TCP, native QNX channel IPC, and native QNX `/dev/a2ui`. The recorded run matched projections, action decisions, and refusal outcomes across all three. Portable Linux CTest passed 31/31; the QNX SDP 8.0 cross-build and `image-botopia` exited 0.

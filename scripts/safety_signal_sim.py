@@ -128,13 +128,16 @@ class Simulator:
                       staleAfterMs=self.args.stale_ms)
             return True
         reading = self.reading_for(phase)
-        ack = self.poster.post(reading)
+        # Post under state_lock so a heartbeat holding the previous reading
+        # cannot land after (and override) this phase change.
         with self.state_lock:
+            ack = self.poster.post(reading)
             self.reading = reading
         self.emit("phase", step=step, phase=phase, mask=reading["mask"], ack=ack)
+        ok = ack == "ok\n"
         if self.args.aaos_uxr:
-            self.emulate_uxr(phase)
-        return ack == "ok\n"
+            ok = self.emulate_uxr(phase) and ok
+        return ok
 
     def emulate_uxr(self, phase):
         """Optional: align the AAOS emulator's local UXR veto (operator path, not guest)."""
@@ -145,17 +148,19 @@ class Simulator:
         try:
             done = subprocess.run(cmd, capture_output=True, timeout=10, check=False)
             self.emit("aaos-uxr", phase=phase, rc=done.returncode)
+            return done.returncode == 0
         except (OSError, subprocess.TimeoutExpired) as exc:
             self.emit("aaos-uxr", phase=phase, error=str(exc))
+            return False
 
     def _heartbeat(self):
         interval = self.args.heartbeat_ms / 1000.0
         while not self.stop.wait(interval):
             with self.state_lock:
                 reading = self.reading
-            if reading is None:
-                continue
-            ack = self.poster.post(reading)
+                if reading is None:
+                    continue
+                ack = self.poster.post(reading)
             self.heartbeats += 1
             if ack != "ok\n":
                 self.emit("heartbeat-ack-missing", mask=reading["mask"], ack=ack)

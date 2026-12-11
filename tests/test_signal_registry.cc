@@ -83,6 +83,7 @@ TEST(explicitStalenessOverridesDefault) {
 
 TEST(capacityEvictsStalestUpdate) {
     SignalRegistry registry;
+    auto before = registry.resolve("display0", 1000, false);
     for (size_t i = 0; i <= kSignalRegistryCapacity; ++i) {
         registry.update("display" + std::to_string(i), 0x0, RestrictionsSource::Delivered, 0,
                         0, 0, static_cast<int64_t>(1000 + i));
@@ -92,8 +93,48 @@ TEST(capacityEvictsStalestUpdate) {
     ResolvedSignals evicted = registry.resolve("display0", 2000, false);
     CHECK(!evicted.trustworthy);
     CHECK(evicted.source == RestrictionsSource::NeverDelivered);
+    CHECK(evicted.revision != before.revision);
     CHECK(registry.resolve("display" + std::to_string(kSignalRegistryCapacity), 2000, false)
               .trustworthy);
+}
+
+TEST(revisionTracksEffectiveBudgetOnly) {
+    SignalRegistry registry;
+    auto update = [&](int mask, int maxString, int maxItems, int maxDepth, int64_t t) {
+        registry.update("driver", mask, RestrictionsSource::Delivered, maxString, maxItems,
+                        maxDepth, t);
+        return registry.resolve("driver", t, false).revision;
+    };
+    auto parked = update(0, 0, 0, 0, 1);
+    CHECK_EQ(update(0, 10, 1, 1, 2), parked);  // inactive limits
+    auto capped = update(0x1ff, 0, 0, 0, 3);
+    CHECK(capped != parked);
+    CHECK_EQ(update(0x1ff, 60, 6, 2, 4), capped);  // explicit fail-closed defaults
+    auto shorter = update(0x1ff, 30, 6, 2, 5);
+    CHECK(shorter != capped);
+    auto fewer = update(0x1ff, 30, 3, 2, 6);
+    CHECK(fewer != shorter);
+    CHECK(update(0x1ff, 30, 3, 1, 7) != fewer);
+}
+
+TEST(revisionTracksExpiryAndDisconnectWithoutInterveningReads) {
+    SignalRegistry registry;
+    auto delivered = [&](int64_t t) {
+        registry.update("driver", 0x1ff, RestrictionsSource::Delivered, 0, 0, 0, t, 10);
+    };
+    delivered(1);
+    auto initial = registry.resolve("driver", 1, false).revision;
+    delivered(5);
+    CHECK_EQ(registry.resolve("driver", 5, false).revision, initial);
+    delivered(20);
+    auto recovered = registry.resolve("driver", 20, false).revision;
+    CHECK(recovered != initial);
+    CHECK(registry.resolve("driver", 31, false).revision != recovered);
+    delivered(40);
+    auto live = registry.resolve("driver", 40, false).revision;
+    registry.update("driver", 0x1ff, RestrictionsSource::Disconnected, 0, 0, 0, 41);
+    delivered(42);
+    CHECK(registry.resolve("driver", 42, false).revision != live);
 }
 
 A2UI_TEST_MAIN()

@@ -36,8 +36,10 @@ struct ResolvedSignals {
     int maxItems = 0;
     int maxDepth = 0;
     RestrictionsSource source = RestrictionsSource::NeverDelivered;
+    uint64_t revision = 0;
 
     static ResolvedSignals neverDelivered() { return ResolvedSignals(); }
+    bool sameEffectiveState(const ResolvedSignals& other) const;
 };
 
 class SignalRegistry {
@@ -63,10 +65,15 @@ class SignalRegistry {
         int maxDepth = 0;
         int64_t updatedAtNs = 0;
         int64_t maxStalenessNs = 0;
+        uint64_t generations[2] = {};
     };
+
+    static ResolvedSignals resolveEntry(const Entry& entry, int64_t nowNs, bool allowDemo);
 
     mutable std::mutex mutex_;
     std::map<std::string, Entry> entries_;
+    uint64_t nextGeneration_ = 0;
+    uint64_t missingGeneration_ = 0;
 };
 
 const char* sourceName(RestrictionsSource source);

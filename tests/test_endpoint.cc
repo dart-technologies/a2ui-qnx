@@ -394,9 +394,75 @@ TEST(boundAdmitRefusesReplayAfterStateChange) {
     signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
     CHECK_EQ(Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>(),
              "superseded-state");
+    // Returning to the same state must not revive the parked token, even
+    // though no new projection was issued while driving.
+    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    CHECK_EQ(Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>(),
+             "superseded-state");
+    auto freshText = driveTransaction(surfaceOnlyRequest().dump(), ctx);
+    auto fresh = Json::parse(freshText);
+    CHECK_EQ(Json::parse(driveTransaction(
+                 admitJson(fresh["token"]["id"].get<std::string>(),
+                           fresh["token"]["tag"].get<std::string>(),
+                           verbatimProjection(freshText)), ctx))["admit"].get<std::string>(),
+             "allow");
     // ...but pure admission is timeless.
     ctx.enforceAdmitBinding = false;
     CHECK_EQ(Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>(), "allow");
+}
+
+TEST(boundAdmitUsesEffectiveBudgetAndSuppliedTag) {
+    SignalRegistry signals;
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 60, 6, 2, nowNs());
+    ProjectionRegistry registry(7);
+    EndpointContext ctx = registryCtx(registry);
+    ctx.signals = &signals;
+    ctx.enforceAdmitBinding = true;
+
+    auto text = driveTransaction(surfaceOnlyRequest().dump(), ctx);
+    auto token = Json::parse(text)["token"];
+    auto id = token["id"].get<std::string>();
+    auto tag = token["tag"].get<std::string>();
+    auto bytes = verbatimProjection(text);
+    auto verdict = [&](const std::string& suppliedTag) {
+        return Json::parse(driveTransaction(admitJson(id, suppliedTag, bytes), ctx))["admit"]
+            .get<std::string>();
+    };
+    CHECK_EQ(verdict(tag), "allow");
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    CHECK_EQ(verdict(tag), "allow");
+    CHECK_EQ(verdict(std::to_string(std::stoull(tag) ^ 1)), "projection-tampered");
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 30, 6, 2, nowNs());
+    CHECK_EQ(verdict(tag), "superseded-state");
+}
+
+TEST(boundDemoSnapshotMustMatchTrustedState) {
+    SignalRegistry signals;
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 60, 6, 2, nowNs());
+    ProjectionRegistry registry(7);
+    EndpointContext ctx = registryCtx(registry);
+    ctx.signals = &signals;
+    ctx.enforceAdmitBinding = true;
+
+    auto request = driveRequest(0x1ff, true);
+    auto admission = [&] {
+        auto text = driveTransaction(request.dump(), ctx);
+        auto token = Json::parse(text)["token"];
+        return admitJson(token["id"].get<std::string>(), token["tag"].get<std::string>(),
+                         verbatimProjection(text));
+    };
+    auto verdict = [&](const std::string& admit) {
+        return Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>();
+    };
+    // The default snapshot budget matches the explicitly posted limits.
+    auto matching = admission();
+    CHECK_EQ(verdict(matching), "allow");
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 30, 6, 2, nowNs());
+    CHECK_EQ(verdict(matching), "superseded-state");
+    auto mismatched = admission();
+    CHECK_EQ(verdict(mismatched), "superseded-state");
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 60, 6, 2, nowNs());
+    CHECK_EQ(verdict(mismatched), "superseded-state");
 }
 
 TEST(admitRefusesForgedAndTampered) {

@@ -192,22 +192,23 @@ std::string renderJson(const Json& value) {
     }
 }
 
-// Bound admission: resolve the token's own display against live signals and
-// refuse replays the state no longer covers. Only reached after pure admit
-// allowed, so an unknown id here is unreachable-but-safe (Unsigned).
+int64_t steadyNs() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
+
 ProjectionRegistry::Admit boundAdmit(const EndpointContext& ctx, ProjectionToken token,
                                      std::string_view projectionBytes) {
     std::optional<std::string> display = ctx.registry->displayFor(token);
     if (!display.has_value()) {
         return ProjectionRegistry::Admit::Unsigned;
     }
-    int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
-                        std::chrono::steady_clock::now().time_since_epoch())
-                        .count();
+    int64_t nowNs = steadyNs();
     ResolvedSignals current = ctx.signals == nullptr
                                   ? ResolvedSignals::neverDelivered()
                                   : ctx.signals->resolve(*display, nowNs, ctx.allowDemoSignals);
-    return ctx.registry->admitBound(token, projectionBytes, current.mask, current.trustworthy);
+    return ctx.registry->admitBound(token, projectionBytes, {current.revision, nowNs});
 }
 
 ActionClass classifyWithOverlay(const EndpointContext& ctx,
@@ -381,16 +382,22 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
         request.snapshot.maxItems = optionalInt(snapshot, "maxItems");
         request.snapshot.maxDepth = optionalInt(snapshot, "maxDepth");
         request.snapshot.source = RestrictionsSource::Demo;
+        if (ctx.enforceAdmitBinding && ctx.signals != nullptr) {
+            auto live = ctx.signals->resolve(request.snapshot.display, steadyNs(),
+                                             ctx.allowDemoSignals);
+            const auto& demo = request.snapshot;
+            if (live.sameEffectiveState(
+                    {demo.mask, demo.trustworthy, demo.maxString, demo.maxItems, demo.maxDepth})) {
+                request.stateRevision = live.revision;
+            }
+        }
         return request;
     }
     // Production path: resolve from trusted signals (fail-closed default when
     // no registry is wired, so a bare driveTransaction can never self-certify).
-    int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
-                        std::chrono::steady_clock::now().time_since_epoch())
-                        .count();
     ResolvedSignals resolved = ctx.signals == nullptr
                                    ? ResolvedSignals::neverDelivered()
-                                   : ctx.signals->resolve(request.snapshot.display, nowNs,
+                                   : ctx.signals->resolve(request.snapshot.display, steadyNs(),
                                                           ctx.allowDemoSignals);
     request.snapshot.mask = resolved.mask;
     request.snapshot.trustworthy = resolved.trustworthy;
@@ -398,6 +405,7 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
     request.snapshot.maxItems = resolved.maxItems;
     request.snapshot.maxDepth = resolved.maxDepth;
     request.snapshot.source = resolved.source;
+    request.stateRevision = resolved.revision;
     return request;
 }
 
@@ -408,11 +416,10 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
     if (request.op == "admit") {
         // No registry (bare transaction) admits nothing: fail-closed.
         ProjectionRegistry::Admit admit = ProjectionRegistry::Admit::Unsigned;
-        if (ctx.registry != nullptr) {
+        if (ctx.registry != nullptr && ctx.enforceAdmitBinding) {
+            admit = boundAdmit(ctx, request.token, request.projectionBytes);
+        } else if (ctx.registry != nullptr) {
             admit = ctx.registry->admit(request.token, request.projectionBytes);
-            if (admit == ProjectionRegistry::Admit::Allow && ctx.enforceAdmitBinding) {
-                admit = boundAdmit(ctx, request.token, request.projectionBytes);
-            }
         }
         Json response = Json::object();
         response["admit"] = ProjectionRegistry::reason(admit);
@@ -507,9 +514,11 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         // verbatim; ids/tags ride as decimal strings (u64 wire safety).
         // Filed under the resolved display + state for bound admission.
         std::string bytes = response["projection"].dump();
-        ProjectionToken token = ctx.registry->issue(request.snapshot.display, bytes,
-                                                     request.snapshot.mask,
-                                                     request.snapshot.trustworthy);
+        std::optional<ProjectionRegistry::Binding> binding;
+        if (ctx.enforceAdmitBinding && request.stateRevision) {
+            binding = ProjectionRegistry::Binding{*request.stateRevision, steadyNs()};
+        }
+        ProjectionToken token = ctx.registry->issue(request.snapshot.display, bytes, binding);
         response["token"] = Json::object({{"id", std::to_string(token.id)},
                                           {"tag", std::to_string(token.tag)}});
     }

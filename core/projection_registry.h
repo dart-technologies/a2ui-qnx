@@ -37,6 +37,7 @@ namespace a2ui {
 inline constexpr uint64_t kDemoSalt = 421;
 // Cap on live entries: oldest evicted first, fail-closed on eviction.
 inline constexpr size_t kProjectionRegistryCapacity = 64;
+inline constexpr int64_t kBoundTokenLifetimeNs = 2LL * 1000 * 1000 * 1000;
 
 struct ProjectionToken {
     uint64_t id = 0;   // Monotonic per registry, 0 never issued.
@@ -45,14 +46,19 @@ struct ProjectionToken {
 
 class ProjectionRegistry {
   public:
+    struct Binding {
+        uint64_t revision;
+        int64_t timeNs;
+    };
+
     explicit ProjectionRegistry(uint64_t salt, size_t capacity = kProjectionRegistryCapacity);
 
     // Issue a token for projection bytes the daemon just computed, filed
-    // under display with the resolved restriction state. Entries live in
+    // under display with its state revision and issuance time. Entries live in
     // per-display partitions (capacity each), so one noisy display cannot
     // evict another's active tokens. Ids stay globally monotonic.
-    ProjectionToken issue(const std::string& display, std::string_view projection, int mask,
-                          bool trustworthy);
+    ProjectionToken issue(const std::string& display, std::string_view projection,
+                          std::optional<Binding> binding = std::nullopt);
 
     enum class Admit { Allow, Unsigned, Tampered, Superseded };
     // Admit a (token, bytes) pair on the display path: pure
@@ -62,14 +68,9 @@ class ProjectionRegistry {
     // The display a token was issued for (nullopt when never issued).
     std::optional<std::string> displayFor(ProjectionToken token) const;
 
-    // Bound admission: byte-authenticity PLUS replay resistance. Refuses
-    // with Superseded when a newer token was issued for the display, or
-    // when the display's current state is no longer covered by the issuance
-    // state: Allow iff current is a subset-or-equal of issued (effective
-    // masks; untrusted counts as 0x1ff). A pruned projection shown parked
-    // stays allowed; a parked dialog replayed at speed does not.
-    Admit admitBound(ProjectionToken token, std::string_view projection, int curMask,
-                     bool curTrustworthy) const;
+    // Bound admission additionally checks the supplied tag, same-display
+    // supersession, the current state revision, and the monotonic lifetime.
+    Admit admitBound(ProjectionToken token, std::string_view projection, Binding current) const;
 
     static const char* reason(Admit admit);
 
@@ -80,8 +81,7 @@ class ProjectionRegistry {
     struct Entry {
         uint64_t id = 0;
         uint64_t tag = 0;
-        int mask = 0;
-        bool trustworthy = false;
+        std::optional<Binding> binding;
     };
     struct Partition {
         std::deque<Entry> entries;  // oldest first

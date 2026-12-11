@@ -22,7 +22,7 @@ TEST(demoVectorMatchesSizzle) {
     // Salt 421, id 1: tag 0x61be502410c2fdd2, shown as 61be..fdd2.
     CHECK_EQ(ProjectionRegistry::tagFor(kDemoSalt, 1, kForged), 0x61be502410c2fdd2ULL);
     ProjectionRegistry registry(kDemoSalt);
-    ProjectionToken token = registry.issue("driver", kForged, 0, true);
+    ProjectionToken token = registry.issue("driver", kForged);
     CHECK_EQ(token.id, 1ULL);
     CHECK_EQ(token.tag, 0x61be502410c2fdd2ULL);
     CHECK(registry.admit(token, kForged) == ProjectionRegistry::Admit::Allow);
@@ -30,7 +30,7 @@ TEST(demoVectorMatchesSizzle) {
 
 TEST(forgedBytesWithoutTokenAreUnsigned) {
     ProjectionRegistry registry(kDemoSalt);
-    registry.issue("driver", "route card", 0, true);
+    registry.issue("driver", "route card");
     // Attacker mints their own id: the registry never issued it.
     ProjectionToken forged;
     forged.id = 4242;
@@ -42,24 +42,24 @@ TEST(forgedBytesWithoutTokenAreUnsigned) {
 
 TEST(tamperedBytesAreRefused) {
     ProjectionRegistry registry(kDemoSalt);
-    ProjectionToken token = registry.issue("driver", "route card", 0, true);
+    ProjectionToken token = registry.issue("driver", "route card");
     std::string tampered = "route card!";
     CHECK(registry.admit(token, tampered) == ProjectionRegistry::Admit::Tampered);
     // Cross-token replay: token A's id with token B's bytes.
-    ProjectionToken other = registry.issue("driver", "purchase card", 0, true);
+    ProjectionToken other = registry.issue("driver", "purchase card");
     CHECK(registry.admit(token, "purchase card") == ProjectionRegistry::Admit::Tampered);
     CHECK(registry.admit(other, "route card") == ProjectionRegistry::Admit::Tampered);
 }
 
 TEST(evictionFailsClosed) {
     ProjectionRegistry registry(kDemoSalt, 4);
-    ProjectionToken first = registry.issue("driver", "one", 0, true);
-    registry.issue("driver", "two", 0, true);
-    registry.issue("driver", "three", 0, true);
-    registry.issue("driver", "four", 0, true);
-    registry.issue("driver", "five", 0, true);  // Evicts "one".
+    ProjectionToken first = registry.issue("driver", "one");
+    registry.issue("driver", "two");
+    registry.issue("driver", "three");
+    registry.issue("driver", "four");
+    registry.issue("driver", "five");  // Evicts "one".
     CHECK(registry.admit(first, "one") == ProjectionRegistry::Admit::Unsigned);
-    ProjectionToken fresh = registry.issue("driver", "six", 0, true);
+    ProjectionToken fresh = registry.issue("driver", "six");
     CHECK(registry.admit(fresh, "six") == ProjectionRegistry::Admit::Allow);
 }
 
@@ -75,7 +75,7 @@ TEST(concurrentIssueAdmit) {
             for (int i = 0; i < 500; ++i) {
                 std::string bytes =
                     "thread " + std::to_string(t) + " card " + std::to_string(i);
-                ProjectionToken token = registry.issue("driver", bytes, 0, true);
+                ProjectionToken token = registry.issue("driver", bytes);
                 if (registry.admit(token, bytes) == ProjectionRegistry::Admit::Allow) {
                     ++allowed;
                 }
@@ -92,54 +92,51 @@ TEST(perDisplayQuotasIsolateEviction) {
     // Capacity 2 per display: driving the driver partition past quota
     // evicts only driver tokens; the passenger's survive.
     ProjectionRegistry registry(kDemoSalt, 2);
-    ProjectionToken d1 = registry.issue("driver", "d1", 0, true);
-    registry.issue("driver", "d2", 0, true);
-    ProjectionToken p1 = registry.issue("passenger", "p1", 0, true);
-    registry.issue("driver", "d3", 0, true);  // Evicts d1, not p1.
+    ProjectionToken d1 = registry.issue("driver", "d1");
+    registry.issue("driver", "d2");
+    ProjectionToken p1 = registry.issue("passenger", "p1");
+    registry.issue("driver", "d3");  // Evicts d1, not p1.
     CHECK(registry.admit(d1, "d1") == ProjectionRegistry::Admit::Unsigned);
     CHECK(registry.admit(p1, "p1") == ProjectionRegistry::Admit::Allow);
 }
 
 TEST(newerTokenSupersedes) {
     ProjectionRegistry registry(kDemoSalt);
-    ProjectionToken first = registry.issue("driver", "v1", 0, true);
-    ProjectionToken second = registry.issue("driver", "v2", 0, true);
+    const ProjectionRegistry::Binding state{4, 100};
+    ProjectionToken first = registry.issue("driver", "v1", state);
+    ProjectionToken second = registry.issue("driver", "v2", state);
     using Admit = ProjectionRegistry::Admit;
-    CHECK(registry.admitBound(first, "v1", 0, true) == Admit::Superseded);
-    CHECK(registry.admitBound(second, "v2", 0, true) == Admit::Allow);
+    CHECK(registry.admitBound(first, "v1", state) == Admit::Superseded);
+    CHECK(registry.admitBound(second, "v2", state) == Admit::Allow);
+    registry.issue("passenger", "p1", state);
+    CHECK(registry.admitBound(second, "v2", state) == Admit::Allow);
     // Pure admission is timeless: no hierarchy without binding.
     CHECK(registry.admit(first, "v1") == Admit::Allow);
 }
 
-TEST(stricterStateSupersedesLaxerAllows) {
+TEST(boundRejectsAChangedRevisionAndExpiredToken) {
     using Admit = ProjectionRegistry::Admit;
     ProjectionRegistry registry(kDemoSalt);
-    ProjectionToken parked = registry.issue("driver", "dialog", 0, true);
-    // Parked dialog replayed at speed: refused.
-    CHECK(registry.admitBound(parked, "dialog", 0x1ff, true) == Admit::Superseded);
-    CHECK(registry.admitBound(parked, "dialog", 0, true) == Admit::Allow);
-    // Lateral restriction change (neither subset): refused.
-    ProjectionToken bit0 = registry.issue("driver", "b0", 0x001, true);
-    CHECK(registry.admitBound(bit0, "b0", 0x002, true) == Admit::Superseded);
-    // Pruned projection shown parked: allowed (safe direction).
-    ProjectionToken strict = registry.issue("driver", "pruned", 0x1ff, true);
-    CHECK(registry.admitBound(strict, "pruned", 0, true) == Admit::Allow);
-    // Trust dropped since issuance: untrusted counts as fully restricted.
-    // Fresh registry so the newer-token rule cannot mask the trust rule.
-    ProjectionRegistry registry2(kDemoSalt);
-    ProjectionToken trusted = registry2.issue("driver", "t", 0, true);
-    CHECK(registry2.admitBound(trusted, "t", 0, false) == Admit::Superseded);
-    CHECK(registry2.admitBound(trusted, "t", 0, true) == Admit::Allow);
+    const ProjectionRegistry::Binding issued{4, 100};
+    const int64_t expires = issued.timeNs + kBoundTokenLifetimeNs;
+    ProjectionToken token = registry.issue("driver", "dialog", issued);
+    CHECK(registry.admitBound(token, "dialog", {5, 101}) == Admit::Superseded);
+    CHECK(registry.admitBound(token, "dialog", {4, expires - 1}) == Admit::Allow);
+    CHECK(registry.admitBound(token, "dialog", {4, expires}) == Admit::Superseded);
+    CHECK(registry.admitBound(token, "dialog", {4, 99}) == Admit::Superseded);
+    CHECK(registry.admit(token, "dialog") == Admit::Allow);
 }
 
 TEST(boundKeepsUnsignedAndTampered) {
     using Admit = ProjectionRegistry::Admit;
     ProjectionRegistry registry(kDemoSalt);
-    ProjectionToken token = registry.issue("driver", "card", 0, true);
+    const ProjectionRegistry::Binding state{4, 100};
+    ProjectionToken token = registry.issue("driver", "card", state);
     ProjectionToken forged;
     forged.id = 4242;
-    CHECK(registry.admitBound(forged, "card", 0, true) == Admit::Unsigned);
-    CHECK(registry.admitBound(token, "card!", 0, true) == Admit::Tampered);
+    CHECK(registry.admitBound(forged, "card", state) == Admit::Unsigned);
+    CHECK(registry.admitBound(token, "card!", state) == Admit::Tampered);
+    CHECK(registry.admitBound({token.id, token.tag ^ 1}, "card", state) == Admit::Tampered);
     CHECK(!registry.displayFor(forged).has_value());
     auto found = registry.displayFor(token);
     CHECK(found.has_value());

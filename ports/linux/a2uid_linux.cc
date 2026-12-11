@@ -40,9 +40,9 @@ void usage(const char* prog) {
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --demo-tcp PORT: also serve framed drive on 127.0.0.1:PORT (demo only)\n"
             "  --salt HEX16: projection-registry salt (default: /dev/urandom)\n"
-            "  --admit-bind-state: refuse tokens superseded by newer issues\n"
-            "                      or stricter display state (default: pure\n"
-            "                      byte-authenticity)\n"
+            "  --admit-bind-state: verify tags and refuse expired tokens or\n"
+            "                      tokens superseded by a newer issue or state\n"
+            "                      revision (default: pure byte-authenticity)\n"
             "  --actions PATH: OEM action-class table (see schemas/\n"
             "                  action-classes-v1.json; bad file refuses start)\n",
             prog);

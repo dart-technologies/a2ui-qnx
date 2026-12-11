@@ -39,7 +39,10 @@ def exercise(transact, fixture, verdicts):
     records = {}
     display = fixture["display"]
     source = verdicts["source"]
-    action = next(node["action"] for node in fixture["components"] if node["id"] == "apply")
+    invoke_id = verdicts.get("invokeId", "apply")
+    action = next(node["action"] for node in fixture["components"] if node["id"] == invoke_id)
+    parked_class = verdicts["steps"][0]["classes"][invoke_id]
+    parked_decision = verdicts["steps"][0]["decisions"][invoke_id]
 
     def request(case, payload):
         raw = transact(case, payload, False)
@@ -63,7 +66,7 @@ def exercise(transact, fixture, verdicts):
     def invoke(case, decision):
         _, response = request(case, {"op": "invoke", "action": action, "display": display})
         expect(case, response["decision"], decision)
-        expect(case, response["class"], "DESTRUCTIVE")
+        expect(case, response["class"], parked_class)
 
     expect("fixture display", display, verdicts["display"])
     expect("fixture surface", fixture["surfaceId"], verdicts["surfaceId"])
@@ -87,10 +90,11 @@ def exercise(transact, fixture, verdicts):
                (step["mask"], source, True))
         for key in ("removed", "decisions", "classes"):
             expect(case + "/" + key, row[key], step[key])
-        expect(case + "/apply-available", row["decisions"]["apply"] != "REFUSE",
-               step["applyEnabled"])
+        if "applyEnabled" in step:
+            expect(case + "/apply-available", row["decisions"]["apply"] != "REFUSE",
+                   step["applyEnabled"])
         admit(f"{name}/admit", pair, step["admit"])
-        invoke(f"{name}/invoke", step["decisions"]["apply"])
+        invoke(f"{name}/invoke", step["decisions"].get(invoke_id, "REFUSE"))
         if name == "park":
             token, projection = pair
             admit("park/duplicate-current", pair)
@@ -139,7 +143,7 @@ def exercise(transact, fixture, verdicts):
     fresh = issue("token-expiry/projection")
     admit("token-expiry/before-timeout", fresh)
     time.sleep(2.25)
-    invoke("token-expiry/still-parked-invoke", "CONFIRM")
+    invoke("token-expiry/still-parked-invoke", parked_decision)
     admit("token-expiry/expired-token", fresh, "superseded-state")
     admit("token-expiry/reissued", issue("token-expiry/reissued-projection"))
     return records
@@ -242,11 +246,13 @@ def main():
     parser.add_argument("--linux-bin", type=Path, required=True)
     parser.add_argument("--qnx-ifs", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--fixture", choices=("winter-commute", "dice-errand"),
+                        default="winter-commute")
     args = parser.parse_args()
-    report = {"fixture": "winter-commute", "result": "FAIL", "paths": {}}
+    report = {"fixture": args.fixture, "result": "FAIL", "paths": {}}
     try:
-        fixture = json.loads((FIXTURES / "winter-commute.json").read_text())
-        verdicts = json.loads((FIXTURES / "winter-commute-verdicts.json").read_text())
+        fixture = json.loads((FIXTURES / f"{args.fixture}.json").read_text())
+        verdicts = json.loads((FIXTURES / f"{args.fixture}-verdicts.json").read_text())
         with tempfile.TemporaryDirectory(prefix="botopia-equiv-", dir="/tmp") as temp:
             tmp = Path(temp)
             linux = linux_records(args.linux_bin.resolve(strict=True), tmp, fixture, verdicts)

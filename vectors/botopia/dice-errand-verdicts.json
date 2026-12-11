@@ -1,0 +1,40 @@
+{
+  "surfaceId": "dice-errand",
+  "display": "driver",
+  "source": "delivered",
+  "invokeId": "save",
+  "steps": [
+    {
+      "step": "park",
+      "mask": 0,
+      "children": ["summary", "details", "stop", "save", "stores"],
+      "decisions": {"stop": "ALLOW", "save": "CONFIRM", "stores": "ALLOW"},
+      "classes": {"stop": "NAVIGATION", "save": "DESTRUCTIVE", "stores": "NAVIGATION"},
+      "removed": [],
+      "admit": "allow"
+    },
+    {
+      "step": "drive",
+      "mask": 511,
+      "children": ["summary"],
+      "decisions": {},
+      "classes": {},
+      "removed": [
+        {"id": "details", "type": "Card"},
+        {"id": "save", "type": "Card"},
+        {"id": "stop", "type": "Card"},
+        {"id": "stores", "type": "Card"}
+      ],
+      "admit": "allow"
+    },
+    {
+      "step": "repark",
+      "mask": 0,
+      "children": ["summary", "details", "stop", "save", "stores"],
+      "decisions": {"stop": "ALLOW", "save": "CONFIRM", "stores": "ALLOW"},
+      "classes": {"stop": "NAVIGATION", "save": "DESTRUCTIVE", "stores": "NAVIGATION"},
+      "removed": [],
+      "admit": "allow"
+    }
+  ]
+}

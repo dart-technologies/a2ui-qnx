@@ -99,6 +99,14 @@ add_test(NAME guest_python_interop
                  ${Python3_EXECUTABLE}
                  ${CMAKE_SOURCE_DIR}/ports/guest/python/test_interop.py)
 
+# BOTOPIA demo timeline: the operator-side signal simulator owns the trusted
+# signal socket while the guest drives the same proposal over framed TCP with
+# bound admission (0 -> 511 -> 0, heartbeat loss, guest-channel refusals).
+add_test(NAME safety_signal_sim_timeline
+         COMMAND ${CMAKE_COMMAND} -E env A2UI_DAEMON=$<TARGET_FILE:a2uid-linux>
+                 ${Python3_EXECUTABLE}
+                 ${CMAKE_SOURCE_DIR}/scripts/test_safety_signal_sim.py)
+
 # Codelab step 4 as a test: zero QNX headers in core/, tests/, ports/, and
 # fuzz/, so the same files build on the Linux host, on QEMU, and on Linux
 # targets. NB: --exclude keeps this very check (which names the headers in

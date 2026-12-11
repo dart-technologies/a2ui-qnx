@@ -251,8 +251,9 @@ def main():
     args = parser.parse_args()
     report = {"fixture": args.fixture, "result": "FAIL", "paths": {}}
     try:
-        fixture = json.loads((FIXTURES / f"{args.fixture}.json").read_text())
-        verdicts = json.loads((FIXTURES / f"{args.fixture}-verdicts.json").read_text())
+        fixture = json.loads((FIXTURES / f"{args.fixture}.json").read_text(encoding="utf-8"))
+        verdicts = json.loads(
+            (FIXTURES / f"{args.fixture}-verdicts.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(prefix="botopia-equiv-", dir="/tmp") as temp:
             tmp = Path(temp)
             linux = linux_records(args.linux_bin.resolve(strict=True), tmp, fixture, verdicts)
@@ -264,7 +265,7 @@ def main():
     except (OSError, ValueError, KeyError, RuntimeError, TypeError) as error:
         report["error"] = str(error)
         print(f"BOTOPIA QNX equivalence: FAIL ({error})", file=sys.stderr)
-    args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if report["result"] != "PASS":
         return 1
     print(f"BOTOPIA QNX equivalence: PASS ({len(linux)} cases × 3 paths)")

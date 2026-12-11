@@ -6,8 +6,8 @@
   "root": "root",
   "components": [
     {"id": "root", "component": "Column", "children": ["summary", "setup", "apply"]},
-    {"id": "summary", "component": "Text", "text": "Winter commute: seats 22C, defrost on"},
-    {"id": "setup", "component": "CheckBox", "label": "Heated steering wheel"},
-    {"id": "apply", "component": "Button", "label": "Apply winter setup", "action": "applyWinterSetup"}
+    {"id": "summary", "component": "Text", "title": "Winter commute: seats 22C, defrost on"},
+    {"id": "setup", "component": "CheckBox", "title": "Heated steering wheel"},
+    {"id": "apply", "component": "Button", "title": "Apply winter setup", "action": "applyWinterSetup"}
   ]
 }

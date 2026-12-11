@@ -13,11 +13,19 @@ navigation.
 | Depart | Tap **Start trip**; the proposal changes to “En route” and is admitted again. The operator, not the proposal, supplies the driving signal. |
 | Drive | Only the brief trip summary remains. Show the mask and admit verdict: the Dart Automotive Agent Policy Runtime pruned the same rich proposal before Host B rendered it. |
 | Repark | Show **Arrived: Queens Center** after fresh admission. Open **Target**, add the stop, and save the list with fresh confirmation; all actions are local demo intents. |
-| Assurance | Show the stale-signal and service-loss verdicts and the reduced/withdrawn UI. Dart Continuous Assurance records the trace; this AAOS run uses the portable daemon, not the QNX runtime. Use a separate native equivalence record before claiming DICE parity. |
+| Assurance | Show the stale-signal and service-loss verdicts and the reduced/withdrawn UI. Dart Continuous Assurance records the trace; this AAOS run uses the portable daemon, not the QNX runtime. The separate [DICE equivalence record](botopia-qnx-equiv-dice-record.json) verifies backend policy parity, not the AAOS UI on QNX. |
 
 Portable regression: `ctest --test-dir build -V -R '^(guest_python_interop|safety_signal_sim_timeline)$'`.
-To generate DICE native parity evidence on the SDP outpost, add `--fixture dice-errand` to
-the `scripts/botopia-qnx-equiv.py` command in [Assurance Evidence](BOTOPIA-ASSURANCE-EVIDENCE.md).
+On `dart-qnx-linode`, the DICE fixture passed 37 cases on each of Linux framed TCP, QNX
+channel IPC, and QNX `/dev/a2ui`, including the park → drive → repark arc and fail-closed admission.
+To reproduce, build the Linux daemon and `image-botopia` as described in
+[Assurance Evidence](BOTOPIA-ASSURANCE-EVIDENCE.md), then run from the repository root:
+
+```bash
+python3 scripts/botopia-qnx-equiv.py --fixture dice-errand \
+  --linux-bin build/ports/a2uid-linux --qnx-ifs images/x86_64-qemu-botopia.ifs \
+  --out /tmp/botopia-qnx-equiv-dice-record.json
+```
 
 ## Archived winter regression (3 minutes)
 

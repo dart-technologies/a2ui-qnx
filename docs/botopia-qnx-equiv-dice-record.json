@@ -1,0 +1,1957 @@
+{
+  "cases_per_path": 37,
+  "fixture": "dice-errand",
+  "paths": {
+    "linux-framed": {
+      "budget/admit": {
+        "admit": "allow"
+      },
+      "budget/old-token": {
+        "admit": "superseded-state"
+      },
+      "budget/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "details",
+            "type": "Card"
+          },
+          {
+            "id": "save",
+            "type": "Card"
+          },
+          {
+            "id": "stop",
+            "type": "Card"
+          },
+          {
+            "id": "stores",
+            "type": "Card"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "changed-projection-byte": {
+        "admit": "projection-tampered"
+      },
+      "drive/admit": {
+        "admit": "allow"
+      },
+      "drive/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "details",
+            "type": "Card"
+          },
+          {
+            "id": "save",
+            "type": "Card"
+          },
+          {
+            "id": "stop",
+            "type": "Card"
+          },
+          {
+            "id": "stores",
+            "type": "Card"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "forged-id": {
+        "admit": "unsigned-projection"
+      },
+      "guest-snapshot": {
+        "error": {
+          "category": "malformed"
+        }
+      },
+      "loss/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "loss/old-token": {
+        "admit": "superseded-state"
+      },
+      "loss/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "loss/reconnected-old-token": {
+        "admit": "superseded-state"
+      },
+      "park/admit": {
+        "admit": "allow"
+      },
+      "park/admit-after-heartbeat": {
+        "admit": "allow"
+      },
+      "park/duplicate-current": {
+        "admit": "allow"
+      },
+      "park/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "park/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/admit": {
+        "admit": "allow"
+      },
+      "repark/admit-newer": {
+        "admit": "allow"
+      },
+      "repark/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/reissue": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "revision/stale-park-token-after-repark": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "signal-expiry/old-token": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "signal-expiry/refreshed-old-token": {
+        "admit": "superseded-state"
+      },
+      "superseded-issued-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/before-timeout": {
+        "admit": "allow"
+      },
+      "token-expiry/expired-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/reissued": {
+        "admit": "allow"
+      },
+      "token-expiry/reissued-projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/still-parked-invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "wrong-tag": {
+        "admit": "projection-tampered"
+      }
+    },
+    "qnx-channel": {
+      "budget/admit": {
+        "admit": "allow"
+      },
+      "budget/old-token": {
+        "admit": "superseded-state"
+      },
+      "budget/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "details",
+            "type": "Card"
+          },
+          {
+            "id": "save",
+            "type": "Card"
+          },
+          {
+            "id": "stop",
+            "type": "Card"
+          },
+          {
+            "id": "stores",
+            "type": "Card"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "changed-projection-byte": {
+        "admit": "projection-tampered"
+      },
+      "drive/admit": {
+        "admit": "allow"
+      },
+      "drive/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "details",
+            "type": "Card"
+          },
+          {
+            "id": "save",
+            "type": "Card"
+          },
+          {
+            "id": "stop",
+            "type": "Card"
+          },
+          {
+            "id": "stores",
+            "type": "Card"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "forged-id": {
+        "admit": "unsigned-projection"
+      },
+      "guest-snapshot": {
+        "error": {
+          "category": "malformed"
+        }
+      },
+      "loss/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "loss/old-token": {
+        "admit": "superseded-state"
+      },
+      "loss/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "loss/reconnected-old-token": {
+        "admit": "superseded-state"
+      },
+      "park/admit": {
+        "admit": "allow"
+      },
+      "park/admit-after-heartbeat": {
+        "admit": "allow"
+      },
+      "park/duplicate-current": {
+        "admit": "allow"
+      },
+      "park/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "park/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/admit": {
+        "admit": "allow"
+      },
+      "repark/admit-newer": {
+        "admit": "allow"
+      },
+      "repark/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/reissue": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "revision/stale-park-token-after-repark": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "signal-expiry/old-token": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "signal-expiry/refreshed-old-token": {
+        "admit": "superseded-state"
+      },
+      "superseded-issued-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/before-timeout": {
+        "admit": "allow"
+      },
+      "token-expiry/expired-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/reissued": {
+        "admit": "allow"
+      },
+      "token-expiry/reissued-projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/still-parked-invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "wrong-tag": {
+        "admit": "projection-tampered"
+      }
+    },
+    "qnx-resmgr": {
+      "budget/admit": {
+        "admit": "allow"
+      },
+      "budget/old-token": {
+        "admit": "superseded-state"
+      },
+      "budget/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "details",
+            "type": "Card"
+          },
+          {
+            "id": "save",
+            "type": "Card"
+          },
+          {
+            "id": "stop",
+            "type": "Card"
+          },
+          {
+            "id": "stores",
+            "type": "Card"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "changed-projection-byte": {
+        "admit": "projection-tampered"
+      },
+      "drive/admit": {
+        "admit": "allow"
+      },
+      "drive/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "details",
+            "type": "Card"
+          },
+          {
+            "id": "save",
+            "type": "Card"
+          },
+          {
+            "id": "stop",
+            "type": "Card"
+          },
+          {
+            "id": "stores",
+            "type": "Card"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "forged-id": {
+        "admit": "unsigned-projection"
+      },
+      "guest-snapshot": {
+        "error": {
+          "category": "malformed"
+        }
+      },
+      "loss/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "loss/old-token": {
+        "admit": "superseded-state"
+      },
+      "loss/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "loss/reconnected-old-token": {
+        "admit": "superseded-state"
+      },
+      "park/admit": {
+        "admit": "allow"
+      },
+      "park/admit-after-heartbeat": {
+        "admit": "allow"
+      },
+      "park/duplicate-current": {
+        "admit": "allow"
+      },
+      "park/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "park/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/admit": {
+        "admit": "allow"
+      },
+      "repark/admit-newer": {
+        "admit": "allow"
+      },
+      "repark/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "repark/reissue": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "revision/stale-park-token-after-repark": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "never-delivered",
+        "trustworthy": false
+      },
+      "signal-expiry/old-token": {
+        "admit": "superseded-state"
+      },
+      "signal-expiry/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "signal-expiry/refreshed-old-token": {
+        "admit": "superseded-state"
+      },
+      "superseded-issued-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/before-timeout": {
+        "admit": "allow"
+      },
+      "token-expiry/expired-token": {
+        "admit": "superseded-state"
+      },
+      "token-expiry/projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/reissued": {
+        "admit": "allow"
+      },
+      "token-expiry/reissued-projection": {
+        "classes": {
+          "save": "DESTRUCTIVE",
+          "stop": "NAVIGATION",
+          "stores": "NAVIGATION"
+        },
+        "decisions": {
+          "save": "CONFIRM",
+          "stop": "ALLOW",
+          "stores": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "summary",
+              "subtitle": "Ready for your errand",
+              "title": "Arrived: Queens Center",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "details",
+              "subtitle": "Pick up household essentials",
+              "title": "Target",
+              "type": "Card"
+            },
+            {
+              "action": "select",
+              "children": [],
+              "id": "stop",
+              "subtitle": "Target",
+              "title": "Add stop",
+              "type": "Card",
+              "voicePhrase": "Add stop"
+            },
+            {
+              "action": "diceSaveList",
+              "children": [],
+              "id": "save",
+              "subtitle": "Paper towels \u00b7 Laundry detergent",
+              "title": "Save list",
+              "type": "Card",
+              "voicePhrase": "Save list"
+            },
+            {
+              "action": "open",
+              "children": [],
+              "id": "stores",
+              "subtitle": "Queens Center",
+              "title": "All stores",
+              "type": "Card",
+              "voicePhrase": "All stores"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "token-expiry/still-parked-invoke": {
+        "action": "diceSaveList",
+        "class": "DESTRUCTIVE",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "wrong-tag": {
+        "admit": "projection-tampered"
+      }
+    }
+  },
+  "result": "PASS"
+}

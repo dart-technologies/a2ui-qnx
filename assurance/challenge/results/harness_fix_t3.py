@@ -28,17 +28,27 @@ class EvidenceResults(sealed.Results):
     def add(self, key, backend, actual, expected, latency):
         super().add(key, backend, actual, expected, latency)
         self.rows[-1].update(expected=expected, actual=actual)
+        if {"setupError", "observationError"} & actual.keys():
+            self.rows[-1]["unavailable"] = True
+            self.mismatches[-1]["unavailable"] = True
 
     def summary(self):
         observations = defaultdict(dict)
         for row in self.rows:
-            if not {"setupError", "observationError"} & row["actual"].keys():
+            if not row.get("unavailable"):
                 key = tuple(row[k] for k in ("suite", "scenario", "family", "variant"))
                 observations[key][row["backend"]] = {
                     k: v for k, v in row["actual"].items() if k != "reading"
                 }
+        self.parity.clear()
         for (suite, scenario, family, variant), actuals in observations.items():
-            self.compare(sealed.key_for(suite, {"id": scenario, "family": family}, variant), actuals)
+            if sealed.AAOS not in actuals:
+                continue
+            key = sealed.key_for(suite, {"id": scenario, "family": family}, variant)
+            for backend in (sealed.UNBOUND, sealed.BOUND):
+                if backend in actuals and actuals[backend] != actuals[sealed.AAOS]:
+                    self.parity.append({**key, "backend": backend,
+                                        "aaos": actuals[sealed.AAOS], "qnx": actuals[backend]})
         return {**super().summary(), "parity": self.parity}
 
 

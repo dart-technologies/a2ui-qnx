@@ -72,7 +72,7 @@ def main():
             evaluations=[r for r in combined["evaluations"] if r["backend"] == backend],
             parity=[r for r in combined["parity"] if backend in (sealed.AAOS, r["backend"])],
         )
-        (Path(__file__).resolve().parent / f"{backend}.json").write_text(
+        out.with_name(f"{out.name}.{backend}.json").write_text(
             json.dumps(by_backend, indent=2) + "\n"
         )
     return status

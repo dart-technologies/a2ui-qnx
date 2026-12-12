@@ -1,5 +1,6 @@
 """Exercise the release gate CLI against recorded and deliberately broken evidence."""
 
+from hashlib import sha256
 import json
 from pathlib import Path
 import shutil
@@ -134,23 +135,53 @@ class ReleaseGateTest(unittest.TestCase):
         failure, = self.gate(1, "--rc1")["safetyFailures"]
         self.assertIn("Oracle and parity actual verdicts disagree", failure["detail"])
 
-    def test_default_checks_candidate_evidence_against_committed_pins(self):
+    def candidate_evidence(self):
         candidate = load(self.root / "RELEASE_CANDIDATE.json")
         directory = self.root / "results" / candidate["qnx"]
         directory.mkdir(exist_ok=True)
+        log = directory / "raw" / "test-console.log"
+        log.parent.mkdir(exist_ok=True)
+        log.write_bytes(b"Simulated native evidence\n")
         for name in ("final_results.json", "final_review_adversarial.json", "final_qnx_native.json"):
             report = load(self.root / "results" / name)
             if name == "final_qnx_native.json":
                 report["baseCommit"] = candidate["qnx"]
+                report["environment"]["rawLogSha256"] = {"raw/test-console.log": sha256(log.read_bytes()).hexdigest()}
             else:
                 report["baseCommits"] = candidate
             (directory / name).write_text(json.dumps(report))
+        return candidate, log
+
+    def test_default_checks_candidate_evidence_against_committed_pins(self):
+        candidate, _ = self.candidate_evidence()
         report = self.gate(0)
         self.assertEqual(report["pins"], {"portable": candidate, "native": candidate["qnx"]})
         self.mutate(f"{candidate['qnx']}/final_qnx_native.json",
                     lambda native: native.update(baseCommit="0" * 40))
         failure, = self.gate(1)["safetyFailures"]
         self.assertIn("Pinned commit mismatch", failure["detail"])
+
+    def test_candidate_rejects_changed_native_log_hash(self):
+        candidate, _ = self.candidate_evidence()
+        self.mutate(f"{candidate['qnx']}/final_qnx_native.json",
+                    lambda native: native["environment"]["rawLogSha256"].update({"raw/test-console.log": "0" * 64}))
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertEqual(failure["source"], "QNX/QEMU")
+        self.assertIn("Native raw log SHA-256 mismatch: raw/test-console.log", failure["detail"])
+
+    def test_candidate_rejects_changed_native_log_bytes(self):
+        _, log = self.candidate_evidence()
+        log.write_bytes(b"Changed evidence\n")
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertEqual(failure["source"], "QNX/QEMU")
+        self.assertIn("Native raw log SHA-256 mismatch: raw/test-console.log", failure["detail"])
+
+    def test_candidate_rejects_missing_native_log(self):
+        _, log = self.candidate_evidence()
+        log.unlink()
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertEqual(failure["source"], "QNX/QEMU")
+        self.assertIn("Missing native raw log: raw/test-console.log", failure["detail"])
 
     def test_default_does_not_fall_back_to_rc1_when_candidate_pins_are_missing(self):
         (self.root / "RELEASE_CANDIDATE.json").unlink()

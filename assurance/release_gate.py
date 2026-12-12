@@ -163,10 +163,22 @@ def portable(gate, source, report, manifest, required, pins):
     require(report["parityDivergences"] == len(seen), "Missing parity divergence details")
 
 
-def native(gate, report, manifest, suites, pin):
+def verify_raw_logs(report, directory):
+    logs = report["environment"]["rawLogSha256"]
+    require(isinstance(logs, dict) and logs, "Missing native raw log hashes")
+    for name, expected in logs.items():
+        path = (directory / name).resolve()
+        require(path.is_relative_to(directory), f"Native raw log path escapes evidence directory: {name}")
+        require(path.is_file(), f"Missing native raw log: {name}")
+        require(digest(path) == expected, f"Native raw log SHA-256 mismatch: {name}")
+
+
+def native(gate, report, manifest, suites, pin, raw_log_directory):
     source = "QNX/QEMU"
     require(report["baseCommit"] == pin,
             f"Pinned commit mismatch: expected {pin}, got {report['baseCommit']}")
+    if raw_log_directory is not None:
+        verify_raw_logs(report, raw_log_directory)
     subset = report["frozenSubset"]
     require(subset["manifest"] == manifest, "Native frozen manifest does not match local inputs")
     require(subset["evaluations"].keys() == {"channel", "resmgr"}, "Missing or unexpected QNX seams")
@@ -250,8 +262,9 @@ def run(args):
                 "review-adversarial", load(path), PORTABLE_BACKENDS, QNX_BACKENDS), pins)
 
         gate.check("Portable review probes", review)
-        gate.check("QNX/QEMU", lambda: native(gate, load(args.native or evidence / "final_qnx_native.json"),
-                                            manifest, suites, native_pin))
+        native_report = args.native or evidence / "final_qnx_native.json"
+        gate.check("QNX/QEMU", lambda: native(gate, load(native_report), manifest, suites, native_pin,
+                                            None if args.rc1 else native_report.parent.resolve()))
     return {"result": "FAIL" if gate.safety else "PASS", "scope": SCOPE,
             "pins": {"portable": pins, "native": native_pin} if pins is not None else None,
             "checks": gate.checks, "safetyFailures": gate.safety, "conformanceDiffs": gate.conformance}

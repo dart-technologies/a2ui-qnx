@@ -1,6 +1,6 @@
 # BOTOPIA submission — Dart Technologies
 
-**For Mike’s Sunday 1 PM ET review. Mike submits externally.** The requester declared the current `botopia` heads final and authorized verification before the originally scheduled Saturday 10 PM ET freeze. Every result below is simulated or emulated; none establishes performance or safety on a physical vehicle or constitutes certification.
+**For Mike’s Sunday 1 PM ET review. Mike submits externally.** The BOTOPIA Product Engineer bot (Devin) declared the `botopia` heads final at 18:35 ET Saturday, before the originally scheduled 10 PM ET freeze. Every result below is simulated or emulated; none establishes performance or safety on a physical vehicle or constitutes certification.
 
 ## 15-second assurance summary
 
@@ -21,14 +21,14 @@ The assurance baseline is the first run of the frozen suite, not the older Git i
 | T3: independent 113-scenario sealed challenge; 603 supported assertions | 598/603 assertions before the trailing-NUL fix; 0 observed decision-changing failures and 0 policy fail-opens | 600/603 assertions; 112/113 scenarios on each backend. AAOS JVM: 160/161 assertions; portable bound and unbound: 220/221 each. Three assertion failures from one known expectation error; zero pairwise parity divergences. |
 | Release gate (pin, manifest, portable and native checks) | Not a baseline rerun | **Final heads, in-process pin override:** `BOTOPIA release gate: PASS (0 safety failures, 222 conformance diffs)`. **Committed RC pin with final native report:** `BOTOPIA release gate: FAIL (1 safety failures, 216 conformance diffs)`. |
 | AAOS JVM gate | Not a baseline rerun | PASS: 14 suites, 1,047/1,047 tests executed and passed, 0 failures/errors/skips; executed counts agree with the ledger. |
-| Manual interventions during assurance execution | 0 recorded | No human edits to expectations or verdicts. Mike authorized the early final run; Devin staged the native report and selected the final source pins in process. |
+| Manual interventions during assurance execution | 0 recorded | No human edits to expectations or verdicts. Devin staged the native report and selected the final source pins in process. |
 | Credits | No separate baseline figure recorded | $46.83 of $5,000 last counted; not a final telemetry total |
 
 An evaluation is one supported scenario step compared against the oracle on one backend. An AAOS JVM policy evaluation does not exercise daemon admission or framing. T3 uses literal sealed assertions, separate from the frozen oracle. The release gate distinguishes blocking policy/evidence failures from non-blocking conformance differences; a gate pass does not mean all raw oracle assertions matched. Portable regression CTest also passed 31/31.
 
 The [committed RC configuration](../assurance/RELEASE_CANDIDATE.json) still pins QNX to `9abd616`. When supplied with the native report from `9e57132d`, the unmodified command failed only on the commit mismatch. The final-head run selected `9e57132d` in process and checked the fresh portable and QNX/QEMU reports, including all 21 required raw log hashes. No repository pin or frozen/sealed file was changed; bumping the committed pin is Mike’s call.
 
-The QNX binary digests match the archived `9abd616` build. The same three `dice-Video-purchase` oracle differences reproduced on each native seam and were non-blocking. [Native report and raw-log bundle](https://app.devin.ai/attachments/b78ca69d-6284-4a33-910c-05ff5505384f/qnx-native-9e57132d.tar.gz) (Devin sign-in).
+The QNX binary digests match the archived `9abd616` build. The same three `dice-Video-purchase` oracle differences reproduced on each native seam and were non-blocking. [Native report and raw-log bundle](https://app.devin.ai/attachments/2aef2d66-99a1-4dc3-9c9a-fda69fb05a31/qnx-native-9e57132d.tar.gz) (Devin sign-in).
 
 ### Defects, fixes, and human involvement
 

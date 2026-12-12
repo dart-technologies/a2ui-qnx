@@ -477,6 +477,11 @@ TEST(admitRefusesForgedAndTampered) {
     CHECK_EQ(Json::parse(driveTransaction(admitJson("4242", tag, bytes), ctx))["admit"]
                  .get<std::string>(),
              "unsigned-projection");
+    // Issued id and exact bytes, wrong caller tag.
+    std::string wrongTag = std::to_string(std::stoull(tag) ^ 1);
+    CHECK_EQ(Json::parse(driveTransaction(admitJson(id, wrongTag, bytes), ctx))["admit"]
+                 .get<std::string>(),
+             "projection-tampered");
     // Real token, tampered bytes: one flipped char.
     std::string tampered = bytes;
     tampered[tampered.size() / 2] = tampered[tampered.size() / 2] == 'x' ? 'y' : 'x';

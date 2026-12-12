@@ -51,6 +51,13 @@ TEST(tamperedBytesAreRefused) {
     CHECK(registry.admit(other, "route card") == ProjectionRegistry::Admit::Tampered);
 }
 
+TEST(tamperedTagIsRefused) {
+    ProjectionRegistry registry(kDemoSalt);
+    ProjectionToken token = registry.issue("driver", "route card");
+    token.tag ^= 1;
+    CHECK(registry.admit(token, "route card") == ProjectionRegistry::Admit::Tampered);
+}
+
 TEST(evictionFailsClosed) {
     ProjectionRegistry registry(kDemoSalt, 4);
     ProjectionToken first = registry.issue("driver", "one");

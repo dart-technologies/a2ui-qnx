@@ -172,6 +172,10 @@ Json BoundedJsonParser::parse(const std::string& input, const JsonLimits& limits
     if (input.size() > limits.maxBytes) {
         throw ProtocolException(ProtocolCategory::Malformed, "request too large");
     }
+    // The SAX lexer treats a raw NUL as EOF, even inside a length-delimited buffer.
+    if (input.find('\0') != std::string::npos) {
+        throw ProtocolException(ProtocolCategory::Malformed, "raw NUL in JSON input");
+    }
     Handler handler(limits);
     // sax_parse throws parse_error on invalid JSON syntax; a false return
     // means this handler rejected a budget (error_ names it).

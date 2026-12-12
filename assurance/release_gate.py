@@ -163,9 +163,11 @@ def portable(gate, source, report, manifest, required, pins):
     require(report["parityDivergences"] == len(seen), "Missing parity divergence details")
 
 
-def verify_raw_logs(report, directory):
+def verify_raw_logs(report, directory, required):
     logs = report["environment"]["rawLogSha256"]
     require(isinstance(logs, dict) and logs, "Missing native raw log hashes")
+    missing = required.difference(logs)
+    require(not missing, f"Missing required native raw log hashes: {', '.join(sorted(missing))}")
     for name, expected in logs.items():
         path = (directory / name).resolve()
         require(path.is_relative_to(directory), f"Native raw log path escapes evidence directory: {name}")
@@ -173,12 +175,12 @@ def verify_raw_logs(report, directory):
         require(digest(path) == expected, f"Native raw log SHA-256 mismatch: {name}")
 
 
-def native(gate, report, manifest, suites, pin, raw_log_directory):
+def native(gate, report, manifest, suites, pin, raw_log_directory, required_logs):
     source = "QNX/QEMU"
     require(report["baseCommit"] == pin,
             f"Pinned commit mismatch: expected {pin}, got {report['baseCommit']}")
     if raw_log_directory is not None:
-        verify_raw_logs(report, raw_log_directory)
+        verify_raw_logs(report, raw_log_directory, required_logs)
     subset = report["frozenSubset"]
     require(subset["manifest"] == manifest, "Native frozen manifest does not match local inputs")
     require(subset["evaluations"].keys() == {"channel", "resmgr"}, "Missing or unexpected QNX seams")
@@ -225,14 +227,20 @@ def run(args):
     pins = PORTABLE_PINS if args.rc1 else None
     native_pin = NATIVE_PIN if args.rc1 else None
     evidence = ROOT / "results"
+    required_logs = None
 
     def candidate_pins():
-        nonlocal pins, native_pin, evidence
+        nonlocal pins, native_pin, evidence, required_logs
         selected = load(ROOT / "RELEASE_CANDIDATE.json")
-        require(isinstance(selected, dict) and selected.keys() == {"qnx", "aaos"}
-                and all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value)
-                        for value in selected.values()), "Invalid release candidate commit pins")
-        pins = selected
+        require(isinstance(selected, dict) and selected.keys() == PORTABLE_PINS.keys() | {"requiredNativeRawLogs"}
+                and all(isinstance(selected.get(name), str) and re.fullmatch(r"[0-9a-f]{40}", selected[name])
+                        for name in PORTABLE_PINS), "Invalid release candidate commit pins")
+        logs = selected.get("requiredNativeRawLogs")
+        require(isinstance(logs, list) and logs
+                and all(isinstance(name, str) and name for name in logs)
+                and len(set(logs)) == len(logs), "Invalid required native raw log list")
+        required_logs = set(logs)
+        pins = {name: selected[name] for name in PORTABLE_PINS}
         native_pin = pins["qnx"]
         evidence /= native_pin
 
@@ -264,7 +272,7 @@ def run(args):
         gate.check("Portable review probes", review)
         native_report = args.native or evidence / "final_qnx_native.json"
         gate.check("QNX/QEMU", lambda: native(gate, load(native_report), manifest, suites, native_pin,
-                                            None if args.rc1 else native_report.parent.resolve()))
+                                            None if args.rc1 else native_report.parent.resolve(), required_logs))
     return {"result": "FAIL" if gate.safety else "PASS", "scope": SCOPE,
             "pins": {"portable": pins, "native": native_pin} if pins is not None else None,
             "checks": gate.checks, "safetyFailures": gate.safety, "conformanceDiffs": gate.conformance}

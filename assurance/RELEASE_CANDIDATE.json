@@ -1,4 +1,27 @@
 {
   "qnx": "9abd616bcc819f29a5b9702ae23de32deac11ff3",
-  "aaos": "8b7d967a615f03605835caf6b77da8d5d55e501b"
+  "aaos": "8b7d967a615f03605835caf6b77da8d5d55e501b",
+  "requiredNativeRawLogs": [
+    "raw/baseline.txt",
+    "raw/botopia-image-build.log",
+    "raw/dice-chapters-linux.log",
+    "raw/dice-chapters-qemu.log",
+    "raw/dice-chapters-serial.log",
+    "raw/dice-chapters-transactions.jsonl",
+    "raw/dice-chapters.log",
+    "raw/dice-errand-linux.log",
+    "raw/dice-errand-qemu.log",
+    "raw/dice-errand-serial.log",
+    "raw/dice-errand-transactions.jsonl",
+    "raw/dice-errand.log",
+    "raw/frozen-qemu.log",
+    "raw/frozen-serial.log",
+    "raw/frozen-transactions.jsonl",
+    "raw/frozen.log",
+    "raw/host.log",
+    "raw/linux.log",
+    "raw/qnx-build.log",
+    "raw/qnx-itest.log",
+    "raw/snapshot.log"
+  ]
 }

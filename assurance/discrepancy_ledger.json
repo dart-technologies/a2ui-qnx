@@ -1,0 +1,173 @@
+{
+  "ledgerVersion": 1,
+  "evidence": {
+    "manifest": "assurance/FROZEN_MANIFEST.json",
+    "portable": {
+      "path": "assurance/results/final_results.json",
+      "environment": "AAOS JVM model and portable Linux daemon (bound and unbound)",
+      "sourceRevisions": {
+        "aaos": "8205e0ed86ed62adc6a333929535a3de7d236172",
+        "qnx": "d0cd497c503cbcf7cf58e9f7a129fd6c4aaa5e78"
+      },
+      "evaluations": 2312,
+      "oracleMismatches": 102,
+      "heldOutOracleMismatches": 52,
+      "parityDivergences": 114
+    },
+    "native": {
+      "path": "assurance/results/final_qnx_native.json",
+      "environment": "QNX SDP 8.0 x86_64 guest in QEMU",
+      "sourceRevision": "7b4b44a6d8172af4e27bc87cde37d2f0c1cf8ed6",
+      "subsetEvaluations": 64,
+      "subsetPasses": 58,
+      "subsetOracleMismatches": 6,
+      "portableParityMetricApplies": false
+    }
+  },
+  "scope": "Recorded semantic comparisons only; simulated/emulated evidence, not real-vehicle validation. No frozen expectations changed.",
+  "decisionImpact": {
+    "rowsWithDecisionChanges": 0,
+    "rowsWithAdmissionChanges": 0,
+    "rowsWithErrorCategoryChanges": 0,
+    "note": "All discrepant rows are drive replies with equal decisions maps and no admit or error fields."
+  },
+  "disjointBuckets": [
+    {"families": ["F1"], "portableOracleMismatches": 94, "portableParityDivergences": 88, "nativeOracleMismatches": 6},
+    {"families": ["F2"], "portableOracleMismatches": 8, "portableParityDivergences": 16, "nativeOracleMismatches": 0},
+    {"families": ["F3"], "portableOracleMismatches": 0, "portableParityDivergences": 4, "nativeOracleMismatches": 0},
+    {"families": ["F1", "F3"], "portableOracleMismatches": 0, "portableParityDivergences": 6, "nativeOracleMismatches": 0},
+    {"families": [], "portableOracleMismatches": 0, "portableParityDivergences": 0, "nativeOracleMismatches": 0}
+  ],
+  "families": [
+    {
+      "id": "F1",
+      "name": "voicePhrase title fallback",
+      "classification": "representational_serialization_difference",
+      "specVerdict": "silent_contract_ambiguity",
+      "portableOracleMismatches": 94,
+      "portableOracleMismatchesByScenarioFamily": {"action": 36, "dice": 58},
+      "portableOracleMismatchesByBackend": {"qnx-linux-bound": 47, "qnx-linux-unbound": 47},
+      "heldOutOracleMismatches": 44,
+      "portableParityDivergencesIncludingOverlap": 94,
+      "nativeOracleMismatches": 6,
+      "example": {
+        "scenario": "dice-Video-purchase",
+        "variant": "0x0",
+        "backend": "qnx-linux-unbound",
+        "comparison": "oracle",
+        "jsonPointer": "/projection/children/1/voicePhrase",
+        "expectedFieldPresent": false,
+        "actual": "Errand follow-up",
+        "decisionsOnBothSides": {"feature": "CONFIRM"}
+      },
+      "specReferences": ["docs/WIRE-SCHEMA.md:7-23", "docs/WIRE-SCHEMA.md:49-60"],
+      "specFinding": "The wire contract specifies the projection envelope and verbatim admission bytes, not declared vs effective phrase or omission vs empty encoding.",
+      "behaviorReferences": [
+        "assurance/oracle.py:139-143",
+        "assurance/oracle.py:174-184",
+        "assurance/aaos_eval_cli/AaosPolicyEval.java:106-128",
+        "core/component.cc:8-16",
+        "core/endpoint.cc:76-82"
+      ],
+      "recommendation": {
+        "planItem": "R1",
+        "action": "Defer the serializer change. Version the rule for undeclared, explicit empty and effective title fallback, including under string limits; preserve verbatim admission."
+      }
+    },
+    {
+      "id": "F2",
+      "name": "Unicode truncation unit",
+      "classification": "contract_ambiguity",
+      "specVerdict": "silent_contract_ambiguity",
+      "portableOracleMismatches": 8,
+      "heldOutOracleMismatches": 8,
+      "portableParityDivergencesIncludingOverlap": 16,
+      "nativeOracleMismatches": 0,
+      "scenarios": ["ho-unicode-3", "ho-unicode-7", "ho-unicode-8", "ho-unicode-9"],
+      "variants": ["0x4", "0x24"],
+      "example": {
+        "scenario": "ho-unicode-3",
+        "variant": "0x4",
+        "backend": "aaos-model",
+        "comparison": "oracle",
+        "jsonPointers": ["/projection/title", "/projection/subtitle"],
+        "expected": "🚗🚕…",
+        "actual": "🚗…",
+        "decisionsOnBothSides": {"root": "ALLOW"}
+      },
+      "specReferences": [
+        "docs/WIRE-SCHEMA.md:31-43",
+        "vectors/a2ui-automotive/conformance/automotive.yaml:16-36",
+        "aaos-car-libs@8205e0ed86ed62adc6a333929535a3de7d236172:a2ui-automotive/README.md:48-57"
+      ],
+      "specFinding": "maxString is named but has no specified unit; catalog prune vectors do not constrain values.",
+      "behaviorReferences": [
+        "assurance/oracle.py:155-158",
+        "core/text_util.cc:57-80",
+        "aaos-car-libs@8205e0ed86ed62adc6a333929535a3de7d236172:a2ui-model/src/main/java/art/dart/a2ui/policy/A2uiPruner.java:132-151"
+      ],
+      "recommendation": {
+        "planItem": "R2",
+        "action": "Defer an AAOS clamp change. Version the counting unit, truncation boundary and ellipsis budget before aligning UTF-16 and scalar-counting backends."
+      }
+    },
+    {
+      "id": "F3",
+      "name": "Unknown-action class label",
+      "classification": "contract_ambiguity",
+      "specVerdict": "silent_contract_ambiguity",
+      "portableOracleMismatches": 0,
+      "heldOutOracleMismatches": 0,
+      "portableParityDivergencesIncludingOverlap": 10,
+      "nativeOracleMismatches": 0,
+      "example": {
+        "scenario": "ho-upgrade-makes-bookings",
+        "variant": "0x1ff",
+        "backend": "qnx-linux-unbound",
+        "comparison": "aaos_daemon_parity",
+        "jsonPointer": "/classes/root",
+        "aaos": "CONSEQUENTIAL",
+        "qnx": "DESTRUCTIVE",
+        "decisionsOnBothSides": {"root": "REFUSE"}
+      },
+      "overlapWithF1": {
+        "scenario": "ho-upgrade-makes-bookings",
+        "variants": ["0x0", "0x8", "0x10"],
+        "backends": ["qnx-linux-bound", "qnx-linux-unbound"]
+      },
+      "specReferences": ["docs/WIRE-SCHEMA.md:16-23", "schemas/action-classes-v1.json:4-16"],
+      "specFinding": "The wire envelope and override vocabulary do not mandate an unknown-action fallback for all profiles.",
+      "behaviorReferences": [
+        "assurance/oracle.py:91-101",
+        "assurance/README.md:56-61",
+        "aaos-car-libs@8205e0ed86ed62adc6a333929535a3de7d236172:docs/ARCHITECTURE.md:36-49"
+      ],
+      "recommendation": {
+        "planItem": "R3",
+        "action": "Document the profile ambiguity. If a common label is needed, version its scope and preserve fail-closed handling rather than aligning labels alone."
+      }
+    }
+  ],
+  "nativeSubsetMisses": {
+    "confirmedFamily": "F1",
+    "classification": "representational_serialization_difference",
+    "specVerdict": "silent_contract_ambiguity",
+    "specReferences": ["docs/WIRE-SCHEMA.md:7-23", "docs/WIRE-SCHEMA.md:80-85"],
+    "specFinding": "The daemon transport parity rule does not settle the phrase representation.",
+    "countsBySeam": {"channel": {"pass": 29, "fail": 3}, "resmgr": {"pass": 29, "fail": 3}},
+    "scenario": "dice-Video-purchase",
+    "jsonPointer": "/projection/children/1/voicePhrase",
+    "expectedFieldPresent": false,
+    "actualOnBothSeams": "Errand follow-up",
+    "decisionsOnBothSidesByVariant": {
+      "0x0": {"feature": "CONFIRM"},
+      "0x8": {"feature": "REFUSE"},
+      "0x40": {"feature": "REFUSE"}
+    },
+    "unverified": ["Raw byte parity for this subset", "Common-revision portable and native rerun"],
+    "recommendation": {
+      "planItem": "R1",
+      "action": "Apply the F1 recommendation to both seams; recheck in T5 at the release snapshot."
+    }
+  }
+}

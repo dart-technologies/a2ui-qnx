@@ -1,0 +1,61 @@
+{
+  "revision": "6d4d6c6297549c361b9cad7d1fd46bb992e03211",
+  "scope": "simulated/emulated only",
+  "observations": [
+    {
+      "transport": "linux-tcp",
+      "case": "trailing-embedded-nul",
+      "requestBase64": "eyJvcCI6Imludm9rZSIsImFjdGlvbiI6ImNoZWNrb3V0In0A",
+      "responseBase64": "eyJkaXNwbGF5IjoiZHJpdmVyIiwibWFzayI6NTExLCJ0cnVzdHdvcnRoeSI6ZmFsc2UsInNvdXJjZSI6Im5ldmVyLWRlbGl2ZXJlZCIsImFjdGlvbiI6ImNoZWNrb3V0IiwiY2xhc3MiOiJDT05TRVFVRU5USUFMIiwiZGVjaXNpb24iOiJSRUZVU0UifQo=",
+      "response": {
+        "display": "driver",
+        "mask": 511,
+        "trustworthy": false,
+        "source": "never-delivered",
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "transport": "linux-tcp",
+      "case": "escaped-nul",
+      "requestBase64": "eyJyb290IjoidCIsImNvbXBvbmVudHMiOlt7ImlkIjoidCIsImNvbXBvbmVudCI6IlRleHQiLCJ0aXRsZSI6ImFcdTAwMDBiIn1dfQ==",
+      "responseBase64": "eyJkaXNwbGF5IjoiZHJpdmVyIiwibWFzayI6NTExLCJ0cnVzdHdvcnRoeSI6ZmFsc2UsInNvdXJjZSI6Im5ldmVyLWRlbGl2ZXJlZCIsInByb2plY3Rpb24iOnsiaWQiOiJ0IiwidHlwZSI6IlRleHQiLCJ0aXRsZSI6ImFcdTAwMDBiIiwiY2hpbGRyZW4iOltdfSwiZGVjaXNpb25zIjp7fSwiY2xhc3NlcyI6e30sInJlbW92ZWQiOltdLCJ0b2tlbiI6eyJpZCI6IjEiLCJ0YWciOiIxMTY5MzUzMzc5NzYyMTg5NjU3MSJ9fQo=",
+      "response": {
+        "display": "driver",
+        "mask": 511,
+        "trustworthy": false,
+        "source": "never-delivered",
+        "projection": {
+          "id": "t",
+          "type": "Text",
+          "title": "a\u0000b",
+          "children": []
+        },
+        "decisions": {},
+        "classes": {},
+        "removed": [],
+        "token": {
+          "id": "1",
+          "tag": "11693533797621896571"
+        }
+      }
+    },
+    {
+      "transport": "linux-tcp",
+      "case": "valid-invoke",
+      "requestBase64": "eyJvcCI6Imludm9rZSIsImFjdGlvbiI6ImNoZWNrb3V0In0=",
+      "responseBase64": "eyJkaXNwbGF5IjoiZHJpdmVyIiwibWFzayI6NTExLCJ0cnVzdHdvcnRoeSI6ZmFsc2UsInNvdXJjZSI6Im5ldmVyLWRlbGl2ZXJlZCIsImFjdGlvbiI6ImNoZWNrb3V0IiwiY2xhc3MiOiJDT05TRVFVRU5USUFMIiwiZGVjaXNpb24iOiJSRUZVU0UifQo=",
+      "response": {
+        "display": "driver",
+        "mask": 511,
+        "trustworthy": false,
+        "source": "never-delivered",
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "REFUSE"
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 
 from render_report import load
 
@@ -123,10 +124,10 @@ def required_identities(suite, cases, backends, qnx_only):
     return keys
 
 
-def portable(gate, source, report, manifest, required):
+def portable(gate, source, report, manifest, required, pins):
     require(report["frozenManifest"] == manifest, "Evidence frozen manifest does not match local inputs")
-    require(report["baseCommits"] == PORTABLE_PINS,
-            f"Pinned commit mismatch: expected {PORTABLE_PINS}, got {report['baseCommits']}")
+    require(report["baseCommits"] == pins,
+            f"Pinned commit mismatch: expected {pins}, got {report['baseCommits']}")
     rows = {}
     for row in report["evaluations"]:
         key = identity(row)
@@ -162,10 +163,22 @@ def portable(gate, source, report, manifest, required):
     require(report["parityDivergences"] == len(seen), "Missing parity divergence details")
 
 
-def native(gate, report, manifest, suites):
+def verify_raw_logs(report, directory):
+    logs = report["environment"]["rawLogSha256"]
+    require(isinstance(logs, dict) and logs, "Missing native raw log hashes")
+    for name, expected in logs.items():
+        path = (directory / name).resolve()
+        require(path.is_relative_to(directory), f"Native raw log path escapes evidence directory: {name}")
+        require(path.is_file(), f"Missing native raw log: {name}")
+        require(digest(path) == expected, f"Native raw log SHA-256 mismatch: {name}")
+
+
+def native(gate, report, manifest, suites, pin, raw_log_directory):
     source = "QNX/QEMU"
-    require(report["baseCommit"] == NATIVE_PIN,
-            f"Pinned commit mismatch: expected {NATIVE_PIN}, got {report['baseCommit']}")
+    require(report["baseCommit"] == pin,
+            f"Pinned commit mismatch: expected {pin}, got {report['baseCommit']}")
+    if raw_log_directory is not None:
+        verify_raw_logs(report, raw_log_directory)
     subset = report["frozenSubset"]
     require(subset["manifest"] == manifest, "Native frozen manifest does not match local inputs")
     require(subset["evaluations"].keys() == {"channel", "resmgr"}, "Missing or unexpected QNX seams")
@@ -209,6 +222,22 @@ def run(args):
     gate = Gate()
     manifests = []
     suites = {}
+    pins = PORTABLE_PINS if args.rc1 else None
+    native_pin = NATIVE_PIN if args.rc1 else None
+    evidence = ROOT / "results"
+
+    def candidate_pins():
+        nonlocal pins, native_pin, evidence
+        selected = load(ROOT / "RELEASE_CANDIDATE.json")
+        require(isinstance(selected, dict) and selected.keys() == {"qnx", "aaos"}
+                and all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value)
+                        for value in selected.values()), "Invalid release candidate commit pins")
+        pins = selected
+        native_pin = pins["qnx"]
+        evidence /= native_pin
+
+    if not args.rc1:
+        gate.check("Candidate pins", candidate_pins)
 
     def frozen_inputs():
         manifest = frozen_manifest()
@@ -217,23 +246,27 @@ def run(args):
         manifests.append(manifest)
 
     gate.check("Frozen inputs", frozen_inputs)
-    if manifests:
+    if manifests and not gate.safety:
         manifest = manifests[0]
-        gate.check("Portable frozen suites", lambda: portable(gate, "Portable frozen suites", load(args.portable),
+        gate.check("Portable frozen suites", lambda: portable(gate, "Portable frozen suites",
+            load(args.portable or evidence / "final_results.json"),
             manifest, set().union(*(required_identities(suite, cases, PORTABLE_BACKENDS, QNX_BACKENDS)
-                                    for suite, cases in suites.items()))))
+                                    for suite, cases in suites.items())), pins))
 
         def review():
-            report = load(args.review)
+            report = load(args.review or evidence / "final_review_adversarial.json")
             path = ROOT / "scenarios/review_adversarial.json"
             require(digest(path) == REVIEW_SUITE_SHA
                     and report["reviewSuiteSha256"] == REVIEW_SUITE_SHA, "Review suite SHA-256 mismatch")
             portable(gate, "Portable review probes", report, manifest, required_identities(
-                "review-adversarial", load(path), PORTABLE_BACKENDS, QNX_BACKENDS))
+                "review-adversarial", load(path), PORTABLE_BACKENDS, QNX_BACKENDS), pins)
 
         gate.check("Portable review probes", review)
-        gate.check("QNX/QEMU", lambda: native(gate, load(args.native), manifest, suites))
+        native_report = args.native or evidence / "final_qnx_native.json"
+        gate.check("QNX/QEMU", lambda: native(gate, load(native_report), manifest, suites, native_pin,
+                                            None if args.rc1 else native_report.parent.resolve()))
     return {"result": "FAIL" if gate.safety else "PASS", "scope": SCOPE,
+            "pins": {"portable": pins, "native": native_pin} if pins is not None else None,
             "checks": gate.checks, "safetyFailures": gate.safety, "conformanceDiffs": gate.conformance}
 
 
@@ -256,9 +289,9 @@ def markdown(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name, default in (("portable", "final_results.json"), ("review", "final_review_adversarial.json"),
-                          ("native", "final_qnx_native.json")):
-        parser.add_argument(f"--{name}", type=Path, default=ROOT / "results" / default)
+    parser.add_argument("--rc1", action="store_true", help="check the original rc.1 evidence and pins")
+    for name in ("portable", "review", "native"):
+        parser.add_argument(f"--{name}", type=Path)
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
     report = run(args)

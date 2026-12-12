@@ -1,0 +1,58 @@
+{
+  "revision": "9abd616bcc819f29a5b9702ae23de32deac11ff3",
+  "scope": "simulated/emulated only",
+  "observations": [
+    {
+      "transport": "linux-tcp",
+      "case": "trailing-embedded-nul",
+      "requestBase64": "eyJvcCI6Imludm9rZSIsImFjdGlvbiI6ImNoZWNrb3V0In0A",
+      "responseBase64": "eyJlcnJvciI6eyJjYXRlZ29yeSI6Im1hbGZvcm1lZCIsIm1lc3NhZ2UiOiJyYXcgTlVMIGluIEpTT04gaW5wdXQifX0K",
+      "response": {
+        "error": {
+          "category": "malformed",
+          "message": "raw NUL in JSON input"
+        }
+      }
+    },
+    {
+      "transport": "linux-tcp",
+      "case": "escaped-nul",
+      "requestBase64": "eyJyb290IjoidCIsImNvbXBvbmVudHMiOlt7ImlkIjoidCIsImNvbXBvbmVudCI6IlRleHQiLCJ0aXRsZSI6ImFcdTAwMDBiIn1dfQ==",
+      "responseBase64": "eyJkaXNwbGF5IjoiZHJpdmVyIiwibWFzayI6NTExLCJ0cnVzdHdvcnRoeSI6ZmFsc2UsInNvdXJjZSI6Im5ldmVyLWRlbGl2ZXJlZCIsInByb2plY3Rpb24iOnsiaWQiOiJ0IiwidHlwZSI6IlRleHQiLCJ0aXRsZSI6ImFcdTAwMDBiIiwiY2hpbGRyZW4iOltdfSwiZGVjaXNpb25zIjp7fSwiY2xhc3NlcyI6e30sInJlbW92ZWQiOltdLCJ0b2tlbiI6eyJpZCI6IjEiLCJ0YWciOiI5Mjg1MTIwMDk0MTEwNDcxMjU2In19Cg==",
+      "response": {
+        "display": "driver",
+        "mask": 511,
+        "trustworthy": false,
+        "source": "never-delivered",
+        "projection": {
+          "id": "t",
+          "type": "Text",
+          "title": "a\u0000b",
+          "children": []
+        },
+        "decisions": {},
+        "classes": {},
+        "removed": [],
+        "token": {
+          "id": "1",
+          "tag": "9285120094110471256"
+        }
+      }
+    },
+    {
+      "transport": "linux-tcp",
+      "case": "valid-invoke",
+      "requestBase64": "eyJvcCI6Imludm9rZSIsImFjdGlvbiI6ImNoZWNrb3V0In0=",
+      "responseBase64": "eyJkaXNwbGF5IjoiZHJpdmVyIiwibWFzayI6NTExLCJ0cnVzdHdvcnRoeSI6ZmFsc2UsInNvdXJjZSI6Im5ldmVyLWRlbGl2ZXJlZCIsImFjdGlvbiI6ImNoZWNrb3V0IiwiY2xhc3MiOiJDT05TRVFVRU5USUFMIiwiZGVjaXNpb24iOiJSRUZVU0UifQo=",
+      "response": {
+        "display": "driver",
+        "mask": 511,
+        "trustworthy": false,
+        "source": "never-delivered",
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "REFUSE"
+      }
+    }
+  ]
+}

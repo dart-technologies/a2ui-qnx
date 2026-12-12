@@ -1,0 +1,229 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+-- Configuring done (1.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/devin-worker/outpost/native-evidence-9abd616-baseline/build-linux
+[  0%] Built target qa2uiclient_autogen_timestamp_deps
+[  0%] Building CXX object core/CMakeFiles/a2ui_core.dir/action_class.cc.o
+[  1%] Exporting conformance vectors to JSON
+[  2%] Building CXX object core/CMakeFiles/a2ui_core.dir/action_policy.cc.o
+[  3%] Automatic MOC for target qa2uiclient
+exported 12 cases
+[  3%] Built target conformance_json
+[  4%] Building CXX object core/CMakeFiles/a2ui_core.dir/action_registry.cc.o
+[  5%] Building CXX object core/CMakeFiles/a2ui_core.dir/bounded_json.cc.o
+[  5%] Built target qa2uiclient_autogen
+[  6%] Building CXX object core/CMakeFiles/a2ui_core.dir/component.cc.o
+[  7%] Building CXX object ports/guest/qt/CMakeFiles/qa2uiclient.dir/qa2uiclient_autogen/mocs_compilation.cpp.o
+[  8%] Building CXX object ports/guest/qt/CMakeFiles/qa2uiclient.dir/qa2uiclient.cpp.o
+[  9%] Building CXX object core/CMakeFiles/a2ui_core.dir/component_type.cc.o
+[ 10%] Building CXX object core/CMakeFiles/a2ui_core.dir/display_binder.cc.o
+[ 11%] Building CXX object core/CMakeFiles/a2ui_core.dir/endpoint.cc.o
+[ 12%] Linking CXX static library libqa2uiclient.a
+[ 12%] Built target qa2uiclient
+[ 13%] Building CXX object core/CMakeFiles/a2ui_core.dir/handoff.cc.o
+[ 14%] Building CXX object core/CMakeFiles/a2ui_core.dir/message.cc.o
+[ 14%] Built target test_qt_interop_autogen_timestamp_deps
+[ 15%] Building CXX object core/CMakeFiles/a2ui_core.dir/message_processor.cc.o
+[ 16%] Building CXX object core/CMakeFiles/a2ui_core.dir/overlay_action_classes.cc.o
+[ 17%] Automatic MOC for target test_qt_interop
+[ 18%] Building CXX object core/CMakeFiles/a2ui_core.dir/pruner.cc.o
+[ 19%] Building CXX object core/CMakeFiles/a2ui_core.dir/projection_registry.cc.o
+[ 20%] Building CXX object core/CMakeFiles/a2ui_core.dir/restriction_policy.cc.o
+[ 20%] Built target test_qt_interop_autogen
+[ 21%] Building CXX object core/CMakeFiles/a2ui_core.dir/signal_registry.cc.o
+[ 22%] Building CXX object ports/guest/qt/CMakeFiles/test_qt_interop.dir/test_qt_interop_autogen/mocs_compilation.cpp.o
+[ 23%] Building CXX object ports/guest/qt/CMakeFiles/test_qt_interop.dir/test_qt_interop.cpp.o
+[ 24%] Building CXX object core/CMakeFiles/a2ui_core.dir/text_util.cc.o
+[ 24%] Building CXX object core/CMakeFiles/a2ui_core.dir/surface.cc.o
+[ 25%] Building CXX object core/CMakeFiles/a2ui_core.dir/value_limits.cc.o
+[ 26%] Building CXX object core/CMakeFiles/a2ui_core.dir/visible_tree.cc.o
+[ 27%] Linking CXX static library liba2ui_core.a
+[ 27%] Built target a2ui_core
+[ 28%] Building CXX object tests/CMakeFiles/test_action_class.dir/test_action_class.cc.o
+[ 29%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/adapters/bridge_util.cc.o
+[ 30%] Building CXX object tests/CMakeFiles/test_action_overlay.dir/test_action_overlay.cc.o
+[ 31%] Linking CXX executable test_qt_interop
+[ 31%] Built target test_qt_interop
+[ 32%] Building CXX object tests/CMakeFiles/test_action_policy.dir/test_action_policy.cc.o
+[ 33%] Linking CXX executable test_action_class
+[ 33%] Built target test_action_class
+[ 34%] Building CXX object tests/CMakeFiles/test_bounded_json.dir/test_bounded_json.cc.o
+[ 34%] Linking CXX executable test_action_policy
+[ 34%] Built target test_action_policy
+[ 35%] Building CXX object tests/CMakeFiles/test_component_type.dir/test_component_type.cc.o
+[ 36%] Linking CXX executable test_component_type
+[ 37%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/adapters/can_map.cc.o
+[ 37%] Built target test_component_type
+[ 38%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/adapters/someip_map.cc.o
+[ 39%] Linking CXX executable test_action_overlay
+[ 39%] Built target test_action_overlay
+[ 40%] Building CXX object tests/CMakeFiles/test_conformance_vectors.dir/test_conformance_vectors.cc.o
+[ 41%] Linking CXX executable test_bounded_json
+[ 41%] Built target test_bounded_json
+[ 42%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/signal_parse.cc.o
+[ 43%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/framing.cc.o
+[ 44%] Building CXX object tests/CMakeFiles/test_corpus_vectors.dir/test_corpus_vectors.cc.o
+[ 45%] Building CXX object tests/CMakeFiles/test_endpoint.dir/test_endpoint.cc.o
+[ 46%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/fd_stream.cc.o
+[ 47%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/linux/uds_server.cc.o
+[ 48%] Linking CXX executable test_conformance_vectors
+[ 48%] Built target test_conformance_vectors
+[ 49%] Building CXX object tests/CMakeFiles/test_handoff.dir/test_handoff.cc.o
+[ 50%] Linking CXX executable test_handoff
+[ 50%] Built target test_handoff
+[ 51%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/linux/signal_intake.cc.o
+[ 52%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/linux/signal_post.cc.o
+[ 53%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/linux/tcp_server.cc.o
+[ 54%] Linking CXX executable test_corpus_vectors
+[ 54%] Built target test_corpus_vectors
+[ 55%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/random_salt.cc.o
+[ 55%] Building CXX object tests/CMakeFiles/test_message_processor.dir/test_message_processor.cc.o
+[ 56%] Building CXX object tests/CMakeFiles/test_projection_registry.dir/test_projection_registry.cc.o
+[ 57%] Linking CXX executable test_endpoint
+[ 57%] Built target test_endpoint
+[ 58%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/serve_transaction.cc.o
+[ 59%] Linking CXX executable test_projection_registry
+[ 59%] Built target test_projection_registry
+[ 60%] Building CXX object tests/CMakeFiles/test_pruner.dir/test_pruner.cc.o
+[ 61%] Building CXX object ports/CMakeFiles/a2ui_ports.dir/verdict_log.cc.o
+[ 62%] Linking CXX executable test_pruner
+[ 62%] Built target test_pruner
+[ 63%] Building CXX object tests/CMakeFiles/test_restriction_policy.dir/test_restriction_policy.cc.o
+[ 64%] Linking CXX executable test_restriction_policy
+[ 64%] Built target test_restriction_policy
+[ 65%] Building CXX object tests/CMakeFiles/test_signal_registry.dir/test_signal_registry.cc.o
+[ 66%] Building CXX object tests/CMakeFiles/test_surface.dir/test_surface.cc.o
+[ 67%] Linking CXX executable test_message_processor
+[ 67%] Built target test_message_processor
+[ 68%] Building CXX object tests/CMakeFiles/test_value_limits.dir/test_value_limits.cc.o
+[ 69%] Linking CXX executable test_signal_registry
+[ 69%] Built target test_signal_registry
+[ 70%] Building CXX object tests/CMakeFiles/test_visible_tree.dir/test_visible_tree.cc.o
+[ 71%] Linking CXX executable test_value_limits
+[ 71%] Built target test_value_limits
+[ 72%] Linking CXX static library liba2ui_ports.a
+[ 73%] Linking CXX executable test_visible_tree
+[ 73%] Built target test_visible_tree
+[ 73%] Built target a2ui_ports
+[ 74%] Building CXX object ports/CMakeFiles/someip_bridge.dir/adapters/someip_bridge.cc.o
+[ 75%] Building CXX object ports/CMakeFiles/can_bridge.dir/adapters/can_bridge.cc.o
+[ 76%] Building CXX object ports/CMakeFiles/someip_stub.dir/adapters/someip_stub.cc.o
+[ 77%] Linking CXX executable someip_stub
+[ 78%] Linking CXX executable can_bridge
+[ 78%] Built target someip_stub
+[ 78%] Building CXX object ports/CMakeFiles/a2uid-linux.dir/linux/a2uid_linux.cc.o
+[ 78%] Built target can_bridge
+[ 79%] Building CXX object tests/CMakeFiles/test_can_map.dir/test_can_map.cc.o
+[ 80%] Linking CXX executable someip_bridge
+[ 80%] Built target someip_bridge
+[ 81%] Building CXX object tests/CMakeFiles/test_framing.dir/test_framing.cc.o
+[ 82%] Linking CXX executable test_surface
+[ 83%] Linking CXX executable test_can_map
+[ 83%] Built target test_surface
+[ 84%] Building CXX object tests/CMakeFiles/test_random_salt.dir/test_random_salt.cc.o
+[ 84%] Built target test_can_map
+[ 84%] Building CXX object tests/CMakeFiles/test_signal_intake.dir/test_signal_intake.cc.o
+[ 85%] Linking CXX executable test_framing
+[ 85%] Built target test_framing
+[ 86%] Building CXX object tests/CMakeFiles/test_rule_examples.dir/test_rule_examples.cc.o
+[ 87%] Linking CXX executable test_random_salt
+[ 87%] Built target test_random_salt
+[ 88%] Building CXX object tests/CMakeFiles/test_serve_guards.dir/test_serve_guards.cc.o
+[ 89%] Linking CXX executable test_rule_examples
+[ 90%] Linking CXX executable test_signal_intake
+[ 90%] Built target test_rule_examples
+[ 91%] Building CXX object tests/CMakeFiles/test_signal_parse.dir/test_signal_parse.cc.o
+[ 91%] Built target test_signal_intake
+[ 92%] Building CXX object tests/CMakeFiles/test_someip_map.dir/test_someip_map.cc.o
+[ 93%] Linking CXX executable a2uid-linux
+[ 93%] Built target a2uid-linux
+[ 94%] Building CXX object tests/CMakeFiles/test_uds_drive.dir/test_uds_drive.cc.o
+[ 95%] Linking CXX executable test_someip_map
+[ 96%] Linking CXX executable test_serve_guards
+[ 96%] Built target test_serve_guards
+[ 97%] Building CXX object tests/CMakeFiles/test_verdict_log.dir/test_verdict_log.cc.o
+[ 97%] Built target test_someip_map
+[ 98%] Linking CXX executable test_signal_parse
+[ 98%] Built target test_signal_parse
+[ 99%] Linking CXX executable test_uds_drive
+[ 99%] Built target test_uds_drive
+[100%] Linking CXX executable test_verdict_log
+[100%] Built target test_verdict_log
+Internal ctest changing into directory: /home/devin-worker/outpost/native-evidence-9abd616-baseline/build-linux
+Test project /home/devin-worker/outpost/native-evidence-9abd616-baseline/build-linux
+      Start  1: guest_qt_interop
+ 1/32 Test  #1: guest_qt_interop .................   Passed    0.09 sec
+      Start  2: conformance_vectors
+ 2/32 Test  #2: conformance_vectors ..............   Passed    0.00 sec
+      Start  3: corpus_vectors
+ 3/32 Test  #3: corpus_vectors ...................   Passed    0.01 sec
+      Start  4: test_action_class
+ 4/32 Test  #4: test_action_class ................   Passed    0.00 sec
+      Start  5: test_action_overlay
+ 5/32 Test  #5: test_action_overlay ..............   Passed    0.00 sec
+      Start  6: test_action_policy
+ 6/32 Test  #6: test_action_policy ...............   Passed    0.00 sec
+      Start  7: test_bounded_json
+ 7/32 Test  #7: test_bounded_json ................   Passed    0.00 sec
+      Start  8: test_can_map
+ 8/32 Test  #8: test_can_map .....................   Passed    0.00 sec
+      Start  9: test_component_type
+ 9/32 Test  #9: test_component_type ..............   Passed    0.00 sec
+      Start 10: test_endpoint
+10/32 Test #10: test_endpoint ....................   Passed    0.02 sec
+      Start 11: test_framing
+11/32 Test #11: test_framing .....................   Passed    0.01 sec
+      Start 12: test_handoff
+12/32 Test #12: test_handoff .....................   Passed    0.00 sec
+      Start 13: test_message_processor
+13/32 Test #13: test_message_processor ...........   Passed    0.00 sec
+      Start 14: test_projection_registry
+14/32 Test #14: test_projection_registry .........   Passed    0.14 sec
+      Start 15: test_pruner
+15/32 Test #15: test_pruner ......................   Passed    0.00 sec
+      Start 16: test_random_salt
+16/32 Test #16: test_random_salt .................   Passed    0.00 sec
+      Start 17: test_restriction_policy
+17/32 Test #17: test_restriction_policy ..........   Passed    0.00 sec
+      Start 18: test_signal_intake
+18/32 Test #18: test_signal_intake ...............   Passed    0.21 sec
+      Start 19: test_serve_guards
+19/32 Test #19: test_serve_guards ................   Passed    0.00 sec
+      Start 20: test_signal_parse
+20/32 Test #20: test_signal_parse ................   Passed    0.00 sec
+      Start 21: test_signal_registry
+21/32 Test #21: test_signal_registry .............   Passed    0.00 sec
+      Start 22: test_someip_map
+22/32 Test #22: test_someip_map ..................   Passed    0.01 sec
+      Start 23: test_surface
+23/32 Test #23: test_surface .....................   Passed    0.01 sec
+      Start 24: test_uds_drive
+24/32 Test #24: test_uds_drive ...................   Passed    0.23 sec
+      Start 25: test_value_limits
+25/32 Test #25: test_value_limits ................   Passed    0.00 sec
+      Start 26: test_verdict_log
+26/32 Test #26: test_verdict_log .................   Passed    0.16 sec
+      Start 27: test_visible_tree
+27/32 Test #27: test_visible_tree ................   Passed    0.00 sec
+      Start 28: rule_examples
+28/32 Test #28: rule_examples ....................   Passed    0.00 sec
+      Start 29: guest_python_interop
+29/32 Test #29: guest_python_interop .............   Passed    2.41 sec
+      Start 30: safety_signal_sim_timeline
+30/32 Test #30: safety_signal_sim_timeline .......   Passed    7.23 sec
+      Start 31: botopia_release_gate
+31/32 Test #31: botopia_release_gate .............   Passed    1.80 sec
+      Start 32: no_qnx_headers
+32/32 Test #32: no_qnx_headers ...................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 32
+
+Total Test time (real) =  12.40 sec

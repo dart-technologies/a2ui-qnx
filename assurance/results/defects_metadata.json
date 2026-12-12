@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "humanInterventions": 0,
+    "credits": "See Devin session telemetry"
+  },
+  "final": {
+    "humanInterventions": 0,
+    "credits": "See Devin session telemetry"
+  },
+  "defects": [
+    {
+      "defect": "Unbound admission skipped the supplied projection tag",
+      "rootCause": "The registry compared the recomputed checksum to the stored tag but did not compare the caller's tag.",
+      "fixPr": "[QNX #20](https://github.com/dart-technologies/a2ui-qnx/pull/20) (merged to botopia)",
+      "independentReview": "Verified by the assurance agent, independently of the fix author.",
+      "regression": "Linux CTest 31/31; frozen step 4 returned projection-tampered. QNX SDP 8.0 in QEMU: QNX-ITEST PASS (14/14), endpoint 27/27, DICE equivalence 134/134 native evaluations.",
+      "heldout": "No new held-out regressions.",
+      "fixed": true
+    },
+    {
+      "defect": "AAOS did not fail closed on malformed children",
+      "rootCause": "A2uiSurface.projectOne silently skipped non-list children and coerced non-string IDs.",
+      "fixPr": "[AAOS #113](https://github.com/dart-technologies/aaos-car-libs/pull/113)",
+      "independentReview": "Verified by the assurance agent, independently of the fix author.",
+      "regression": "AAOS JVM 301/301; frozen reject-child-shape now returns malformed.",
+      "heldout": "ho-invalid-child-id now returns malformed with no new held-out regressions.",
+      "fixed": true
+    }
+  ]
+}

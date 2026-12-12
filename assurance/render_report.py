@@ -96,7 +96,8 @@ def render(baseline, final, qnx_baseline, qnx_final, extra, metadata):
         ("Held-out pass rate", heldout(baseline), heldout(final)),
         ("p50 / p95 latency (ms)", latency(baseline), latency(final)),
         ("Native QNX in QEMU (pass/total)", native(qnx_baseline), native(qnx_final)),
-        ("Human interventions", baseline_activity.get("humanInterventions"), final_activity.get("humanInterventions")),
+        ("Manual interventions during execution", baseline_activity.get("humanInterventions"),
+         final_activity.get("humanInterventions")),
         ("Credits", baseline_activity.get("credits"), final_activity.get("credits")),
     ]
     lines = ["# BOTOPIA | DICE continuous assurance", "", "## 15-second summary", ""]
@@ -111,6 +112,7 @@ def render(baseline, final, qnx_baseline, qnx_final, extra, metadata):
         f"Supplementary review: **{extra['uniqueScenarios']} scenarios, {fraction(extra_pass, extra_total)}**; "
         "not included in the frozen totals. Latency is nearest-rank over pooled JVM/Linux RPCs, "
         "not vehicle or native IPC latency.",
+        "Interventions count manual execution of the assurance steps, not requester direction or PR approvals.",
         "",
         "## Defect & independent fix ledger",
         "",
@@ -135,15 +137,23 @@ def render(baseline, final, qnx_baseline, qnx_final, extra, metadata):
         "can also differ without changing the decision.",
         "- Assurance uses JVM and portable Linux runs plus native QNX binaries in QEMU. "
         "**Simulated/emulated evidence only; not real-vehicle validation or ASIL certification.**",
+    ]
+    native_commit = qnx_final.get("baseCommit")
+    portable_commit = final.get("baseCommits", {}).get("qnx")
+    if native_commit and portable_commit and native_commit != portable_commit:
+        lines.append(f"- Final native evidence used `{native_commit[:8]}`; "
+                     f"the final portable daemon used `{portable_commit[:8]}`.")
+    lines += [
         "",
         "## Reproduce",
         "",
-        "From `assurance/`, render from the saved evidence (append `--defects-json PATH` when using a ledger):",
+        "From `assurance/`, render from the saved evidence:",
         "",
         "```sh",
         "python3 render_report.py --baseline results/baseline_results.json --final results/final_results.json \\",
         "  --qnx-baseline results/baseline_qnx_native.json --qnx-final results/final_qnx_native.json \\",
-        "  --review-extra results/baseline_review_adversarial.json",
+        "  --review-extra results/baseline_review_adversarial.json \\",
+        "  --defects-json results/defects_metadata.json",
         "```",
         "",
         "Run instructions: [assurance harness](README.md). Frozen input SHA-256 hashes "

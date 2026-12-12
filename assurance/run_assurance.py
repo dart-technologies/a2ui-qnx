@@ -342,8 +342,10 @@ def main():
     suite_group.add_argument("--review-adversarial", dest="extra_suite", action="store_const",
                              const=ROOT / "scenarios/review_adversarial.json",
                              help="shorthand for the supplementary review suite")
-    parser.add_argument("--aaos", type=Path, default=REPO.parent / "aaos-car-libs")
-    parser.add_argument("--daemon", type=Path, default=REPO / "build/ports/a2uid-linux")
+    parser.add_argument("--aaos", "--aaos-repo", type=Path, default=REPO.parent / "aaos-car-libs")
+    parser.add_argument("--daemon", "--daemon-bin", type=Path, default=REPO / "build/ports/a2uid-linux")
+    parser.add_argument("--daemon-source", type=Path, default=REPO,
+                        help="Git checkout used to build the daemon binary")
     parser.add_argument("--java-home", type=Path, default=tools / "jdk-21")
     parser.add_argument("--android-platform", type=Path,
                         default=tools / "assurance-android-sdk/platforms/android-37.0")
@@ -383,7 +385,7 @@ def main():
         "uniqueScenarios": sum(counts.values()),
         "scenariosBySuite": counts,
         "familiesBySuite": families,
-        "baseCommits": {"qnx": revision(REPO), "aaos": revision(options.aaos)},
+        "baseCommits": {"qnx": revision(options.daemon_source), "aaos": revision(options.aaos)},
         "daemonSha256": digest(options.daemon),
         "frozenManifest": manifest,
         "elapsedSeconds": round(time.perf_counter() - start, 3),

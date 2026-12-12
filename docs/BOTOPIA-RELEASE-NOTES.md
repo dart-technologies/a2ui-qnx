@@ -1,6 +1,6 @@
-# BOTOPIA DICE — release candidate 2
+# BOTOPIA DICE — release candidate
 
-**Proposed tag:** `botopia-rc.2` on `a2ui-qnx` `botopia`, after review and Mike’s approval. This package creates no tag or release and makes no external submission.
+**Tag:** `botopia-rc.1` on `a2ui-qnx` at `241a4a6` and on `aaos-car-libs` at `b73411b`. No GitHub release or external submission.
 
 | Repository | Product snapshot |
 | --- | --- |

@@ -86,9 +86,10 @@ commit IDs) and checks all three reports under `results/<qnx-commit>/`:
 To select a new candidate, commit its source pins and fresh reports together.
 Generate the portable reports with `run_assurance.py` (normal run and
 `--review-adversarial`, respectively); use native recordings from the same
-QNX commit. Candidate mode checks the SHA-256 of every raw log listed in the
-native report, resolving log paths relative to that report. Missing reports or
-logs, mismatched pins, and raw-log hash mismatches fail closed.
+QNX commit. Candidate mode requires a hash entry for each log in the committed
+`requiredNativeRawLogs` list and checks the SHA-256 of every log listed in the
+native report, resolving paths relative to that report. Missing reports, log
+entries or files, and pin or hash mismatches fail closed.
 
 The 9abd616 evidence directory also includes `nul-native-replay.json`.
 On both the QNX channel and resource manager, a raw trailing NUL returned

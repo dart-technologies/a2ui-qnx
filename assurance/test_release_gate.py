@@ -136,17 +136,24 @@ class ReleaseGateTest(unittest.TestCase):
         self.assertIn("Oracle and parity actual verdicts disagree", failure["detail"])
 
     def candidate_evidence(self):
-        candidate = load(self.root / "RELEASE_CANDIDATE.json")
+        config = self.root / "RELEASE_CANDIDATE.json"
+        selected = load(config)
+        candidate = {name: selected[name] for name in ("qnx", "aaos")}
         directory = self.root / "results" / candidate["qnx"]
         directory.mkdir(exist_ok=True)
         log = directory / "raw" / "test-console.log"
         log.parent.mkdir(exist_ok=True)
         log.write_bytes(b"Simulated native evidence\n")
+        extra_log = log.parent / "test-build.log"
+        extra_log.write_bytes(b"Simulated native build\n")
+        hashes = {path.relative_to(directory).as_posix(): sha256(path.read_bytes()).hexdigest()
+                  for path in (log, extra_log)}
+        config.write_text(json.dumps({**candidate, "requiredNativeRawLogs": list(hashes)}))
         for name in ("final_results.json", "final_review_adversarial.json", "final_qnx_native.json"):
             report = load(self.root / "results" / name)
             if name == "final_qnx_native.json":
                 report["baseCommit"] = candidate["qnx"]
-                report["environment"]["rawLogSha256"] = {"raw/test-console.log": sha256(log.read_bytes()).hexdigest()}
+                report["environment"]["rawLogSha256"] = hashes
             else:
                 report["baseCommits"] = candidate
             (directory / name).write_text(json.dumps(report))
@@ -183,13 +190,25 @@ class ReleaseGateTest(unittest.TestCase):
         self.assertEqual(failure["source"], "QNX/QEMU")
         self.assertIn("Missing native raw log: raw/test-console.log", failure["detail"])
 
+    def test_candidate_rejects_missing_native_log_and_hash(self):
+        candidate, log = self.candidate_evidence()
+        log.unlink()
+        self.mutate(f"{candidate['qnx']}/final_qnx_native.json",
+                    lambda native: native["environment"]["rawLogSha256"].pop("raw/test-console.log"))
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertEqual(failure["source"], "QNX/QEMU")
+        self.assertIn("Missing required native raw log hashes: raw/test-console.log", failure["detail"])
+
     def test_default_does_not_fall_back_to_rc1_when_candidate_pins_are_missing(self):
         (self.root / "RELEASE_CANDIDATE.json").unlink()
         failure, = self.gate(1)["safetyFailures"]
         self.assertEqual(failure["source"], "Candidate pins")
 
     def test_invalid_candidate_pins_block_release(self):
-        (self.root / "RELEASE_CANDIDATE.json").write_text('{"qnx":"../../results","aaos":"stub"}')
+        config = self.root / "RELEASE_CANDIDATE.json"
+        selected = load(config)
+        selected["qnx"] = "../../results"
+        config.write_text(json.dumps(selected))
         failure, = self.gate(1)["safetyFailures"]
         self.assertIn("Invalid release candidate commit pins", failure["detail"])
 

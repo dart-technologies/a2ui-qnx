@@ -1,7 +1,10 @@
 """Verifier shim: normalize AAOS errors and preserve every assertion outcome."""
 
+from argparse import ArgumentParser
 from collections import defaultdict
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 import json
 import sys
 
@@ -57,10 +60,19 @@ def main():
         raise SystemExit("Challenge manifest does not match the independently pinned SHA-256")
     sealed.observed_request = observed_request
     sealed.Results = EvidenceResults
-    status = sealed.main()
-    if "--check-seal" in sys.argv:
+    parsed = None
+
+    class CaptureParser(ArgumentParser):
+        def parse_args(self, *args, **kwargs):
+            nonlocal parsed
+            parsed = super().parse_args(*args, **kwargs)
+            return parsed
+
+    with patch.object(sealed, "argparse", SimpleNamespace(ArgumentParser=CaptureParser)):
+        status = sealed.main()
+    if parsed.check_seal:
         return status
-    out = Path(sys.argv[sys.argv.index("--out") + 1])
+    out = parsed.out
     combined = json.loads(out.read_text())
     for backend, counts in combined["backends"].items():
         by_backend = {k: combined[k] for k in (

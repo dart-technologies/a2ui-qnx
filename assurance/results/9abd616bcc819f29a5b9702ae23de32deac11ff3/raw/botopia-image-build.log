@@ -1,0 +1,43 @@
+make: Entering directory '/home/devin-worker/outpost/native-evidence-9abd616/qnx'
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/action_class.cc -o ../core/action_class.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/action_registry.cc -o ../core/action_registry.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/action_policy.cc -o ../core/action_policy.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/bounded_json.cc -o ../core/bounded_json.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/component.cc -o ../core/component.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/component_type.cc -o ../core/component_type.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/display_binder.cc -o ../core/display_binder.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/endpoint.cc -o ../core/endpoint.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/handoff.cc -o ../core/handoff.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/message.cc -o ../core/message.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/message_processor.cc -o ../core/message_processor.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/overlay_action_classes.cc -o ../core/overlay_action_classes.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/pruner.cc -o ../core/pruner.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/projection_registry.cc -o ../core/projection_registry.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/restriction_policy.cc -o ../core/restriction_policy.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/signal_registry.cc -o ../core/signal_registry.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/surface.cc -o ../core/surface.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/text_util.cc -o ../core/text_util.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/value_limits.cc -o ../core/value_limits.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../core/visible_tree.cc -o ../core/visible_tree.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/adapters/bridge_util.cc -o ../ports/adapters/bridge_util.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/adapters/can_map.cc -o ../ports/adapters/can_map.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/adapters/someip_map.cc -o ../ports/adapters/someip_map.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/signal_parse.cc -o ../ports/signal_parse.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/framing.cc -o ../ports/framing.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/fd_stream.cc -o ../ports/fd_stream.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/linux/uds_server.cc -o ../ports/linux/uds_server.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/linux/signal_intake.cc -o ../ports/linux/signal_intake.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/linux/signal_post.cc -o ../ports/linux/signal_post.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/linux/tcp_server.cc -o ../ports/linux/tcp_server.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/random_salt.cc -o ../ports/random_salt.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/serve_transaction.cc -o ../ports/serve_transaction.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -c ../ports/verdict_log.cc -o ../ports/verdict_log.o
+ar rcs libcore_qnx.a ../core/action_class.o ../core/action_registry.o ../core/action_policy.o ../core/bounded_json.o ../core/component.o ../core/component_type.o ../core/display_binder.o ../core/endpoint.o ../core/handoff.o ../core/message.o ../core/message_processor.o ../core/overlay_action_classes.o ../core/pruner.o ../core/projection_registry.o ../core/restriction_policy.o ../core/signal_registry.o ../core/surface.o ../core/text_util.o ../core/value_limits.o ../core/visible_tree.o ../ports/adapters/bridge_util.o ../ports/adapters/can_map.o ../ports/adapters/someip_map.o ../ports/signal_parse.o ../ports/framing.o ../ports/fd_stream.o ../ports/linux/uds_server.o ../ports/linux/signal_intake.o ../ports/linux/signal_post.o ../ports/linux/tcp_server.o ../ports/random_salt.o ../ports/serve_transaction.o ../ports/verdict_log.o
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -o a2uid a2uid.cc channel_server.cc resmgr_frontend.cc libcore_qnx.a
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Werror -std=gnu++17 -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -o botopia_equiv_probe botopia_equiv_probe.cc
+python3 -c "import secrets,pathlib; \
+    p=pathlib.Path('../images/x86_64-qemu-botopia.bld'); \
+    p.write_text(pathlib.Path('../images/x86_64-qemu-botopia.bld.in').read_text().replace( \
+    '@DEMO_SALT@', secrets.token_hex(8)))"
+cd .. && mkifs images/x86_64-qemu-botopia.bld images/x86_64-qemu-botopia.ifs
+make: Leaving directory '/home/devin-worker/outpost/native-evidence-9abd616/qnx'

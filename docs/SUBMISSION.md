@@ -32,10 +32,13 @@ DEMO.
 Under the hood is a port of Dart's working AAOS A2UI policy layer to
 portable C++17 with zero QNX headers in `core/`, fronted by two thin
 QNX-native seams: a channel server (`name_attach` + `MsgReceive`/`MsgReply`)
-and a resource-manager frontend (`/dev/a2ui`). The same 254 tests replay the
-same vendored vectors on the Linux host and on QEMU, and a boot-time jitter
+and a resource-manager frontend (`/dev/a2ui`). The submission baseline has
+254 tests, including vendored vector replay on Linux; QEMU runs a selected
+subset of suites.[^test-count] A boot-time jitter
 probe floods the engine with ~19k mixed transactions while a SCHED_FIFO
 watchdog holds 100Hz with 0 missed 5ms deadlines on QEMU TCG.
+
+[^test-count]: The 254 baseline cases are `TEST()` registrations across C++ CTest binaries at `786f886`, including the vector-runner tests (12 conformance and 18 corpus fixtures). On `botopia`, 258 cases are registered across 27 C++ binaries; host CTest reports 30 entries. On QEMU, `scripts/qnx-itest.py --endpoint` runs 13 selected suites plus `test_endpoint`, not all binaries.
 
 Upstream: `github.com/dart-technologies/aaos-car-libs` (referenced by URL and
 commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).

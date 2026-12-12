@@ -318,6 +318,11 @@ def main():
     tmp = f"/tmp/a2ui-sim-{os.getpid()}"
     run_timeline(daemon, tmp)
     run_dice(daemon, tmp)
+    chapters = subprocess.run(
+        [sys.executable, os.path.join(HERE, "botopia-qnx-equiv.py"), "--fixture",
+         "dice-chapters", "--linux-bin", daemon, "--linux-only", "--out", os.devnull],
+        timeout=20, check=False)
+    check("dice-chapters", chapters.returncode == 0)
     run_timed(daemon, tmp)
     print(f"{len(FAILURES)} failures" if FAILURES else "ALL PASS")
     return 1 if FAILURES else 0

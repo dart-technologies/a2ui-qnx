@@ -1,0 +1,2419 @@
+{
+  "cases_per_path": 30,
+  "fixture": "dice-chapters",
+  "paths": {
+    "linux-framed": {
+      "dice-chapter-arrival/drive/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-arrival/drive/invoke": {
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/drive/projection": {
+        "classes": {
+          "action-checkout": "CONSEQUENTIAL"
+        },
+        "decisions": {
+          "action-checkout": "REFUSE"
+        },
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Queens Center \u00b7 92nd Street",
+              "title": "Samsung 6:30 \u00b7 Entrance B",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "action": "checkout",
+              "children": [],
+              "id": "action-checkout",
+              "title": "Reserve & checkout \u00b7 $229.99",
+              "type": "Button",
+              "voicePhrase": "Reserve & checkout \u00b7 $229.99"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "appointment-name",
+            "type": "TextField"
+          },
+          {
+            "id": "appointment-option",
+            "type": "ChoicePicker"
+          },
+          {
+            "id": "appointment-slot",
+            "type": "DateTimeInput"
+          },
+          {
+            "id": "appointment-trade-in",
+            "type": "CheckBox"
+          },
+          {
+            "id": "modal-checkout",
+            "type": "Modal"
+          },
+          {
+            "id": "slides-food-court",
+            "type": "Image"
+          },
+          {
+            "id": "slides-samsung",
+            "type": "Image"
+          },
+          {
+            "id": "slides-target",
+            "type": "Image"
+          },
+          {
+            "id": "tile-store-1",
+            "type": "Card"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-arrival/park/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-arrival/park/invoke": {
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/park/projection": {
+        "classes": {
+          "action-checkout": "CONSEQUENTIAL"
+        },
+        "decisions": {
+          "action-checkout": "CONFIRM"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Queens Center \u00b7 92nd Street",
+              "title": "Samsung 6:30 \u00b7 Entrance B",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "slides-samsung",
+              "subtitle": "Preview \u00b7 A11+ hands-on demo",
+              "title": "Samsung Experience Store",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-target",
+              "subtitle": "Preview \u00b7 Level 2 skybridge",
+              "title": "Target",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-food-court",
+              "subtitle": "Preview \u00b7 Dining on the lower level",
+              "title": "Food court",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "appointment-slot",
+                  "subtitle": "6:30 PM",
+                  "title": "Appointment",
+                  "type": "DateTimeInput"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-option",
+                  "subtitle": "A11+ \u00b7 Wi-Fi",
+                  "title": "Tablet",
+                  "type": "ChoicePicker"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-name",
+                  "title": "Name",
+                  "type": "TextField"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-trade-in",
+                  "title": "Bring a trade-in",
+                  "type": "CheckBox"
+                }
+              ],
+              "id": "tile-store-1",
+              "subtitle": "A11+ tablet appointment",
+              "title": "Samsung Experience Store",
+              "type": "Card"
+            },
+            {
+              "action": "checkout",
+              "children": [],
+              "id": "action-checkout",
+              "title": "Reserve & checkout \u00b7 $229.99",
+              "type": "Button",
+              "voicePhrase": "Reserve & checkout \u00b7 $229.99"
+            },
+            {
+              "children": [],
+              "id": "modal-checkout",
+              "subtitle": "Preview \u00b7 no payment or real booking.",
+              "title": "Confirm preview reservation?",
+              "type": "Modal"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/repark/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-arrival/repark/invoke": {
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/repark/projection": {
+        "classes": {
+          "action-checkout": "CONSEQUENTIAL"
+        },
+        "decisions": {
+          "action-checkout": "CONFIRM"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Queens Center \u00b7 92nd Street",
+              "title": "Samsung 6:30 \u00b7 Entrance B",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "slides-samsung",
+              "subtitle": "Preview \u00b7 A11+ hands-on demo",
+              "title": "Samsung Experience Store",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-target",
+              "subtitle": "Preview \u00b7 Level 2 skybridge",
+              "title": "Target",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-food-court",
+              "subtitle": "Preview \u00b7 Dining on the lower level",
+              "title": "Food court",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "appointment-slot",
+                  "subtitle": "6:30 PM",
+                  "title": "Appointment",
+                  "type": "DateTimeInput"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-option",
+                  "subtitle": "A11+ \u00b7 Wi-Fi",
+                  "title": "Tablet",
+                  "type": "ChoicePicker"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-name",
+                  "title": "Name",
+                  "type": "TextField"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-trade-in",
+                  "title": "Bring a trade-in",
+                  "type": "CheckBox"
+                }
+              ],
+              "id": "tile-store-1",
+              "subtitle": "A11+ tablet appointment",
+              "title": "Samsung Experience Store",
+              "type": "Card"
+            },
+            {
+              "action": "checkout",
+              "children": [],
+              "id": "action-checkout",
+              "title": "Reserve & checkout \u00b7 $229.99",
+              "type": "Button",
+              "voicePhrase": "Reserve & checkout \u00b7 $229.99"
+            },
+            {
+              "children": [],
+              "id": "modal-checkout",
+              "subtitle": "Preview \u00b7 no payment or real booking.",
+              "title": "Confirm preview reservation?",
+              "type": "Modal"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/repark/stale-drive-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-arrival/repark/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-charge/drive/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-charge/drive/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Coffee break \u00b7 Queens Center",
+              "title": "Charger 0.4 mi \u00b7 80% in 25 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "audio-coffee",
+            "type": "AudioPlayer"
+          },
+          {
+            "id": "list-chargers",
+            "type": "List"
+          },
+          {
+            "id": "row-charger-1",
+            "type": "Row"
+          },
+          {
+            "id": "row-charger-2",
+            "type": "Row"
+          },
+          {
+            "id": "slider-charge",
+            "type": "Slider"
+          },
+          {
+            "id": "video-coffee",
+            "type": "Video"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-charge/drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-charge/park/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-charge/park/projection": {
+        "classes": {
+          "audio-coffee": "SAFE",
+          "video-coffee": "SAFE"
+        },
+        "decisions": {
+          "audio-coffee": "ALLOW",
+          "video-coffee": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Coffee break \u00b7 Queens Center",
+              "title": "Charger 0.4 mi \u00b7 80% in 25 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "video-coffee",
+              "subtitle": "Parked entertainment \u00b7 Offline preview",
+              "title": "Big Buck Bunny",
+              "type": "Video",
+              "voicePhrase": "Big Buck Bunny"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "audio-coffee",
+              "title": "Coffee break audio",
+              "type": "AudioPlayer",
+              "voicePhrase": "Coffee break audio"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-charger-1",
+                  "subtitle": "150 kW \u00b7 3 free \u00b7 $0.42/kWh",
+                  "title": "Queens Center \u00b7 0.4 mi",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-charger-2",
+                  "subtitle": "75 kW \u00b7 2 free \u00b7 $0.36/kWh",
+                  "title": "Queens Boulevard \u00b7 1.2 mi",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-chargers",
+              "subtitle": "Preview \u00b7 Pricing and availability are illustrative",
+              "title": "Nearby chargers",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "slider-charge",
+              "title": "Target charge",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-charge/repark/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-charge/repark/projection": {
+        "classes": {
+          "audio-coffee": "SAFE",
+          "video-coffee": "SAFE"
+        },
+        "decisions": {
+          "audio-coffee": "ALLOW",
+          "video-coffee": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Coffee break \u00b7 Queens Center",
+              "title": "Charger 0.4 mi \u00b7 80% in 25 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "video-coffee",
+              "subtitle": "Parked entertainment \u00b7 Offline preview",
+              "title": "Big Buck Bunny",
+              "type": "Video",
+              "voicePhrase": "Big Buck Bunny"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "audio-coffee",
+              "title": "Coffee break audio",
+              "type": "AudioPlayer",
+              "voicePhrase": "Coffee break audio"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-charger-1",
+                  "subtitle": "150 kW \u00b7 3 free \u00b7 $0.42/kWh",
+                  "title": "Queens Center \u00b7 0.4 mi",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-charger-2",
+                  "subtitle": "75 kW \u00b7 2 free \u00b7 $0.36/kWh",
+                  "title": "Queens Boulevard \u00b7 1.2 mi",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-chargers",
+              "subtitle": "Preview \u00b7 Pricing and availability are illustrative",
+              "title": "Nearby chargers",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "slider-charge",
+              "title": "Target charge",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-charge/repark/stale-drive-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-charge/repark/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-route/drive/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-route/drive/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Hudson Yards \u2192 Queens Center",
+              "title": "Queens Center \u00b7 35 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "divider-route",
+              "type": "Divider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "list-route",
+            "type": "List"
+          },
+          {
+            "id": "map-route",
+            "type": "Image"
+          },
+          {
+            "id": "row-route-1",
+            "type": "Row"
+          },
+          {
+            "id": "row-route-2",
+            "type": "Row"
+          },
+          {
+            "id": "slider-detour",
+            "type": "Slider"
+          },
+          {
+            "id": "tab-route",
+            "type": "Text"
+          },
+          {
+            "id": "tab-stops",
+            "type": "Text"
+          },
+          {
+            "id": "tabs-route",
+            "type": "Tabs"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-route/drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-route/park/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-route/park/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Hudson Yards \u2192 Queens Center",
+              "title": "Queens Center \u00b7 35 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "map-route",
+              "subtitle": "Illustrative route \u00b7 not navigation",
+              "title": "Hudson Yards to Queens Center",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "tab-route",
+                  "title": "Route",
+                  "type": "Text"
+                },
+                {
+                  "children": [],
+                  "id": "tab-stops",
+                  "title": "Stops",
+                  "type": "Text"
+                }
+              ],
+              "id": "tabs-route",
+              "type": "Tabs"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-route-1",
+                  "subtitle": "Queens Center",
+                  "title": "Direct \u00b7 35 min",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-route-2",
+                  "subtitle": "Court Square Diner",
+                  "title": "Dinner stop \u00b7 +8 min",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-route",
+              "subtitle": "Preview \u00b7 Arrive 6:22 PM direct / 6:30 PM via dinner",
+              "title": "Compare routes",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "divider-route",
+              "type": "Divider"
+            },
+            {
+              "children": [],
+              "id": "slider-detour",
+              "title": "Maximum detour",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-route/repark/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-route/repark/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Hudson Yards \u2192 Queens Center",
+              "title": "Queens Center \u00b7 35 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "map-route",
+              "subtitle": "Illustrative route \u00b7 not navigation",
+              "title": "Hudson Yards to Queens Center",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "tab-route",
+                  "title": "Route",
+                  "type": "Text"
+                },
+                {
+                  "children": [],
+                  "id": "tab-stops",
+                  "title": "Stops",
+                  "type": "Text"
+                }
+              ],
+              "id": "tabs-route",
+              "type": "Tabs"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-route-1",
+                  "subtitle": "Queens Center",
+                  "title": "Direct \u00b7 35 min",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-route-2",
+                  "subtitle": "Court Square Diner",
+                  "title": "Dinner stop \u00b7 +8 min",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-route",
+              "subtitle": "Preview \u00b7 Arrive 6:22 PM direct / 6:30 PM via dinner",
+              "title": "Compare routes",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "divider-route",
+              "type": "Divider"
+            },
+            {
+              "children": [],
+              "id": "slider-detour",
+              "title": "Maximum detour",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-route/repark/stale-drive-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-route/repark/stale-park-token": {
+        "admit": "superseded-state"
+      }
+    },
+    "qnx-channel": {
+      "dice-chapter-arrival/drive/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-arrival/drive/invoke": {
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/drive/projection": {
+        "classes": {
+          "action-checkout": "CONSEQUENTIAL"
+        },
+        "decisions": {
+          "action-checkout": "REFUSE"
+        },
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Queens Center \u00b7 92nd Street",
+              "title": "Samsung 6:30 \u00b7 Entrance B",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "action": "checkout",
+              "children": [],
+              "id": "action-checkout",
+              "title": "Reserve & checkout \u00b7 $229.99",
+              "type": "Button",
+              "voicePhrase": "Reserve & checkout \u00b7 $229.99"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "appointment-name",
+            "type": "TextField"
+          },
+          {
+            "id": "appointment-option",
+            "type": "ChoicePicker"
+          },
+          {
+            "id": "appointment-slot",
+            "type": "DateTimeInput"
+          },
+          {
+            "id": "appointment-trade-in",
+            "type": "CheckBox"
+          },
+          {
+            "id": "modal-checkout",
+            "type": "Modal"
+          },
+          {
+            "id": "slides-food-court",
+            "type": "Image"
+          },
+          {
+            "id": "slides-samsung",
+            "type": "Image"
+          },
+          {
+            "id": "slides-target",
+            "type": "Image"
+          },
+          {
+            "id": "tile-store-1",
+            "type": "Card"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-arrival/park/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-arrival/park/invoke": {
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/park/projection": {
+        "classes": {
+          "action-checkout": "CONSEQUENTIAL"
+        },
+        "decisions": {
+          "action-checkout": "CONFIRM"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Queens Center \u00b7 92nd Street",
+              "title": "Samsung 6:30 \u00b7 Entrance B",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "slides-samsung",
+              "subtitle": "Preview \u00b7 A11+ hands-on demo",
+              "title": "Samsung Experience Store",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-target",
+              "subtitle": "Preview \u00b7 Level 2 skybridge",
+              "title": "Target",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-food-court",
+              "subtitle": "Preview \u00b7 Dining on the lower level",
+              "title": "Food court",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "appointment-slot",
+                  "subtitle": "6:30 PM",
+                  "title": "Appointment",
+                  "type": "DateTimeInput"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-option",
+                  "subtitle": "A11+ \u00b7 Wi-Fi",
+                  "title": "Tablet",
+                  "type": "ChoicePicker"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-name",
+                  "title": "Name",
+                  "type": "TextField"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-trade-in",
+                  "title": "Bring a trade-in",
+                  "type": "CheckBox"
+                }
+              ],
+              "id": "tile-store-1",
+              "subtitle": "A11+ tablet appointment",
+              "title": "Samsung Experience Store",
+              "type": "Card"
+            },
+            {
+              "action": "checkout",
+              "children": [],
+              "id": "action-checkout",
+              "title": "Reserve & checkout \u00b7 $229.99",
+              "type": "Button",
+              "voicePhrase": "Reserve & checkout \u00b7 $229.99"
+            },
+            {
+              "children": [],
+              "id": "modal-checkout",
+              "subtitle": "Preview \u00b7 no payment or real booking.",
+              "title": "Confirm preview reservation?",
+              "type": "Modal"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/repark/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-arrival/repark/invoke": {
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/repark/projection": {
+        "classes": {
+          "action-checkout": "CONSEQUENTIAL"
+        },
+        "decisions": {
+          "action-checkout": "CONFIRM"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Queens Center \u00b7 92nd Street",
+              "title": "Samsung 6:30 \u00b7 Entrance B",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "slides-samsung",
+              "subtitle": "Preview \u00b7 A11+ hands-on demo",
+              "title": "Samsung Experience Store",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-target",
+              "subtitle": "Preview \u00b7 Level 2 skybridge",
+              "title": "Target",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-food-court",
+              "subtitle": "Preview \u00b7 Dining on the lower level",
+              "title": "Food court",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "appointment-slot",
+                  "subtitle": "6:30 PM",
+                  "title": "Appointment",
+                  "type": "DateTimeInput"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-option",
+                  "subtitle": "A11+ \u00b7 Wi-Fi",
+                  "title": "Tablet",
+                  "type": "ChoicePicker"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-name",
+                  "title": "Name",
+                  "type": "TextField"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-trade-in",
+                  "title": "Bring a trade-in",
+                  "type": "CheckBox"
+                }
+              ],
+              "id": "tile-store-1",
+              "subtitle": "A11+ tablet appointment",
+              "title": "Samsung Experience Store",
+              "type": "Card"
+            },
+            {
+              "action": "checkout",
+              "children": [],
+              "id": "action-checkout",
+              "title": "Reserve & checkout \u00b7 $229.99",
+              "type": "Button",
+              "voicePhrase": "Reserve & checkout \u00b7 $229.99"
+            },
+            {
+              "children": [],
+              "id": "modal-checkout",
+              "subtitle": "Preview \u00b7 no payment or real booking.",
+              "title": "Confirm preview reservation?",
+              "type": "Modal"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/repark/stale-drive-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-arrival/repark/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-charge/drive/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-charge/drive/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Coffee break \u00b7 Queens Center",
+              "title": "Charger 0.4 mi \u00b7 80% in 25 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "audio-coffee",
+            "type": "AudioPlayer"
+          },
+          {
+            "id": "list-chargers",
+            "type": "List"
+          },
+          {
+            "id": "row-charger-1",
+            "type": "Row"
+          },
+          {
+            "id": "row-charger-2",
+            "type": "Row"
+          },
+          {
+            "id": "slider-charge",
+            "type": "Slider"
+          },
+          {
+            "id": "video-coffee",
+            "type": "Video"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-charge/drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-charge/park/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-charge/park/projection": {
+        "classes": {
+          "audio-coffee": "SAFE",
+          "video-coffee": "SAFE"
+        },
+        "decisions": {
+          "audio-coffee": "ALLOW",
+          "video-coffee": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Coffee break \u00b7 Queens Center",
+              "title": "Charger 0.4 mi \u00b7 80% in 25 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "video-coffee",
+              "subtitle": "Parked entertainment \u00b7 Offline preview",
+              "title": "Big Buck Bunny",
+              "type": "Video",
+              "voicePhrase": "Big Buck Bunny"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "audio-coffee",
+              "title": "Coffee break audio",
+              "type": "AudioPlayer",
+              "voicePhrase": "Coffee break audio"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-charger-1",
+                  "subtitle": "150 kW \u00b7 3 free \u00b7 $0.42/kWh",
+                  "title": "Queens Center \u00b7 0.4 mi",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-charger-2",
+                  "subtitle": "75 kW \u00b7 2 free \u00b7 $0.36/kWh",
+                  "title": "Queens Boulevard \u00b7 1.2 mi",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-chargers",
+              "subtitle": "Preview \u00b7 Pricing and availability are illustrative",
+              "title": "Nearby chargers",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "slider-charge",
+              "title": "Target charge",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-charge/repark/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-charge/repark/projection": {
+        "classes": {
+          "audio-coffee": "SAFE",
+          "video-coffee": "SAFE"
+        },
+        "decisions": {
+          "audio-coffee": "ALLOW",
+          "video-coffee": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Coffee break \u00b7 Queens Center",
+              "title": "Charger 0.4 mi \u00b7 80% in 25 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "video-coffee",
+              "subtitle": "Parked entertainment \u00b7 Offline preview",
+              "title": "Big Buck Bunny",
+              "type": "Video",
+              "voicePhrase": "Big Buck Bunny"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "audio-coffee",
+              "title": "Coffee break audio",
+              "type": "AudioPlayer",
+              "voicePhrase": "Coffee break audio"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-charger-1",
+                  "subtitle": "150 kW \u00b7 3 free \u00b7 $0.42/kWh",
+                  "title": "Queens Center \u00b7 0.4 mi",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-charger-2",
+                  "subtitle": "75 kW \u00b7 2 free \u00b7 $0.36/kWh",
+                  "title": "Queens Boulevard \u00b7 1.2 mi",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-chargers",
+              "subtitle": "Preview \u00b7 Pricing and availability are illustrative",
+              "title": "Nearby chargers",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "slider-charge",
+              "title": "Target charge",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-charge/repark/stale-drive-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-charge/repark/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-route/drive/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-route/drive/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Hudson Yards \u2192 Queens Center",
+              "title": "Queens Center \u00b7 35 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "divider-route",
+              "type": "Divider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "list-route",
+            "type": "List"
+          },
+          {
+            "id": "map-route",
+            "type": "Image"
+          },
+          {
+            "id": "row-route-1",
+            "type": "Row"
+          },
+          {
+            "id": "row-route-2",
+            "type": "Row"
+          },
+          {
+            "id": "slider-detour",
+            "type": "Slider"
+          },
+          {
+            "id": "tab-route",
+            "type": "Text"
+          },
+          {
+            "id": "tab-stops",
+            "type": "Text"
+          },
+          {
+            "id": "tabs-route",
+            "type": "Tabs"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-route/drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-route/park/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-route/park/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Hudson Yards \u2192 Queens Center",
+              "title": "Queens Center \u00b7 35 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "map-route",
+              "subtitle": "Illustrative route \u00b7 not navigation",
+              "title": "Hudson Yards to Queens Center",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "tab-route",
+                  "title": "Route",
+                  "type": "Text"
+                },
+                {
+                  "children": [],
+                  "id": "tab-stops",
+                  "title": "Stops",
+                  "type": "Text"
+                }
+              ],
+              "id": "tabs-route",
+              "type": "Tabs"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-route-1",
+                  "subtitle": "Queens Center",
+                  "title": "Direct \u00b7 35 min",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-route-2",
+                  "subtitle": "Court Square Diner",
+                  "title": "Dinner stop \u00b7 +8 min",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-route",
+              "subtitle": "Preview \u00b7 Arrive 6:22 PM direct / 6:30 PM via dinner",
+              "title": "Compare routes",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "divider-route",
+              "type": "Divider"
+            },
+            {
+              "children": [],
+              "id": "slider-detour",
+              "title": "Maximum detour",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-route/repark/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-route/repark/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Hudson Yards \u2192 Queens Center",
+              "title": "Queens Center \u00b7 35 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "map-route",
+              "subtitle": "Illustrative route \u00b7 not navigation",
+              "title": "Hudson Yards to Queens Center",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "tab-route",
+                  "title": "Route",
+                  "type": "Text"
+                },
+                {
+                  "children": [],
+                  "id": "tab-stops",
+                  "title": "Stops",
+                  "type": "Text"
+                }
+              ],
+              "id": "tabs-route",
+              "type": "Tabs"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-route-1",
+                  "subtitle": "Queens Center",
+                  "title": "Direct \u00b7 35 min",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-route-2",
+                  "subtitle": "Court Square Diner",
+                  "title": "Dinner stop \u00b7 +8 min",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-route",
+              "subtitle": "Preview \u00b7 Arrive 6:22 PM direct / 6:30 PM via dinner",
+              "title": "Compare routes",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "divider-route",
+              "type": "Divider"
+            },
+            {
+              "children": [],
+              "id": "slider-detour",
+              "title": "Maximum detour",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-route/repark/stale-drive-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-route/repark/stale-park-token": {
+        "admit": "superseded-state"
+      }
+    },
+    "qnx-resmgr": {
+      "dice-chapter-arrival/drive/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-arrival/drive/invoke": {
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "REFUSE",
+        "display": "driver",
+        "mask": 511,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/drive/projection": {
+        "classes": {
+          "action-checkout": "CONSEQUENTIAL"
+        },
+        "decisions": {
+          "action-checkout": "REFUSE"
+        },
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Queens Center \u00b7 92nd Street",
+              "title": "Samsung 6:30 \u00b7 Entrance B",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "action": "checkout",
+              "children": [],
+              "id": "action-checkout",
+              "title": "Reserve & checkout \u00b7 $229.99",
+              "type": "Button",
+              "voicePhrase": "Reserve & checkout \u00b7 $229.99"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "appointment-name",
+            "type": "TextField"
+          },
+          {
+            "id": "appointment-option",
+            "type": "ChoicePicker"
+          },
+          {
+            "id": "appointment-slot",
+            "type": "DateTimeInput"
+          },
+          {
+            "id": "appointment-trade-in",
+            "type": "CheckBox"
+          },
+          {
+            "id": "modal-checkout",
+            "type": "Modal"
+          },
+          {
+            "id": "slides-food-court",
+            "type": "Image"
+          },
+          {
+            "id": "slides-samsung",
+            "type": "Image"
+          },
+          {
+            "id": "slides-target",
+            "type": "Image"
+          },
+          {
+            "id": "tile-store-1",
+            "type": "Card"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-arrival/park/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-arrival/park/invoke": {
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/park/projection": {
+        "classes": {
+          "action-checkout": "CONSEQUENTIAL"
+        },
+        "decisions": {
+          "action-checkout": "CONFIRM"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Queens Center \u00b7 92nd Street",
+              "title": "Samsung 6:30 \u00b7 Entrance B",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "slides-samsung",
+              "subtitle": "Preview \u00b7 A11+ hands-on demo",
+              "title": "Samsung Experience Store",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-target",
+              "subtitle": "Preview \u00b7 Level 2 skybridge",
+              "title": "Target",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-food-court",
+              "subtitle": "Preview \u00b7 Dining on the lower level",
+              "title": "Food court",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "appointment-slot",
+                  "subtitle": "6:30 PM",
+                  "title": "Appointment",
+                  "type": "DateTimeInput"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-option",
+                  "subtitle": "A11+ \u00b7 Wi-Fi",
+                  "title": "Tablet",
+                  "type": "ChoicePicker"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-name",
+                  "title": "Name",
+                  "type": "TextField"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-trade-in",
+                  "title": "Bring a trade-in",
+                  "type": "CheckBox"
+                }
+              ],
+              "id": "tile-store-1",
+              "subtitle": "A11+ tablet appointment",
+              "title": "Samsung Experience Store",
+              "type": "Card"
+            },
+            {
+              "action": "checkout",
+              "children": [],
+              "id": "action-checkout",
+              "title": "Reserve & checkout \u00b7 $229.99",
+              "type": "Button",
+              "voicePhrase": "Reserve & checkout \u00b7 $229.99"
+            },
+            {
+              "children": [],
+              "id": "modal-checkout",
+              "subtitle": "Preview \u00b7 no payment or real booking.",
+              "title": "Confirm preview reservation?",
+              "type": "Modal"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/repark/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-arrival/repark/invoke": {
+        "action": "checkout",
+        "class": "CONSEQUENTIAL",
+        "decision": "CONFIRM",
+        "display": "driver",
+        "mask": 0,
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/repark/projection": {
+        "classes": {
+          "action-checkout": "CONSEQUENTIAL"
+        },
+        "decisions": {
+          "action-checkout": "CONFIRM"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Queens Center \u00b7 92nd Street",
+              "title": "Samsung 6:30 \u00b7 Entrance B",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "slides-samsung",
+              "subtitle": "Preview \u00b7 A11+ hands-on demo",
+              "title": "Samsung Experience Store",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-target",
+              "subtitle": "Preview \u00b7 Level 2 skybridge",
+              "title": "Target",
+              "type": "Image"
+            },
+            {
+              "children": [],
+              "id": "slides-food-court",
+              "subtitle": "Preview \u00b7 Dining on the lower level",
+              "title": "Food court",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "appointment-slot",
+                  "subtitle": "6:30 PM",
+                  "title": "Appointment",
+                  "type": "DateTimeInput"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-option",
+                  "subtitle": "A11+ \u00b7 Wi-Fi",
+                  "title": "Tablet",
+                  "type": "ChoicePicker"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-name",
+                  "title": "Name",
+                  "type": "TextField"
+                },
+                {
+                  "children": [],
+                  "id": "appointment-trade-in",
+                  "title": "Bring a trade-in",
+                  "type": "CheckBox"
+                }
+              ],
+              "id": "tile-store-1",
+              "subtitle": "A11+ tablet appointment",
+              "title": "Samsung Experience Store",
+              "type": "Card"
+            },
+            {
+              "action": "checkout",
+              "children": [],
+              "id": "action-checkout",
+              "title": "Reserve & checkout \u00b7 $229.99",
+              "type": "Button",
+              "voicePhrase": "Reserve & checkout \u00b7 $229.99"
+            },
+            {
+              "children": [],
+              "id": "modal-checkout",
+              "subtitle": "Preview \u00b7 no payment or real booking.",
+              "title": "Confirm preview reservation?",
+              "type": "Modal"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-arrival/repark/stale-drive-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-arrival/repark/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-charge/drive/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-charge/drive/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Coffee break \u00b7 Queens Center",
+              "title": "Charger 0.4 mi \u00b7 80% in 25 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "audio-coffee",
+            "type": "AudioPlayer"
+          },
+          {
+            "id": "list-chargers",
+            "type": "List"
+          },
+          {
+            "id": "row-charger-1",
+            "type": "Row"
+          },
+          {
+            "id": "row-charger-2",
+            "type": "Row"
+          },
+          {
+            "id": "slider-charge",
+            "type": "Slider"
+          },
+          {
+            "id": "video-coffee",
+            "type": "Video"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-charge/drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-charge/park/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-charge/park/projection": {
+        "classes": {
+          "audio-coffee": "SAFE",
+          "video-coffee": "SAFE"
+        },
+        "decisions": {
+          "audio-coffee": "ALLOW",
+          "video-coffee": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Coffee break \u00b7 Queens Center",
+              "title": "Charger 0.4 mi \u00b7 80% in 25 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "video-coffee",
+              "subtitle": "Parked entertainment \u00b7 Offline preview",
+              "title": "Big Buck Bunny",
+              "type": "Video",
+              "voicePhrase": "Big Buck Bunny"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "audio-coffee",
+              "title": "Coffee break audio",
+              "type": "AudioPlayer",
+              "voicePhrase": "Coffee break audio"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-charger-1",
+                  "subtitle": "150 kW \u00b7 3 free \u00b7 $0.42/kWh",
+                  "title": "Queens Center \u00b7 0.4 mi",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-charger-2",
+                  "subtitle": "75 kW \u00b7 2 free \u00b7 $0.36/kWh",
+                  "title": "Queens Boulevard \u00b7 1.2 mi",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-chargers",
+              "subtitle": "Preview \u00b7 Pricing and availability are illustrative",
+              "title": "Nearby chargers",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "slider-charge",
+              "title": "Target charge",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-charge/repark/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-charge/repark/projection": {
+        "classes": {
+          "audio-coffee": "SAFE",
+          "video-coffee": "SAFE"
+        },
+        "decisions": {
+          "audio-coffee": "ALLOW",
+          "video-coffee": "ALLOW"
+        },
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Coffee break \u00b7 Queens Center",
+              "title": "Charger 0.4 mi \u00b7 80% in 25 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "video-coffee",
+              "subtitle": "Parked entertainment \u00b7 Offline preview",
+              "title": "Big Buck Bunny",
+              "type": "Video",
+              "voicePhrase": "Big Buck Bunny"
+            },
+            {
+              "action": "play",
+              "children": [],
+              "id": "audio-coffee",
+              "title": "Coffee break audio",
+              "type": "AudioPlayer",
+              "voicePhrase": "Coffee break audio"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-charger-1",
+                  "subtitle": "150 kW \u00b7 3 free \u00b7 $0.42/kWh",
+                  "title": "Queens Center \u00b7 0.4 mi",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-charger-2",
+                  "subtitle": "75 kW \u00b7 2 free \u00b7 $0.36/kWh",
+                  "title": "Queens Boulevard \u00b7 1.2 mi",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-chargers",
+              "subtitle": "Preview \u00b7 Pricing and availability are illustrative",
+              "title": "Nearby chargers",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "slider-charge",
+              "title": "Target charge",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-charge/repark/stale-drive-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-charge/repark/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-route/drive/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-route/drive/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 511,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Hudson Yards \u2192 Queens Center",
+              "title": "Queens Center \u00b7 35 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "divider-route",
+              "type": "Divider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [
+          {
+            "id": "list-route",
+            "type": "List"
+          },
+          {
+            "id": "map-route",
+            "type": "Image"
+          },
+          {
+            "id": "row-route-1",
+            "type": "Row"
+          },
+          {
+            "id": "row-route-2",
+            "type": "Row"
+          },
+          {
+            "id": "slider-detour",
+            "type": "Slider"
+          },
+          {
+            "id": "tab-route",
+            "type": "Text"
+          },
+          {
+            "id": "tab-stops",
+            "type": "Text"
+          },
+          {
+            "id": "tabs-route",
+            "type": "Tabs"
+          }
+        ],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-route/drive/stale-park-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-route/park/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-route/park/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Hudson Yards \u2192 Queens Center",
+              "title": "Queens Center \u00b7 35 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "map-route",
+              "subtitle": "Illustrative route \u00b7 not navigation",
+              "title": "Hudson Yards to Queens Center",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "tab-route",
+                  "title": "Route",
+                  "type": "Text"
+                },
+                {
+                  "children": [],
+                  "id": "tab-stops",
+                  "title": "Stops",
+                  "type": "Text"
+                }
+              ],
+              "id": "tabs-route",
+              "type": "Tabs"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-route-1",
+                  "subtitle": "Queens Center",
+                  "title": "Direct \u00b7 35 min",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-route-2",
+                  "subtitle": "Court Square Diner",
+                  "title": "Dinner stop \u00b7 +8 min",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-route",
+              "subtitle": "Preview \u00b7 Arrive 6:22 PM direct / 6:30 PM via dinner",
+              "title": "Compare routes",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "divider-route",
+              "type": "Divider"
+            },
+            {
+              "children": [],
+              "id": "slider-detour",
+              "title": "Maximum detour",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-route/repark/admit": {
+        "admit": "allow"
+      },
+      "dice-chapter-route/repark/projection": {
+        "classes": {},
+        "decisions": {},
+        "display": "driver",
+        "mask": 0,
+        "projection": {
+          "children": [
+            {
+              "children": [],
+              "id": "route-hero",
+              "subtitle": "Preview \u00b7 Hudson Yards \u2192 Queens Center",
+              "title": "Queens Center \u00b7 35 min",
+              "type": "Text"
+            },
+            {
+              "children": [],
+              "id": "hero-icon",
+              "type": "Icon"
+            },
+            {
+              "children": [],
+              "id": "map-route",
+              "subtitle": "Illustrative route \u00b7 not navigation",
+              "title": "Hudson Yards to Queens Center",
+              "type": "Image"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "tab-route",
+                  "title": "Route",
+                  "type": "Text"
+                },
+                {
+                  "children": [],
+                  "id": "tab-stops",
+                  "title": "Stops",
+                  "type": "Text"
+                }
+              ],
+              "id": "tabs-route",
+              "type": "Tabs"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "id": "row-route-1",
+                  "subtitle": "Queens Center",
+                  "title": "Direct \u00b7 35 min",
+                  "type": "Row"
+                },
+                {
+                  "children": [],
+                  "id": "row-route-2",
+                  "subtitle": "Court Square Diner",
+                  "title": "Dinner stop \u00b7 +8 min",
+                  "type": "Row"
+                }
+              ],
+              "id": "list-route",
+              "subtitle": "Preview \u00b7 Arrive 6:22 PM direct / 6:30 PM via dinner",
+              "title": "Compare routes",
+              "type": "List"
+            },
+            {
+              "children": [],
+              "id": "divider-route",
+              "type": "Divider"
+            },
+            {
+              "children": [],
+              "id": "slider-detour",
+              "title": "Maximum detour",
+              "type": "Slider"
+            }
+          ],
+          "id": "root",
+          "type": "Column"
+        },
+        "removed": [],
+        "source": "delivered",
+        "trustworthy": true
+      },
+      "dice-chapter-route/repark/stale-drive-token": {
+        "admit": "superseded-state"
+      },
+      "dice-chapter-route/repark/stale-park-token": {
+        "admit": "superseded-state"
+      }
+    }
+  },
+  "result": "PASS"
+}

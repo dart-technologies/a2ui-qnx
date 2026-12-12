@@ -1,0 +1,43 @@
+{
+  "surfaceId": "dice-errand",
+  "display": "driver",
+  "source": "delivered",
+  "steps": [
+    {
+      "step": "park",
+      "mask": 0,
+      "children": ["route-hero", "hero-icon", "map-route", "tabs-route", "list-route", "divider-route", "slider-detour"],
+      "decisions": {},
+      "classes": {},
+      "removed": [],
+      "admit": "allow"
+    },
+    {
+      "step": "drive",
+      "mask": 511,
+      "children": ["route-hero", "hero-icon", "divider-route"],
+      "decisions": {},
+      "classes": {},
+      "removed": [
+        {"id": "list-route", "type": "List"},
+        {"id": "map-route", "type": "Image"},
+        {"id": "row-route-1", "type": "Row"},
+        {"id": "row-route-2", "type": "Row"},
+        {"id": "slider-detour", "type": "Slider"},
+        {"id": "tab-route", "type": "Text"},
+        {"id": "tab-stops", "type": "Text"},
+        {"id": "tabs-route", "type": "Tabs"}
+      ],
+      "admit": "allow"
+    },
+    {
+      "step": "repark",
+      "mask": 0,
+      "children": ["route-hero", "hero-icon", "map-route", "tabs-route", "list-route", "divider-route", "slider-detour"],
+      "decisions": {},
+      "classes": {},
+      "removed": [],
+      "admit": "allow"
+    }
+  ]
+}

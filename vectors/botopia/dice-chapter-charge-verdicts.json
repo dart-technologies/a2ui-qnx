@@ -1,0 +1,41 @@
+{
+  "surfaceId": "dice-errand",
+  "display": "driver",
+  "source": "delivered",
+  "steps": [
+    {
+      "step": "park",
+      "mask": 0,
+      "children": ["route-hero", "hero-icon", "video-coffee", "audio-coffee", "list-chargers", "slider-charge"],
+      "decisions": {"video-coffee": "ALLOW", "audio-coffee": "ALLOW"},
+      "classes": {"video-coffee": "SAFE", "audio-coffee": "SAFE"},
+      "removed": [],
+      "admit": "allow"
+    },
+    {
+      "step": "drive",
+      "mask": 511,
+      "children": ["route-hero", "hero-icon"],
+      "decisions": {},
+      "classes": {},
+      "removed": [
+        {"id": "audio-coffee", "type": "AudioPlayer"},
+        {"id": "list-chargers", "type": "List"},
+        {"id": "row-charger-1", "type": "Row"},
+        {"id": "row-charger-2", "type": "Row"},
+        {"id": "slider-charge", "type": "Slider"},
+        {"id": "video-coffee", "type": "Video"}
+      ],
+      "admit": "allow"
+    },
+    {
+      "step": "repark",
+      "mask": 0,
+      "children": ["route-hero", "hero-icon", "video-coffee", "audio-coffee", "list-chargers", "slider-charge"],
+      "decisions": {"video-coffee": "ALLOW", "audio-coffee": "ALLOW"},
+      "classes": {"video-coffee": "SAFE", "audio-coffee": "SAFE"},
+      "removed": [],
+      "admit": "allow"
+    }
+  ]
+}

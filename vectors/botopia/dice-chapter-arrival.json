@@ -1,0 +1,24 @@
+{
+  "op": "drive",
+  "surfaceId": "dice-errand",
+  "version": "1.0",
+  "catalogId": "automotive",
+  "display": "driver",
+  "root": "root",
+  "components": [
+    {"id": "root", "component": "Column", "children": ["route-hero", "hero-icon", "slides-samsung", "slides-target", "slides-food-court", "tile-store-1", "action-checkout", "modal-checkout"]},
+    {"id": "route-hero", "component": "Text", "title": "Samsung 6:30 · Entrance B", "subtitle": "Preview · Queens Center · 92nd Street"},
+    {"id": "hero-icon", "component": "Icon"},
+    {"id": "slides-samsung", "component": "Image", "title": "Samsung Experience Store", "subtitle": "Preview · A11+ hands-on demo"},
+    {"id": "slides-target", "component": "Image", "title": "Target", "subtitle": "Preview · Level 2 skybridge"},
+    {"id": "slides-food-court", "component": "Image", "title": "Food court", "subtitle": "Preview · Dining on the lower level"},
+    {"id": "tile-store-1", "component": "Card", "title": "Samsung Experience Store", "subtitle": "A11+ tablet appointment", "children": ["appointment-slot", "appointment-option", "appointment-name", "appointment-trade-in"]},
+    {"id": "appointment-slot", "component": "DateTimeInput", "title": "Appointment", "subtitle": "6:30 PM"},
+    {"id": "appointment-option", "component": "ChoicePicker", "title": "Tablet", "subtitle": "A11+ · Wi-Fi"},
+    {"id": "appointment-name", "component": "TextField", "title": "Name"},
+    {"id": "appointment-trade-in", "component": "CheckBox", "title": "Bring a trade-in"},
+    {"id": "action-checkout", "component": "Button", "title": "Reserve & checkout · $229.99", "action": "checkout"},
+    {"id": "modal-checkout", "component": "Modal", "title": "Confirm preview reservation?", "subtitle": "Preview · no payment or real booking."}
+  ],
+  "dataModel": {}
+}

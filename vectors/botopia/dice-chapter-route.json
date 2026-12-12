@@ -1,0 +1,23 @@
+{
+  "op": "drive",
+  "surfaceId": "dice-errand",
+  "version": "1.0",
+  "catalogId": "automotive",
+  "display": "driver",
+  "root": "root",
+  "components": [
+    {"id": "root", "component": "Column", "children": ["route-hero", "hero-icon", "map-route", "tabs-route", "list-route", "divider-route", "slider-detour"]},
+    {"id": "route-hero", "component": "Text", "title": "Queens Center · 35 min", "subtitle": "Preview · Hudson Yards → Queens Center"},
+    {"id": "hero-icon", "component": "Icon"},
+    {"id": "map-route", "component": "Image", "title": "Hudson Yards to Queens Center", "subtitle": "Illustrative route · not navigation"},
+    {"id": "tabs-route", "component": "Tabs", "children": ["tab-route", "tab-stops"]},
+    {"id": "tab-route", "component": "Text", "title": "Route"},
+    {"id": "tab-stops", "component": "Text", "title": "Stops"},
+    {"id": "list-route", "component": "List", "title": "Compare routes", "subtitle": "Preview · Arrive 6:22 PM direct / 6:30 PM via dinner", "children": ["row-route-1", "row-route-2"]},
+    {"id": "row-route-1", "component": "Row", "title": "Direct · 35 min", "subtitle": "Queens Center"},
+    {"id": "row-route-2", "component": "Row", "title": "Dinner stop · +8 min", "subtitle": "Court Square Diner"},
+    {"id": "divider-route", "component": "Divider"},
+    {"id": "slider-detour", "component": "Slider", "title": "Maximum detour"}
+  ],
+  "dataModel": {}
+}

@@ -6,7 +6,7 @@
 }
 
 [+script] startup-script = {
-    devc-ser8250 -e &
+    devc-ser8250 -e -I 16384 &
     waitfor /dev/ser1 4
     /proc/boot/a2uid --admit-bind-state --salt @DEMO_SALT@ &
     waitfor /dev/a2ui 4

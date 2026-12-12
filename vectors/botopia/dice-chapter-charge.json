@@ -1,0 +1,20 @@
+{
+  "op": "drive",
+  "surfaceId": "dice-errand",
+  "version": "1.0",
+  "catalogId": "automotive",
+  "display": "driver",
+  "root": "root",
+  "components": [
+    {"id": "root", "component": "Column", "children": ["route-hero", "hero-icon", "video-coffee", "audio-coffee", "list-chargers", "slider-charge"]},
+    {"id": "route-hero", "component": "Text", "title": "Charger 0.4 mi · 80% in 25 min", "subtitle": "Preview · Coffee break · Queens Center"},
+    {"id": "hero-icon", "component": "Icon"},
+    {"id": "video-coffee", "component": "Video", "title": "Big Buck Bunny", "subtitle": "Parked entertainment · Offline preview", "action": "play"},
+    {"id": "audio-coffee", "component": "AudioPlayer", "title": "Coffee break audio", "action": "play"},
+    {"id": "list-chargers", "component": "List", "title": "Nearby chargers", "subtitle": "Preview · Pricing and availability are illustrative", "children": ["row-charger-1", "row-charger-2"]},
+    {"id": "row-charger-1", "component": "Row", "title": "Queens Center · 0.4 mi", "subtitle": "150 kW · 3 free · $0.42/kWh"},
+    {"id": "row-charger-2", "component": "Row", "title": "Queens Boulevard · 1.2 mi", "subtitle": "75 kW · 2 free · $0.36/kWh"},
+    {"id": "slider-charge", "component": "Slider", "title": "Target charge"}
+  ],
+  "dataModel": {}
+}

@@ -27,6 +27,26 @@ python3 scripts/botopia-qnx-equiv.py --fixture dice-errand \
   --out /tmp/botopia-qnx-equiv-dice-record.json
 ```
 
+The [contextual chapter equivalence record](botopia-qnx-equiv-dice-chapters-record.json)
+covers Route, Arrival and Charge on those same three backends. The fixtures pair the
+[AAOS recording beats](https://github.com/dart-technologies/aaos-car-libs/blob/cad8f2f52d108f0e45ae26c813c6b81fe12a7c99/docs/botopia/dice-contextual-beats.json)
+with the host-expanded local `DiceChapter.compose(true, false)` proposals (before any
+reservation). The raw voice handoff is not a daemon request. Route and Charge have no
+checkout; Arrival checkout requires confirmation parked and is refused while driving.
+On repark, previously issued tokens are superseded and a new drive → admit succeeds
+for all three chapters.
+
+The record compares the serialized policy verdicts, not per-registry admission tokens.
+The policy projection can retain a driving-safe Divider or a refused Button, which
+Host B does not render in its driving layout. The Charge media components are pruned
+while driving; this is not a playback or AAOS UI test.
+
+```bash
+python3 scripts/botopia-qnx-equiv.py --fixture dice-chapters \
+  --linux-bin build/ports/a2uid-linux --qnx-ifs images/x86_64-qemu-botopia.ifs \
+  --out /tmp/botopia-qnx-equiv-dice-chapters-record.json
+```
+
 ## Archived winter regression (3 minutes)
 
 **Before the clock:** Stage the AAOS Host B debug app and `a2uid-linux` with loopback TCP and `--admit-bind-state`, using the [merged integration runbook](https://github.com/dart-technologies/aaos-car-libs/blob/6f98d694e13675271bfcde28eb6072df0fb4a3e4/docs/BOTOPIA-INTEGRATED-TRANSACTION.md). Put Host B and the daemon verdict log side by side. Run the [separate operator simulator](../demo/botopia/README.md) with `--timeline park,drive,park,silence --manual --aaos-uxr`; do not enable guest snapshots. No real vehicle actions or live model are needed.

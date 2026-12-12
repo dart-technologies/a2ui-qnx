@@ -1,0 +1,45 @@
+{
+  "surfaceId": "dice-errand",
+  "display": "driver",
+  "source": "delivered",
+  "invokeId": "action-checkout",
+  "steps": [
+    {
+      "step": "park",
+      "mask": 0,
+      "children": ["route-hero", "hero-icon", "slides-samsung", "slides-target", "slides-food-court", "tile-store-1", "action-checkout", "modal-checkout"],
+      "decisions": {"action-checkout": "CONFIRM"},
+      "classes": {"action-checkout": "CONSEQUENTIAL"},
+      "removed": [],
+      "admit": "allow"
+    },
+    {
+      "step": "drive",
+      "mask": 511,
+      "children": ["route-hero", "hero-icon", "action-checkout"],
+      "decisions": {"action-checkout": "REFUSE"},
+      "classes": {"action-checkout": "CONSEQUENTIAL"},
+      "removed": [
+        {"id": "appointment-name", "type": "TextField"},
+        {"id": "appointment-option", "type": "ChoicePicker"},
+        {"id": "appointment-slot", "type": "DateTimeInput"},
+        {"id": "appointment-trade-in", "type": "CheckBox"},
+        {"id": "modal-checkout", "type": "Modal"},
+        {"id": "slides-food-court", "type": "Image"},
+        {"id": "slides-samsung", "type": "Image"},
+        {"id": "slides-target", "type": "Image"},
+        {"id": "tile-store-1", "type": "Card"}
+      ],
+      "admit": "allow"
+    },
+    {
+      "step": "repark",
+      "mask": 0,
+      "children": ["route-hero", "hero-icon", "slides-samsung", "slides-target", "slides-food-court", "tile-store-1", "action-checkout", "modal-checkout"],
+      "decisions": {"action-checkout": "CONFIRM"},
+      "classes": {"action-checkout": "CONSEQUENTIAL"},
+      "removed": [],
+      "admit": "allow"
+    }
+  ]
+}

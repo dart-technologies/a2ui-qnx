@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "ports/guest/python"))
 from a2ui_client import DriveClient, extract_verbatim_projection, post_signal  # noqa: E402
 
 FIXTURES = ROOT / "vectors/botopia"
+DICE_CHAPTERS = ("dice-chapter-route", "dice-chapter-arrival", "dice-chapter-charge")
 FIELDS = ("projection", "removed", "decisions", "classes", "admit",
           "decision", "class", "action", "mask", "display", "source", "trustworthy")
 
@@ -35,14 +36,14 @@ def semantic(reply):
     return result
 
 
-def exercise(transact, fixture, verdicts):
+def exercise(transact, fixture, verdicts, *, chapter=False):
     records = {}
     display = fixture["display"]
     source = verdicts["source"]
-    invoke_id = verdicts.get("invokeId", "apply")
-    action = next(node["action"] for node in fixture["components"] if node["id"] == invoke_id)
-    parked_class = verdicts["steps"][0]["classes"][invoke_id]
-    parked_decision = verdicts["steps"][0]["decisions"][invoke_id]
+    invoke_id = verdicts.get("invokeId", None if chapter else "apply")
+    if invoke_id is not None:
+        action = next(node["action"] for node in fixture["components"] if node["id"] == invoke_id)
+        parked_class = verdicts["steps"][0]["classes"][invoke_id]
 
     def request(case, payload):
         raw = transact(case, payload, False)
@@ -79,6 +80,9 @@ def exercise(transact, fixture, verdicts):
         if name == "drive":
             # Do not issue a driving token before checking the parked one.
             admit(f"{name}/stale-park-token", issued["park"], "superseded-state")
+        if chapter and name == "repark":
+            admit("repark/stale-drive-token", issued["drive"], "superseded-state")
+            admit("repark/stale-park-token", issued["park"], "superseded-state")
         case = f"{name}/projection"
         pair = issue(case)
         issued[name] = pair
@@ -94,8 +98,9 @@ def exercise(transact, fixture, verdicts):
             expect(case + "/apply-available", row["decisions"]["apply"] != "REFUSE",
                    step["applyEnabled"])
         admit(f"{name}/admit", pair, step["admit"])
-        invoke(f"{name}/invoke", step["decisions"].get(invoke_id, "REFUSE"))
-        if name == "park":
+        if invoke_id is not None:
+            invoke(f"{name}/invoke", step["decisions"].get(invoke_id, "REFUSE"))
+        if name == "park" and not chapter:
             token, projection = pair
             admit("park/duplicate-current", pair)
             signal("park/heartbeat")
@@ -105,6 +110,9 @@ def exercise(transact, fixture, verdicts):
                   "projection-tampered")
             admit("changed-projection-byte", (token, projection[:-1] + " "),
                   "projection-tampered")
+
+    if chapter:
+        return records
 
     newer = issue("repark/reissue")
     admit("superseded-issued-token", issued["repark"], "superseded-state")
@@ -143,7 +151,7 @@ def exercise(transact, fixture, verdicts):
     fresh = issue("token-expiry/projection")
     admit("token-expiry/before-timeout", fresh)
     time.sleep(2.25)
-    invoke("token-expiry/still-parked-invoke", parked_decision)
+    invoke("token-expiry/still-parked-invoke", verdicts["steps"][0]["decisions"][invoke_id])
     admit("token-expiry/expired-token", fresh, "superseded-state")
     admit("token-expiry/reissued", issue("token-expiry/reissued-projection"))
     return records
@@ -178,7 +186,25 @@ def wait_for_socket(path, proc):
         time.sleep(0.02)
 
 
-def linux_records(binary, tmp, fixture, verdicts):
+def load_fixture(name):
+    return tuple(json.loads((FIXTURES / f"{name}{suffix}.json").read_text(encoding="utf-8"))
+                 for suffix in ("", "-verdicts"))
+
+
+def exercise_fixture(transact, name):
+    if name != "dice-chapters":
+        return exercise(transact, *load_fixture(name))
+    rows = {}
+    for fixture in DICE_CHAPTERS:
+        def transact_chapter(case, payload, signal):
+            return transact(f"{fixture}/{case}", payload, signal)
+
+        chapter = exercise(transact_chapter, *load_fixture(fixture), chapter=True)
+        rows.update((f"{fixture}/{case}", verdict) for case, verdict in chapter.items())
+    return rows
+
+
+def linux_records(binary, tmp, name):
     with socket.socket() as reservation:
         reservation.bind(("127.0.0.1", 0))
         port = reservation.getsockname()[1]
@@ -193,7 +219,7 @@ def linux_records(binary, tmp, fixture, verdicts):
                     return post_signal(str(sig_sock), payload).encode()
                 return client.transact_raw(payload)
 
-            return exercise(transact, fixture, verdicts)
+            return exercise_fixture(transact, name)
 
 
 def serial_line(reader, prefix):
@@ -206,7 +232,7 @@ def serial_line(reader, prefix):
     raise ConnectionError(f"QEMU serial disconnected before {prefix.decode()}")
 
 
-def qnx_records(ifs, tmp, fixture, verdicts):
+def qnx_records(ifs, tmp, name):
     serial_path = tmp / "serial.sock"
     command = ["qemu-system-x86_64", "-cpu", "max", "-smp", "1", "-display", "none",
                "-nic", "none", "-kernel", str(ifs), "-chardev",
@@ -225,11 +251,14 @@ def qnx_records(ifs, tmp, fixture, verdicts):
                         command = {"seam": seam, "case": case, "signal": signal,
                                    "payload": json.dumps(payload, ensure_ascii=False)}
                         conn.sendall((json.dumps(command) + "\n").encode())
-                        record = json.loads(serial_line(reader, b"EQUIV_RECORD "))
+                        try:
+                            record = json.loads(serial_line(reader, b"EQUIV_RECORD "))
+                        except TimeoutError as error:
+                            raise RuntimeError(f"{seam}/{case}: no QNX verdict before timeout") from error
                         expect("QNX record identity", (record["seam"], record["case"]), (seam, case))
                         return record["reply"].encode()
 
-                    records["qnx-" + seam] = exercise(transact, fixture, verdicts)
+                    records["qnx-" + seam] = exercise_fixture(transact, name)
     return records
 
 
@@ -238,29 +267,30 @@ def compare(linux, qnx):
         rows = qnx[seam]
         expect(seam + "/cases", sorted(rows), sorted(linux))
         for case, wanted in linux.items():
-            expect(f"{seam}/{case}", rows[case], wanted)
+            expect(f"{seam}/{case}", json.dumps(rows[case], sort_keys=True).encode(),
+                   json.dumps(wanted, sort_keys=True).encode())
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--linux-bin", type=Path, required=True)
-    parser.add_argument("--qnx-ifs", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--qnx-ifs", type=Path)
+    mode.add_argument("--linux-only", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--fixture", choices=("winter-commute", "dice-errand"),
+    parser.add_argument("--fixture", choices=("winter-commute", "dice-errand", "dice-chapters"),
                         default="winter-commute")
     args = parser.parse_args()
     report = {"fixture": args.fixture, "result": "FAIL", "paths": {}}
     try:
-        fixture = json.loads((FIXTURES / f"{args.fixture}.json").read_text(encoding="utf-8"))
-        verdicts = json.loads(
-            (FIXTURES / f"{args.fixture}-verdicts.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(prefix="botopia-equiv-", dir="/tmp") as temp:
             tmp = Path(temp)
-            linux = linux_records(args.linux_bin.resolve(strict=True), tmp, fixture, verdicts)
+            linux = linux_records(args.linux_bin.resolve(strict=True), tmp, args.fixture)
             report["paths"]["linux-framed"] = linux
-            qnx = qnx_records(args.qnx_ifs.resolve(strict=True), tmp, fixture, verdicts)
-            report["paths"].update(qnx)
-        compare(linux, qnx)
+            if not args.linux_only:
+                qnx = qnx_records(args.qnx_ifs.resolve(strict=True), tmp, args.fixture)
+                report["paths"].update(qnx)
+                compare(linux, qnx)
         report.update(result="PASS", cases_per_path=len(linux))
     except (OSError, ValueError, KeyError, RuntimeError, TypeError) as error:
         report["error"] = str(error)
@@ -268,7 +298,10 @@ def main():
     args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if report["result"] != "PASS":
         return 1
-    print(f"BOTOPIA QNX equivalence: PASS ({len(linux)} cases × 3 paths)")
+    if args.linux_only:
+        print(f"BOTOPIA Linux policy vectors: PASS ({len(linux)} cases)")
+    else:
+        print(f"BOTOPIA QNX equivalence: PASS ({len(linux)} cases × 3 paths)")
     print("Fixture: park -> drive -> repark PASS; bound admission and action reauthorization PASS")
     print(f"Record: {args.out}")
     return 0

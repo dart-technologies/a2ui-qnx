@@ -107,6 +107,9 @@ add_test(NAME safety_signal_sim_timeline
                  ${Python3_EXECUTABLE}
                  ${CMAKE_SOURCE_DIR}/scripts/test_safety_signal_sim.py)
 
+add_test(NAME botopia_release_gate
+         COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/assurance/test_release_gate.py)
+
 # Codelab step 4 as a test: zero QNX headers in core/, tests/, ports/, and
 # fuzz/, so the same files build on the Linux host, on QEMU, and on Linux
 # targets. NB: --exclude keeps this very check (which names the headers in

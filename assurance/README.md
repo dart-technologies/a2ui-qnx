@@ -71,3 +71,29 @@ Contract and scope:
   JVM; `results/baseline_qnx_native.json` separately records the QNX SDP 8.0
   guest runs in QEMU, including DICE equivalence, the frozen subset, and the
   stock endpoint test. Neither is real-vehicle testing or certification.
+
+## Release gate
+
+From the repository root:
+
+```sh
+python3 assurance/release_gate.py --out-dir build/botopia-release
+```
+
+The gate reads the final portable, supplementary review, and native QNX/QEMU
+reports by default. Use `--portable`, `--review`, and `--native` to check alternate
+recordings for the same pinned source commits. The gate verifies the frozen
+manifest and its inputs against their SHA-256 digests, checks the manifest
+embedded in each report and the review-suite hash, and matches each report's
+recorded source commits against its release pins. It does not build or rerun
+the backends, or independently attest how a recording was produced.
+
+The gate exits 1 for safety or evidence-integrity failures, writing
+`release-gate.json` and `release-gate.md` even on failure. Decision, admission,
+error, action class (against the backend's oracle), projection structure, and
+native DICE equivalence mismatches block the release. Projection text-only
+differences (including `voicePhrase`) and parity-only consequential vs.
+destructive class differences are reported separately and do not block it.
+Passing means the supplied **simulated/emulated evidence** passed the checks,
+not that the current checkout was exercised or that a vehicle was validated.
+The CLI regression tests run via CTest as `botopia_release_gate`.

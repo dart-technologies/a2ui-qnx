@@ -1,0 +1,3 @@
+BOTOPIA QNX equivalence: PASS (37 cases × 3 paths)
+Fixture: park -> drive -> repark PASS; bound admission and action reauthorization PASS
+Record: dice-errand.json

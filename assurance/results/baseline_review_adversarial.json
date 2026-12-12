@@ -1,0 +1,689 @@
+{
+  "backends": {
+    "aaos-model": {
+      "fail": 0,
+      "latencyMs": {
+        "max": 187.0805,
+        "p50": 1.3642,
+        "p95": 187.0805
+      },
+      "pass": 13
+    },
+    "qnx-linux-bound": {
+      "fail": 0,
+      "latencyMs": {
+        "max": 27.2366,
+        "p50": 0.3083,
+        "p95": 25.5486
+      },
+      "pass": 28
+    },
+    "qnx-linux-unbound": {
+      "fail": 0,
+      "latencyMs": {
+        "max": 27.2559,
+        "p50": 0.3224,
+        "p95": 25.4044
+      },
+      "pass": 28
+    }
+  },
+  "baseCommits": {
+    "aaos": "b73411bf2130c4f759c25cc5e14b512474a933f0",
+    "qnx": "30f8f2e70c2ee3d253889fea68978fbe2a7857ff"
+  },
+  "daemonSha256": "ed9e69a56ab203f2d718b9e4dbc825e92408ea69f3dacb427de09d345e1dc3ef",
+  "elapsedSeconds": 4.963,
+  "evaluations": [
+    {
+      "backend": "aaos-model",
+      "family": "merge",
+      "latencyMs": 187.080484,
+      "pass": true,
+      "scenario": "review-merge-retain-omitted-properties",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "merge",
+      "latencyMs": 0.921269,
+      "pass": true,
+      "scenario": "review-merge-retain-omitted-properties",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "merge",
+      "latencyMs": 0.595839,
+      "pass": true,
+      "scenario": "review-merge-retain-omitted-properties",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "merge",
+      "latencyMs": 2.188891,
+      "pass": true,
+      "scenario": "review-merge-retain-omitted-properties",
+      "suite": "review-adversarial",
+      "variant": "0x8"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "merge",
+      "latencyMs": 0.681383,
+      "pass": true,
+      "scenario": "review-merge-retain-omitted-properties",
+      "suite": "review-adversarial",
+      "variant": "0x8"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "merge",
+      "latencyMs": 0.427654,
+      "pass": true,
+      "scenario": "review-merge-retain-omitted-properties",
+      "suite": "review-adversarial",
+      "variant": "0x8"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "merge",
+      "latencyMs": 5.257871,
+      "pass": true,
+      "scenario": "review-merge-missing-component-type",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "merge",
+      "latencyMs": 0.869878,
+      "pass": true,
+      "scenario": "review-merge-missing-component-type",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "merge",
+      "latencyMs": 0.419473,
+      "pass": true,
+      "scenario": "review-merge-missing-component-type",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "merge",
+      "latencyMs": 1.992135,
+      "pass": true,
+      "scenario": "review-merge-replace-children-and-action",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "merge",
+      "latencyMs": 0.769156,
+      "pass": true,
+      "scenario": "review-merge-replace-children-and-action",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "merge",
+      "latencyMs": 0.518537,
+      "pass": true,
+      "scenario": "review-merge-replace-children-and-action",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "merge",
+      "latencyMs": 1.364205,
+      "pass": true,
+      "scenario": "review-merge-replace-children-and-action",
+      "suite": "review-adversarial",
+      "variant": "0x40"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "merge",
+      "latencyMs": 0.637822,
+      "pass": true,
+      "scenario": "review-merge-replace-children-and-action",
+      "suite": "review-adversarial",
+      "variant": "0x40"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "merge",
+      "latencyMs": 0.418143,
+      "pass": true,
+      "scenario": "review-merge-replace-children-and-action",
+      "suite": "review-adversarial",
+      "variant": "0x40"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "merge",
+      "latencyMs": 0.735053,
+      "pass": true,
+      "scenario": "review-merge-type-change-reapplies-policy",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "merge",
+      "latencyMs": 0.322361,
+      "pass": true,
+      "scenario": "review-merge-type-change-reapplies-policy",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "merge",
+      "latencyMs": 0.342261,
+      "pass": true,
+      "scenario": "review-merge-type-change-reapplies-policy",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "merge",
+      "latencyMs": 0.592759,
+      "pass": true,
+      "scenario": "review-merge-type-change-reapplies-policy",
+      "suite": "review-adversarial",
+      "variant": "0x8"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "merge",
+      "latencyMs": 0.297529,
+      "pass": true,
+      "scenario": "review-merge-type-change-reapplies-policy",
+      "suite": "review-adversarial",
+      "variant": "0x8"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "merge",
+      "latencyMs": 0.30834,
+      "pass": true,
+      "scenario": "review-merge-type-change-reapplies-policy",
+      "suite": "review-adversarial",
+      "variant": "0x8"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "merge",
+      "latencyMs": 1.009572,
+      "pass": true,
+      "scenario": "review-merge-clear-action",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "merge",
+      "latencyMs": 0.335581,
+      "pass": true,
+      "scenario": "review-merge-clear-action",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "merge",
+      "latencyMs": 0.294979,
+      "pass": true,
+      "scenario": "review-merge-clear-action",
+      "suite": "review-adversarial",
+      "variant": "0x0"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "projection",
+      "latencyMs": 0.175436,
+      "pass": true,
+      "scenario": "review-projection-envelope",
+      "suite": "review-adversarial",
+      "variant": "verbatim"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "projection",
+      "latencyMs": 0.226077,
+      "pass": true,
+      "scenario": "review-projection-envelope",
+      "suite": "review-adversarial",
+      "variant": "missing"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "projection",
+      "latencyMs": 0.174865,
+      "pass": true,
+      "scenario": "review-projection-envelope",
+      "suite": "review-adversarial",
+      "variant": "null-field"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "projection",
+      "latencyMs": 0.170705,
+      "pass": true,
+      "scenario": "review-projection-envelope",
+      "suite": "review-adversarial",
+      "variant": "object-field"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "projection",
+      "latencyMs": 0.162475,
+      "pass": true,
+      "scenario": "review-projection-envelope",
+      "suite": "review-adversarial",
+      "variant": "verbatim"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "projection",
+      "latencyMs": 0.149115,
+      "pass": true,
+      "scenario": "review-projection-envelope",
+      "suite": "review-adversarial",
+      "variant": "missing"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "projection",
+      "latencyMs": 0.414814,
+      "pass": true,
+      "scenario": "review-projection-envelope",
+      "suite": "review-adversarial",
+      "variant": "null-field"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "projection",
+      "latencyMs": 0.198527,
+      "pass": true,
+      "scenario": "review-projection-envelope",
+      "suite": "review-adversarial",
+      "variant": "object-field"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "projection",
+      "latencyMs": 0.125224,
+      "pass": true,
+      "scenario": "review-projection-null-issued",
+      "suite": "review-adversarial",
+      "variant": "verbatim"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "projection",
+      "latencyMs": 0.123454,
+      "pass": true,
+      "scenario": "review-projection-null-issued",
+      "suite": "review-adversarial",
+      "variant": "verbatim"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "projection",
+      "latencyMs": 0.785956,
+      "pass": true,
+      "scenario": "review-projection-large-issued",
+      "suite": "review-adversarial",
+      "variant": "verbatim"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "projection",
+      "latencyMs": 0.815137,
+      "pass": true,
+      "scenario": "review-projection-large-issued",
+      "suite": "review-adversarial",
+      "variant": "verbatim"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "frame",
+      "latencyMs": 6.595845,
+      "pass": true,
+      "scenario": "review-request-frame-cap",
+      "suite": "review-adversarial",
+      "variant": "65536"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "frame",
+      "latencyMs": 0.345931,
+      "pass": true,
+      "scenario": "review-request-frame-cap",
+      "suite": "review-adversarial",
+      "variant": "65537"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "frame",
+      "latencyMs": 6.428731,
+      "pass": true,
+      "scenario": "review-request-frame-cap",
+      "suite": "review-adversarial",
+      "variant": "65536"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "frame",
+      "latencyMs": 0.250997,
+      "pass": true,
+      "scenario": "review-request-frame-cap",
+      "suite": "review-adversarial",
+      "variant": "65537"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "frame",
+      "latencyMs": 25.404379,
+      "pass": true,
+      "scenario": "review-reply-frame-cap",
+      "suite": "review-adversarial",
+      "variant": "62"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "frame",
+      "latencyMs": 27.255899,
+      "pass": true,
+      "scenario": "review-reply-frame-cap",
+      "suite": "review-adversarial",
+      "variant": "64"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "frame",
+      "latencyMs": 27.236588,
+      "pass": true,
+      "scenario": "review-reply-frame-cap",
+      "suite": "review-adversarial",
+      "variant": "62"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "frame",
+      "latencyMs": 25.548594,
+      "pass": true,
+      "scenario": "review-reply-frame-cap",
+      "suite": "review-adversarial",
+      "variant": "64"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "gate",
+      "latencyMs": 1.385285,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-3"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.32618,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-3"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.399642,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-3"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "gate",
+      "latencyMs": 1.493398,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-4"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.30734,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-4"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.323211,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-4"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.161806,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-5"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.159895,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-5"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.164475,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-7"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.173725,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-7"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "gate",
+      "latencyMs": 0.91597,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-8"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.210667,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-8"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.436933,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-8"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.159325,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-12"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.129934,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-12"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.122524,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-13"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.132224,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-13"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "gate",
+      "latencyMs": 0.92056,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-14"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.377282,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-14"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.303549,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-14"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.162465,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-15"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.213637,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-15"
+    },
+    {
+      "backend": "aaos-model",
+      "family": "gate",
+      "latencyMs": 0.369242,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-16"
+    },
+    {
+      "backend": "qnx-linux-unbound",
+      "family": "gate",
+      "latencyMs": 0.750674,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-16"
+    },
+    {
+      "backend": "qnx-linux-bound",
+      "family": "gate",
+      "latencyMs": 0.225379,
+      "pass": true,
+      "scenario": "review-gate-rapid-round-trips",
+      "suite": "review-adversarial",
+      "variant": "step-16"
+    }
+  ],
+  "evaluationsBySuite": {
+    "review-adversarial": 69
+  },
+  "familiesBySuite": {
+    "review-adversarial": {
+      "frame": 2,
+      "gate": 1,
+      "merge": 5,
+      "projection": 3
+    }
+  },
+  "frozenManifest": {
+    "frozenAtUtc": "2026-12-12T17:51:48+00:00",
+    "sha256": {
+      "oracle.py": "830c63171b6a9c2557efb66480c5a050e4ccc9d2393be89842ffe610fe3c2f61",
+      "scenarios/heldout_suite.json": "043eab010f3dcd365c99b5feade9a23676950a2d12802d0197a5885b1b04036b",
+      "scenarios/main_suite.json": "ae3e953696845f7b9d3be24cad73cabfa8d8954d9e5779f6c36e2bb3942f7ad6"
+    }
+  },
+  "mismatches": [],
+  "oracleMismatches": 0,
+  "parity": [],
+  "parityDivergences": 0,
+  "reviewSuiteSha256": "19cdbd8bc6b52491389c5cfca31934763a352ea839f43c8d7d895d12beed9e69",
+  "scenariosBySuite": {
+    "review-adversarial": 11
+  },
+  "totalEvaluations": 69,
+  "uniqueScenarios": 11
+}

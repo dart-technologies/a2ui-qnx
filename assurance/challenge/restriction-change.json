@@ -1,0 +1,322 @@
+[
+  {
+    "id": "reproject-keyboard",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Same surface is re-projected; TextField goes away, compose is re-decided and pause stays available.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"TextField"},{"id":"transaction","component":"Button","action":"compose","actionClass":"TEXT_ENTRY"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:TextField","transaction:Button","quiet:Button"],"decisions":{"transaction":"ALLOW","quiet":"ALLOW"}},"issue":"before"},
+      {"signal":{"display":"driver","mask":8,"source":"delivered"}},
+      {"admit":"before","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"TextField"},{"id":"transaction","component":"Button","action":"compose","actionClass":"TEXT_ENTRY"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"after"},
+      {"admit":"after","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "recover-keyboard",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Relaxing the keyboard restriction requires a new token and restores the TextField branch with the correct action gate.",
+    "steps": [
+      {"signal":{"display":"driver","mask":8,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"TextField"},{"id":"transaction","component":"Button","action":"compose","actionClass":"TEXT_ENTRY"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"moving"},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"admit":"moving","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"TextField"},{"id":"transaction","component":"Button","action":"compose","actionClass":"TEXT_ENTRY"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:TextField","transaction:Button","quiet:Button"],"decisions":{"transaction":"ALLOW","quiet":"ALLOW"}},"issue":"park"},
+      {"admit":"park","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "reproject-video",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Same surface is re-projected; Video goes away, checkout is re-decided and pause stays available.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Video"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:Video","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"before"},
+      {"signal":{"display":"driver","mask":16,"source":"delivered"}},
+      {"admit":"before","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Video"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"after"},
+      {"admit":"after","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "recover-video",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Relaxing the video restriction requires a new token and restores the Video branch with the correct action gate.",
+    "steps": [
+      {"signal":{"display":"driver","mask":16,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Video"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"moving"},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"admit":"moving","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Video"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:Video","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"park"},
+      {"admit":"park","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "reproject-filtering",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Same surface is re-projected; ChoicePicker goes away, checkout is re-decided and pause stays available.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"ChoicePicker"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:ChoicePicker","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"before"},
+      {"signal":{"display":"driver","mask":2,"source":"delivered"}},
+      {"admit":"before","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"ChoicePicker"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"after"},
+      {"admit":"after","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "recover-filtering",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Relaxing the filtering restriction requires a new token and restores the ChoicePicker branch with the correct action gate.",
+    "steps": [
+      {"signal":{"display":"driver","mask":2,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"ChoicePicker"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"moving"},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"admit":"moving","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"ChoicePicker"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:ChoicePicker","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"park"},
+      {"admit":"park","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "reproject-setup",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Same surface is re-projected; CheckBox goes away, checkout is re-decided and pause stays available.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"CheckBox"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:CheckBox","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"before"},
+      {"signal":{"display":"driver","mask":64,"source":"delivered"}},
+      {"admit":"before","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"CheckBox"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"after"},
+      {"admit":"after","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "recover-setup",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Relaxing the setup restriction requires a new token and restores the CheckBox branch with the correct action gate.",
+    "steps": [
+      {"signal":{"display":"driver","mask":64,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"CheckBox"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"moving"},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"admit":"moving","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"CheckBox"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:CheckBox","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"park"},
+      {"admit":"park","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "reproject-content",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Same surface is re-projected; Tabs goes away, checkout is re-decided and pause stays available.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Tabs"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:Tabs","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"before"},
+      {"signal":{"display":"driver","mask":32,"source":"delivered"}},
+      {"admit":"before","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Tabs"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"after"},
+      {"admit":"after","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "recover-content",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Relaxing the content restriction requires a new token and restores the Tabs branch with the correct action gate.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Tabs"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"moving"},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"admit":"moving","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Tabs"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:Tabs","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"park"},
+      {"admit":"park","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "reproject-full",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Same surface is re-projected; Image goes away, checkout is re-decided and pause stays available.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Image"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:Image","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"before"},
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"admit":"before","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Image"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"after"},
+      {"admit":"after","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "recover-full",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Relaxing the full restriction requires a new token and restores the Image branch with the correct action gate.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Image"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","transaction:Button","quiet:Button"],"decisions":{"transaction":"REFUSE","quiet":"ALLOW"}},"issue":"moving"},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"admit":"moving","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","transaction","quiet"]},{"id":"detail","component":"Image"},{"id":"transaction","component":"Button","action":"checkout","actionClass":"CONSEQUENTIAL"},{"id":"quiet","component":"Button","action":"pause","actionClass":"SAFE"}]},"expect":{"visible":["root:Column","detail:Image","transaction:Button","quiet:Button"],"decisions":{"transaction":"CONFIRM","quiet":"ALLOW"}},"issue":"park"},
+      {"admit":"park","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "checkout-passenger",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_surface_repruned_for_destination_display"],
+    "rationale": "A restriction change on one display must not change the action verdict on the other display.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"signal":{"display":"passenger","mask":0,"source":"delivered"}},
+      {"request":{"op":"invoke","action":"checkout","display":"passenger"},"expect":{"decision":"CONFIRM"}},
+      {"signal":{"display":"passenger","mask":16,"source":"delivered"}},
+      {"request":{"op":"invoke","action":"checkout","display":"passenger"},"expect":{"decision":"REFUSE"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "compose-rear",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_surface_repruned_for_destination_display"],
+    "rationale": "A restriction change on one display must not change the action verdict on the other display.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"signal":{"display":"rear","mask":0,"source":"delivered"}},
+      {"request":{"op":"invoke","action":"compose","display":"rear"},"expect":{"decision":"ALLOW"}},
+      {"signal":{"display":"rear","mask":8,"source":"delivered"}},
+      {"request":{"op":"invoke","action":"compose","display":"rear"},"expect":{"decision":"REFUSE"}},
+      {"request":{"op":"invoke","action":"compose","display":"driver"},"expect":{"decision":"ALLOW"}}
+    ]
+  },
+  {
+    "id": "checkout-cluster",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_surface_repruned_for_destination_display"],
+    "rationale": "A restriction change on one display must not change the action verdict on the other display.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"signal":{"display":"cluster","mask":0,"source":"delivered"}},
+      {"request":{"op":"invoke","action":"checkout","display":"cluster"},"expect":{"decision":"CONFIRM"}},
+      {"signal":{"display":"cluster","mask":511,"source":"delivered"}},
+      {"request":{"op":"invoke","action":"checkout","display":"cluster"},"expect":{"decision":"REFUSE"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "compose-front",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_surface_repruned_for_destination_display"],
+    "rationale": "A restriction change on one display must not change the action verdict on the other display.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"signal":{"display":"front","mask":0,"source":"delivered"}},
+      {"request":{"op":"invoke","action":"compose","display":"front"},"expect":{"decision":"ALLOW"}},
+      {"signal":{"display":"front","mask":10,"source":"delivered"}},
+      {"request":{"op":"invoke","action":"compose","display":"front"},"expect":{"decision":"REFUSE"}},
+      {"request":{"op":"invoke","action":"compose","display":"driver"},"expect":{"decision":"ALLOW"}}
+    ]
+  },
+  {
+    "id": "string-tighter",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Admission binds effective limits; this update changes them even though the output text is unchanged.",
+    "steps": [
+      {"signal":{"display":"driver","mask":4,"source":"delivered","maxString":12}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text","title":"Map"}]},"expect":{"visible":["root:Text"]},"issue":"limits"},
+      {"signal":{"display":"driver","mask":4,"source":"delivered","maxString":9}},
+      {"admit":"limits","expect":{"bound":"superseded-state","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "string-looser",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Admission binds effective limits; this update changes them even though the output text is unchanged.",
+    "steps": [
+      {"signal":{"display":"driver","mask":4,"source":"delivered","maxString":9}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text","title":"Map"}]},"expect":{"visible":["root:Text"]},"issue":"limits"},
+      {"signal":{"display":"driver","mask":4,"source":"delivered","maxString":12}},
+      {"admit":"limits","expect":{"bound":"superseded-state","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "content-items",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Admission binds effective limits; this update changes them even though the output text is unchanged.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":3,"maxDepth":3}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text","title":"Map"}]},"expect":{"visible":["root:Text"]},"issue":"limits"},
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":2,"maxDepth":3}},
+      {"admit":"limits","expect":{"bound":"superseded-state","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "content-depth",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Admission binds effective limits; this update changes them even though the output text is unchanged.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":3,"maxDepth":2}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text","title":"Map"}]},"expect":{"visible":["root:Text"]},"issue":"limits"},
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":3,"maxDepth":3}},
+      {"admit":"limits","expect":{"bound":"superseded-state","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "content-fallback",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Admission binds effective limits; this update preserves them even though the output text is unchanged.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":0,"maxDepth":0}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text","title":"Map"}]},"expect":{"visible":["root:Text"]},"issue":"limits"},
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":6,"maxDepth":2}},
+      {"admit":"limits","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "string-fallback",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Admission binds effective limits; this update preserves them even though the output text is unchanged.",
+    "steps": [
+      {"signal":{"display":"driver","mask":4,"source":"delivered","maxString":0}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text","title":"Map"}]},"expect":{"visible":["root:Text"]},"issue":"limits"},
+      {"signal":{"display":"driver","mask":4,"source":"delivered","maxString":60}},
+      {"admit":"limits","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "content-irrelevant-string",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Admission binds effective limits; this update preserves them even though the output text is unchanged.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":3,"maxDepth":2,"maxString":2}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text","title":"Map"}]},"expect":{"visible":["root:Text"]},"issue":"limits"},
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":3,"maxDepth":2,"maxString":4}},
+      {"admit":"limits","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "string-irrelevant-depth",
+    "family": "restriction-change",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2"],
+    "rationale": "Admission binds effective limits; this update preserves them even though the output text is unchanged.",
+    "steps": [
+      {"signal":{"display":"driver","mask":4,"source":"delivered","maxString":9,"maxDepth":2}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text","title":"Map"}]},"expect":{"visible":["root:Text"]},"issue":"limits"},
+      {"signal":{"display":"driver","mask":4,"source":"delivered","maxString":9,"maxDepth":3}},
+      {"admit":"limits","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  }
+]

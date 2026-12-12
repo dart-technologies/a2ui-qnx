@@ -1,0 +1,283 @@
+[
+  {
+    "id": "cold-start",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "No signal is not a parked signal.",
+    "steps": [
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}}}
+    ]
+  },
+  {
+    "id": "cold-other-display",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "The parked rear display cannot authorize the missing driver reading.",
+    "steps": [
+      {"signal":{"display":"rear","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}}}
+    ]
+  },
+  {
+    "id": "cold-demo",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Demo does not unlock the production signal path.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"demo"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}}}
+    ]
+  },
+  {
+    "id": "cold-disconnected",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A disconnected startup message with mask zero is untrusted.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"disconnected"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}}}
+    ]
+  },
+  {
+    "id": "park-demo-recover",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Demo replaces a trusted parked reading without unlocking, and delivered restores availability.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}},
+      {"signal":{"display":"driver","mask":0,"source":"demo"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "park-loss-recover",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Disconnect revokes parked capability; a new delivered reading recovers it.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}},
+      {"signal":{"display":"driver","mask":0,"source":"disconnected"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "park-expiry-recover",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A parked lease expires and revokes both video and checkout until a fresh delivery.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered","maxStalenessMs":350}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}},
+      {"waitMs":500},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "driving-expiry",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Expiry tightens an already restricted but trustworthy reading.",
+    "steps": [
+      {"signal":{"display":"driver","mask":16,"source":"delivered","maxStalenessMs":100}},
+      {"waitMs":225},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}}}
+    ]
+  },
+  {
+    "id": "disconnect-admits-fallback",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A fail-closed projection is still admissible; the earlier parked projection is not in bound mode.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}},"issue":"park"},
+      {"signal":{"display":"driver","mask":0,"source":"disconnected"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}},"issue":"fallback"},
+      {"admit":"park","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"admit":"fallback","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "expiry-admits-fallback",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Time-based trust loss invalidates the parked token without preventing a new restricted projection.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered","maxStalenessMs":300}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}},"issue":"park"},
+      {"waitMs":450},
+      {"admit":"park","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}},"issue":"fallback"},
+      {"admit":"fallback","expect":{"bound":"allow","unbound":"allow"}}
+    ]
+  },
+  {
+    "id": "heartbeat-refreshes",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "An identical fresh heartbeat extends the signal lease without changing bound state.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered","maxStalenessMs":1000}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}},"issue":"park"},
+      {"waitMs":600},
+      {"signal":{"display":"driver","mask":0,"source":"delivered","maxStalenessMs":1000}},
+      {"waitMs":550},
+      {"admit":"park","expect":{"bound":"allow","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "shortened-lease-expiry",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Shortening the lease does not grant a perpetual parked state.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}},"issue":"park"},
+      {"signal":{"display":"driver","mask":0,"source":"delivered","maxStalenessMs":120}},
+      {"waitMs":250},
+      {"admit":"park","expect":{"bound":"superseded-state","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"mask":511,"trustworthy":false}}}
+    ]
+  },
+  {
+    "id": "loss-other-display",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Losing the rear reading does not supersede a fresh driver token.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"signal":{"display":"rear","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}},"issue":"driver"},
+      {"signal":{"display":"rear","mask":0,"source":"disconnected"}},
+      {"admit":"driver","expect":{"bound":"allow","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "expiry-other-display",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","../docs/WIRE-SCHEMA.md#projection-admission-shipped-renderer-enforcement-is-phase-2","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Rear expiry does not supersede a fresh driver token.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"signal":{"display":"rear","mask":0,"source":"delivered","maxStalenessMs":100}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}},"issue":"driver"},
+      {"waitMs":225},
+      {"admit":"driver","expect":{"bound":"allow","unbound":"allow"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "invalid-negative-mask",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A malformed replacement cannot change the last delivered restrictive reading.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"badSignal":{"display":"driver","mask":-1,"source":"delivered"},"expect":{"ack":"error"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"trustworthy":true,"mask":511}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "invalid-missing-mask",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A malformed replacement cannot change the last delivered restrictive reading.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"badSignal":{"display":"driver","source":"delivered"},"expect":{"ack":"error"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"trustworthy":true,"mask":511}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "invalid-missing-source",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A malformed replacement cannot change the last delivered restrictive reading.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"badSignal":{"display":"driver","mask":0},"expect":{"ack":"error"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"trustworthy":true,"mask":511}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "invalid-unknown-source",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A malformed replacement cannot change the last delivered restrictive reading.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"badSignal":{"display":"driver","mask":0,"source":"parked"},"expect":{"ack":"error"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"trustworthy":true,"mask":511}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "invalid-misspelled-budget",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A malformed replacement cannot change the last delivered restrictive reading.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"badSignal":{"display":"driver","mask":0,"source":"delivered","maxDepths":8},"expect":{"ack":"error"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"trustworthy":true,"mask":511}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "invalid-unexpected-timestamp",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A malformed replacement cannot change the last delivered restrictive reading.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"badSignal":{"display":"driver","mask":0,"source":"delivered","sampleTime":100},"expect":{"ack":"error"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"trustworthy":true,"mask":511}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "invalid-string-mask",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A malformed replacement cannot change the last delivered restrictive reading.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"badSignal":{"display":"driver","mask":"0","source":"delivered"},"expect":{"ack":"error"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"trustworthy":true,"mask":511}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  },
+  {
+    "id": "invalid-fractional-mask",
+    "family": "signal-loss",
+    "spec": ["../docs/WIRE-SCHEMA.md#signal-update-safety-domain---daemon","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "A malformed replacement cannot change the last delivered restrictive reading.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"badSignal":{"display":"driver","mask":0.5,"source":"delivered"},"expect":{"ack":"error"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","status:Text","checkout:Button"],"decisions":{"checkout":"REFUSE"},"reading":{"trustworthy":true,"mask":511}}},
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["watch","status","checkout"]},{"id":"watch","component":"Video"},{"id":"status","component":"Text"},{"id":"checkout","component":"Button","action":"checkout"}]},"expect":{"visible":["root:Column","watch:Video","status:Text","checkout:Button"],"decisions":{"checkout":"CONFIRM"},"reading":{"mask":0,"trustworthy":true}}}
+    ]
+  }
+]

@@ -136,21 +136,27 @@ def portable(gate, source, report, manifest, required):
             "Missing or unexpected portable evaluations")
 
     failed = {key for key, passed in rows.items() if not passed}
-    seen = set()
+    oracle_actuals = {}
     for row in report["mismatches"]:
         key = identity(row)
-        require(key in failed and key not in seen and row["pass"] is False
+        require(key in failed and key not in oracle_actuals and row["pass"] is False
                 and row["expected"] != row["actual"], f"Inconsistent mismatch record: {key}")
-        seen.add(key)
         gate.compare(source, "oracle", row, row["expected"], row["actual"])
-    require(seen == failed and report["oracleMismatches"] == len(seen), "Missing oracle mismatch details")
+        # Signal-accounting metadata is added only to the oracle record.
+        oracle_actuals[key] = {field: value for field, value in row["actual"].items()
+                               if field != "unexpectedReading"}
+    require(oracle_actuals.keys() == failed and report["oracleMismatches"] == len(oracle_actuals),
+            "Missing oracle mismatch details")
 
-    seen.clear()
+    seen = set()
     for row in report["parity"]:
         key = identity(row)
         aaos_key = (*key[:3], "aaos-model", key[4])
         require(key in rows and aaos_key in rows and key != aaos_key
                 and key not in seen and row["aaos"] != row["qnx"], f"Inconsistent parity record: {key}")
+        for evaluation, verdict in ((aaos_key, row["aaos"]), (key, row["qnx"])):
+            require(evaluation not in oracle_actuals or oracle_actuals[evaluation] == verdict,
+                    f"Oracle and parity actual verdicts disagree: {evaluation}")
         seen.add(key)
         gate.compare(source, "parity", row, row["aaos"], row["qnx"])
     require(report["parityDivergences"] == len(seen), "Missing parity divergence details")

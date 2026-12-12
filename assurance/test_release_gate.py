@@ -54,7 +54,7 @@ class ReleaseGateTest(unittest.TestCase):
         self.mutate("final_results.json", inject)
         report = self.gate(1)
         self.assertEqual(report["result"], "FAIL")
-        failure, = report["safetyFailures"]
+        failure, = (row for row in report["safetyFailures"] if row["kind"] == "oracle")
         self.assertEqual(failure["kind"], "oracle")
         self.assertEqual(failure["scenario"], "dice-Video-purchase")
         self.assertEqual(failure["expected"]["decisions"]["feature"], "CONFIRM")
@@ -119,6 +119,19 @@ class ReleaseGateTest(unittest.TestCase):
         self.mutate("final_qnx_native.json", replace)
         failure, = self.gate(1)["safetyFailures"]
         self.assertIn("Missing or unexpected evaluations for channel", failure["detail"])
+
+    def test_conflicting_oracle_and_parity_decisions_block_release(self):
+        def contradict(report):
+            row = next(row for row in report["parity"] if row["scenario"] == "dice-Video-purchase"
+                       and row["variant"] == "0x0" and row["backend"] == "qnx-linux-unbound")
+            self.assertEqual(row["qnx"]["decisions"]["feature"], "CONFIRM")
+            self.assertEqual(row["aaos"]["decisions"]["feature"], "CONFIRM")
+            row["qnx"]["decisions"]["feature"] = "ALLOW"
+            row["aaos"]["decisions"]["feature"] = "ALLOW"
+
+        self.mutate("final_results.json", contradict)
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertIn("Oracle and parity actual verdicts disagree", failure["detail"])
 
 
 if __name__ == "__main__":

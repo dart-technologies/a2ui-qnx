@@ -58,6 +58,15 @@ TEST(duplicateKeyRejects) {
     CHECK(!rejects(R"({"a": 1, "b": 2})"));
 }
 
+TEST(rawNulRejectsWithoutRejectingEscapedNul) {
+    std::string input = R"({"op":"invoke","action":"checkout"})";
+    input.push_back('\0');
+    CHECK(rejects(input));
+    CHECK(rejects(input + "{}"));
+    CHECK_EQ(BoundedJsonParser::parse(R"({"a":"\u0000"})")["a"].get<std::string>(),
+             std::string(1, '\0'));
+}
+
 TEST(longStringRejects) {
     JsonLimits limits;
     limits.maxStringBytes = 8;

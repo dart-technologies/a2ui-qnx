@@ -158,6 +158,7 @@ def native(gate, report, manifest):
             "QNX endpoint failure or missing evidence")
     for fixture, count in (("dice-errand", 37), ("dice-chapters", 30)):
         evidence = report["diceEquivalence"][fixture]
+        require(evidence["fixture"] == fixture, f"{fixture}: native fixture identity mismatch")
         paths = evidence["paths"]
         require(evidence["exitCode"] == 0 and evidence["result"] == "PASS" and evidence["cases_per_path"] == count
                 and paths.keys() == {"linux-framed", "qnx-channel", "qnx-resmgr"},

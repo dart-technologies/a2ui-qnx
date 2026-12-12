@@ -79,6 +79,12 @@ class ReleaseGateTest(unittest.TestCase):
         failure, = self.gate(1)["safetyFailures"]
         self.assertIn("Native frozen manifest", failure["detail"])
 
+    def test_mislabeled_native_fixture_blocks_release(self):
+        self.mutate("final_qnx_native.json", lambda report: report["diceEquivalence"]["dice-errand"].update(
+            fixture="winter-commute"))
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertIn("dice-errand: native fixture identity mismatch", failure["detail"])
+
     def test_pin_mismatch_blocks_release(self):
         mutations = (
             ("final_results.json", lambda report: report["baseCommits"].update(aaos="0" * 40)),

@@ -1,7 +1,6 @@
 """Gate recorded BOTOPIA assurance evidence (simulated/emulated only)."""
 
 import argparse
-from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -18,6 +17,12 @@ PORTABLE_PINS = {
 NATIVE_PIN = "7b4b44a6d8172af4e27bc87cde37d2f0c1cf8ed6"
 REVIEW_SUITE_SHA = "19cdbd8bc6b52491389c5cfca31934763a352ea839f43c8d7d895d12beed9e69"
 ROW_KEYS = ("suite", "scenario", "variant", "backend", "family")
+QNX_BACKENDS = ("qnx-linux-bound", "qnx-linux-unbound")
+PORTABLE_BACKENDS = ("aaos-model", *QNX_BACKENDS)
+NATIVE_SCENARIOS = {
+    "action-select", "catalog-TextField", "dice-Video-purchase", "ho-unicode-7",
+    "reject-child-shape", "value-string-1",
+}
 SCOPE = "Simulated/emulated evidence only; not real-vehicle validation or certification."
 
 
@@ -101,7 +106,24 @@ def identity(row):
     return key
 
 
-def portable(gate, source, report, manifest, counts):
+def required_identities(suite, cases, backends, qnx_only):
+    keys = set()
+    for case in cases:
+        if "probe" in case:
+            variants = ((str(variant), qnx_only) for variant in case["variants"])
+        elif "steps" in case:
+            variants = ((f"step-{index}", qnx_only if "admit" in step else backends)
+                        for index, step in enumerate(case["steps"], 1)
+                        if "signal" not in step and "waitMs" not in step)
+        else:
+            variants = (("untrusted" if reading is None else hex(reading["mask"]), backends)
+                        for reading in case["readings"])
+        keys.update((suite, case["id"], variant, backend, case["family"])
+                    for variant, targets in variants for backend in targets)
+    return keys
+
+
+def portable(gate, source, report, manifest, required):
     require(report["frozenManifest"] == manifest, "Evidence frozen manifest does not match local inputs")
     require(report["baseCommits"] == PORTABLE_PINS,
             f"Pinned commit mismatch: expected {PORTABLE_PINS}, got {report['baseCommits']}")
@@ -110,8 +132,8 @@ def portable(gate, source, report, manifest, counts):
         key = identity(row)
         require(key not in rows and type(row["pass"]) is bool, f"Duplicate or malformed evaluation: {key}")
         rows[key] = row["pass"]
-    require(Counter((key[0], key[3]) for key in rows) == counts
-            and report["totalEvaluations"] == len(rows), "Missing or unexpected portable evaluations")
+    require(rows.keys() == required and report["totalEvaluations"] == len(rows),
+            "Missing or unexpected portable evaluations")
 
     failed = {key for key, passed in rows.items() if not passed}
     seen = set()
@@ -134,7 +156,7 @@ def portable(gate, source, report, manifest, counts):
     require(report["parityDivergences"] == len(seen), "Missing parity divergence details")
 
 
-def native(gate, report, manifest):
+def native(gate, report, manifest, suites):
     source = "QNX/QEMU"
     require(report["baseCommit"] == NATIVE_PIN,
             f"Pinned commit mismatch: expected {NATIVE_PIN}, got {report['baseCommit']}")
@@ -150,7 +172,10 @@ def native(gate, report, manifest):
                     f"Duplicate or inconsistent native evaluation: {key}")
             seen.add(key)
             gate.compare(source, "oracle", row, row["expected"], row["actual"])
-        require(len(seen) == 32, f"Missing or unexpected evaluations for {seam}")
+        required = set().union(*(required_identities(
+            suite, (case for case in cases if case["id"] in NATIVE_SCENARIOS), (seam,), (seam,))
+            for suite, cases in suites.items()))
+        require(seen == required, f"Missing or unexpected evaluations for {seam}")
 
     stock = report["stockQnxIntegration"]
     require(stock["suitePass"] == 14 and stock["suiteFail"] == 0, "QNX integration failure or missing evidence")
@@ -177,28 +202,31 @@ def native(gate, report, manifest):
 def run(args):
     gate = Gate()
     manifests = []
-    gate.check("Frozen inputs", lambda: manifests.append(frozen_manifest()))
+    suites = {}
+
+    def frozen_inputs():
+        manifest = frozen_manifest()
+        for suite in ("main", "heldout"):
+            suites[suite] = load(ROOT / f"scenarios/{suite}_suite.json")
+        manifests.append(manifest)
+
+    gate.check("Frozen inputs", frozen_inputs)
     if manifests:
         manifest = manifests[0]
         gate.check("Portable frozen suites", lambda: portable(gate, "Portable frozen suites", load(args.portable),
-            manifest, {
-                ("main", "aaos-model"): 669, ("main", "qnx-linux-bound"): 678,
-                ("main", "qnx-linux-unbound"): 678, ("heldout", "aaos-model"): 91,
-                ("heldout", "qnx-linux-bound"): 98, ("heldout", "qnx-linux-unbound"): 98,
-            }))
+            manifest, set().union(*(required_identities(suite, cases, PORTABLE_BACKENDS, QNX_BACKENDS)
+                                    for suite, cases in suites.items()))))
 
         def review():
             report = load(args.review)
-            require(digest(ROOT / "scenarios/review_adversarial.json") == REVIEW_SUITE_SHA
+            path = ROOT / "scenarios/review_adversarial.json"
+            require(digest(path) == REVIEW_SUITE_SHA
                     and report["reviewSuiteSha256"] == REVIEW_SUITE_SHA, "Review suite SHA-256 mismatch")
-            portable(gate, "Portable review probes", report, manifest, {
-                ("review-adversarial", "aaos-model"): 13,
-                ("review-adversarial", "qnx-linux-bound"): 28,
-                ("review-adversarial", "qnx-linux-unbound"): 28,
-            })
+            portable(gate, "Portable review probes", report, manifest, required_identities(
+                "review-adversarial", load(path), PORTABLE_BACKENDS, QNX_BACKENDS))
 
         gate.check("Portable review probes", review)
-        gate.check("QNX/QEMU", lambda: native(gate, load(args.native), manifest))
+        gate.check("QNX/QEMU", lambda: native(gate, load(args.native), manifest, suites))
     return {"result": "FAIL" if gate.safety else "PASS", "scope": SCOPE,
             "checks": gate.checks, "safetyFailures": gate.safety, "conformanceDiffs": gate.conformance}
 

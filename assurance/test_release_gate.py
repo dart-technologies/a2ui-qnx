@@ -103,6 +103,23 @@ class ReleaseGateTest(unittest.TestCase):
         failure, = self.gate(1)["safetyFailures"]
         self.assertIn("Missing oracle mismatch details", failure["detail"])
 
+    def test_unexpected_portable_identity_cannot_replace_required_row(self):
+        def replace(report):
+            row = next(row for row in report["evaluations"] if row["pass"] and row["variant"].startswith("step-"))
+            row["variant"] = "step-999"
+
+        self.mutate("final_results.json", replace)
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertIn("Missing or unexpected portable evaluations", failure["detail"])
+
+    def test_unexpected_native_identity_cannot_replace_required_row(self):
+        def replace(report):
+            report["frozenSubset"]["evaluations"]["channel"][0]["variant"] = "0xffff"
+
+        self.mutate("final_qnx_native.json", replace)
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertIn("Missing or unexpected evaluations for channel", failure["detail"])
+
 
 if __name__ == "__main__":
     unittest.main()

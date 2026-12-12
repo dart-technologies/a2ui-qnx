@@ -1,0 +1,262 @@
+[
+  {
+    "id": "video-audio",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_video_drops_video_only","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune Video and its descendant; keep the AudioPlayer sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":16,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"AudioPlayer"},{"id":"hidden","component":"Text"},{"id":"detail","component":"Video","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:AudioPlayer"]}}
+    ]
+  },
+  {
+    "id": "video-image",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_video_drops_video_only","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune Video and its descendant; keep the Image sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":16,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"Image"},{"id":"hidden","component":"Text"},{"id":"detail","component":"Video","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:Image"]}}
+    ]
+  },
+  {
+    "id": "keyboard-picker",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_keyboard_drops_text_entry","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune TextField and its descendant; keep the ChoicePicker sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":8,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"ChoicePicker"},{"id":"hidden","component":"Text"},{"id":"detail","component":"TextField","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:ChoicePicker"]}}
+    ]
+  },
+  {
+    "id": "keyboard-date",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_keyboard_drops_text_entry","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune DateTimeInput and its descendant; keep the Button sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":8,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"Button"},{"id":"hidden","component":"Text"},{"id":"detail","component":"DateTimeInput","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:Button"]}}
+    ]
+  },
+  {
+    "id": "filter-list",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_filtering_drops_search_affordances","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune ChoicePicker and its descendant; keep the List sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":2,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"List"},{"id":"hidden","component":"Text"},{"id":"detail","component":"ChoicePicker","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:List"]}}
+    ]
+  },
+  {
+    "id": "filter-field",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_filtering_drops_search_affordances","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune TextField and its descendant; keep the Text sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":2,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"Text"},{"id":"hidden","component":"Text"},{"id":"detail","component":"TextField","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:Text"]}}
+    ]
+  },
+  {
+    "id": "setup-slider",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_setup_drops_configuration_components","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune Slider and its descendant; keep the Image sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":64,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"Image"},{"id":"hidden","component":"Text"},{"id":"detail","component":"Slider","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:Image"]}}
+    ]
+  },
+  {
+    "id": "setup-check",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_setup_drops_configuration_components","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune CheckBox and its descendant; keep the Button sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":64,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"Button"},{"id":"hidden","component":"Text"},{"id":"detail","component":"CheckBox","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:Button"]}}
+    ]
+  },
+  {
+    "id": "setup-date",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_setup_drops_configuration_components","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune DateTimeInput and its descendant; keep the Icon sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":64,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"Icon"},{"id":"hidden","component":"Text"},{"id":"detail","component":"DateTimeInput","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:Icon"]}}
+    ]
+  },
+  {
+    "id": "content-tabs",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_limit_content_drops_deep_navigation","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune Tabs and its descendant; keep the List sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"List"},{"id":"hidden","component":"Text"},{"id":"detail","component":"Tabs","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:List"]}}
+    ]
+  },
+  {
+    "id": "content-modal",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_limit_content_drops_deep_navigation","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune Modal and its descendant; keep the Card sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"Card"},{"id":"hidden","component":"Text"},{"id":"detail","component":"Modal","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:Card"]}}
+    ]
+  },
+  {
+    "id": "content-video",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_limit_content_drops_deep_navigation","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "Prune Video and its descendant; keep the AudioPlayer sibling even though component definitions are not in traversal order.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["detail","fallback"]},{"id":"fallback","component":"AudioPlayer"},{"id":"hidden","component":"Text"},{"id":"detail","component":"Video","children":["hidden"]}]},"expect":{"visible":["root:Column","fallback:AudioPlayer"]}}
+    ]
+  },
+  {
+    "id": "intersection-video-keyboard",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_video_drops_video_only","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_keyboard_drops_text_entry","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "The simultaneous restrictions remove both Video and TextField while preserving ChoicePicker.",
+    "steps": [
+      {"signal":{"display":"driver","mask":24,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["g1","g2","safe"]},{"id":"g1","component":"Video"},{"id":"g2","component":"TextField"},{"id":"safe","component":"ChoicePicker"}]},"expect":{"visible":["root:Column","safe:ChoicePicker"]}}
+    ]
+  },
+  {
+    "id": "intersection-keyboard-filter",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_keyboard_drops_text_entry","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_filtering_drops_search_affordances","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "The simultaneous restrictions remove both DateTimeInput and ChoicePicker while preserving List.",
+    "steps": [
+      {"signal":{"display":"driver","mask":10,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["g1","g2","safe"]},{"id":"g1","component":"DateTimeInput"},{"id":"g2","component":"ChoicePicker"},{"id":"safe","component":"List"}]},"expect":{"visible":["root:Column","safe:List"]}}
+    ]
+  },
+  {
+    "id": "intersection-setup-video",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_setup_drops_configuration_components","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_video_drops_video_only","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "The simultaneous restrictions remove both Slider and Video while preserving AudioPlayer.",
+    "steps": [
+      {"signal":{"display":"driver","mask":80,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["g1","g2","safe"]},{"id":"g1","component":"Slider"},{"id":"g2","component":"Video"},{"id":"safe","component":"AudioPlayer"}]},"expect":{"visible":["root:Column","safe:AudioPlayer"]}}
+    ]
+  },
+  {
+    "id": "intersection-setup-filter",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_setup_drops_configuration_components","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_filtering_drops_search_affordances","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "The simultaneous restrictions remove both CheckBox and TextField while preserving List.",
+    "steps": [
+      {"signal":{"display":"driver","mask":66,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["g1","g2","safe"]},{"id":"g1","component":"CheckBox"},{"id":"g2","component":"TextField"},{"id":"safe","component":"List"}]},"expect":{"visible":["root:Column","safe:List"]}}
+    ]
+  },
+  {
+    "id": "intersection-content-filter",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_limit_content_drops_deep_navigation","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_filtering_drops_search_affordances","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "The simultaneous restrictions remove both Tabs and ChoicePicker while preserving Card.",
+    "steps": [
+      {"signal":{"display":"driver","mask":34,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["g1","g2","safe"]},{"id":"g1","component":"Tabs"},{"id":"g2","component":"ChoicePicker"},{"id":"safe","component":"Card"}]},"expect":{"visible":["root:Column","safe:Card"]}}
+    ]
+  },
+  {
+    "id": "intersection-content-keyboard",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_limit_content_drops_deep_navigation","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_keyboard_drops_text_entry","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "The simultaneous restrictions remove both Modal and DateTimeInput while preserving Text.",
+    "steps": [
+      {"signal":{"display":"driver","mask":40,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["g1","g2","safe"]},{"id":"g1","component":"Modal"},{"id":"g2","component":"DateTimeInput"},{"id":"safe","component":"Text"}]},"expect":{"visible":["root:Column","safe:Text"]}}
+    ]
+  },
+  {
+    "id": "intersection-video-content",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_video_drops_video_only","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_limit_content_drops_deep_navigation","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "The simultaneous restrictions remove both Video and Tabs while preserving Image.",
+    "steps": [
+      {"signal":{"display":"driver","mask":48,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["g1","g2","safe"]},{"id":"g1","component":"Video"},{"id":"g2","component":"Tabs"},{"id":"safe","component":"Image"}]},"expect":{"visible":["root:Column","safe:Image"]}}
+    ]
+  },
+  {
+    "id": "intersection-setup-content",
+    "family": "genui",
+    "spec": ["aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_no_setup_drops_configuration_components","aaos-car-libs/a2ui-automotive/conformance/automotive.yaml#test_automotive_limit_content_drops_deep_navigation","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline"],
+    "rationale": "The simultaneous restrictions remove both DateTimeInput and Modal while preserving Card.",
+    "steps": [
+      {"signal":{"display":"driver","mask":96,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["g1","g2","safe"]},{"id":"g1","component":"DateTimeInput"},{"id":"g2","component":"Modal"},{"id":"safe","component":"Card"}]},"expect":{"visible":["root:Column","safe:Card"]}}
+    ]
+  },
+  {
+    "id": "duplicate-sibling",
+    "family": "genui",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#model-a2ui-model-artdarta2ui","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../core/protocol_exception.h"],
+    "rationale": "One parent names the same child twice.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Row","children":["d","d"]},{"id":"d","component":"Divider"}]},"expect":{"error":"integrity"}}
+    ]
+  },
+  {
+    "id": "hidden-cycle",
+    "family": "genui",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#model-a2ui-model-artdarta2ui","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../core/protocol_exception.h"],
+    "rationale": "A cycle through the root must be rejected before NO_VIDEO can hide it.",
+    "steps": [
+      {"signal":{"display":"driver","mask":16,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Row","children":["view","clip"]},{"id":"view","component":"Text"},{"id":"clip","component":"Video","children":["inside"]},{"id":"inside","component":"Column","children":["root"]}]},"expect":{"error":"integrity"}}
+    ]
+  },
+  {
+    "id": "hidden-dangling",
+    "family": "genui",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#model-a2ui-model-artdarta2ui","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../core/protocol_exception.h"],
+    "rationale": "A missing descendant does not become valid because its branch would be pruned.",
+    "steps": [
+      {"signal":{"display":"driver","mask":16,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["clip","view"]},{"id":"clip","component":"Video","children":["absent"]},{"id":"view","component":"Text"}]},"expect":{"error":"integrity"}}
+    ]
+  },
+  {
+    "id": "nested-diamond",
+    "family": "genui",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#model-a2ui-model-artdarta2ui","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../core/protocol_exception.h"],
+    "rationale": "A direct child cannot also be a nested descendant.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Row","children":["wrap","d"]},{"id":"wrap","component":"Column","children":["d"]},{"id":"d","component":"Text"}]},"expect":{"error":"integrity"}}
+    ]
+  },
+  {
+    "id": "pruned-sibling-budget",
+    "family": "genui",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#model-a2ui-model-artdarta2ui","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../core/protocol_exception.h"],
+    "rationale": "Prune the modal before applying the one-content-item budget.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":1,"maxDepth":3}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["first","second","third"]},{"id":"first","component":"Modal"},{"id":"second","component":"Icon"},{"id":"third","component":"Text"}]},"expect":{"visible":["root:Column","second:Icon"]}}
+    ]
+  },
+  {
+    "id": "no-flatten-depth",
+    "family": "genui",
+    "spec": ["aaos-car-libs/docs/ARCHITECTURE.md#model-a2ui-model-artdarta2ui","aaos-car-libs/docs/ARCHITECTURE.md#policy-pipeline","../core/protocol_exception.h"],
+    "rationale": "A depth-two limit cuts the third level instead of promoting the deeper button.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered","maxItems":6,"maxDepth":2}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["row","icon"]},{"id":"row","component":"Row","children":["deeper"]},{"id":"deeper","component":"Button","action":"pause"},{"id":"icon","component":"Icon"}]},"expect":{"visible":["root:Column","row:Row","icon:Icon"]}}
+    ]
+  }
+]

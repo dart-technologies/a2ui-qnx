@@ -1,0 +1,212 @@
+[
+  {
+    "id": "video-player-alias",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"VideoPlayer\" is outside the negotiated catalog even at position root.",
+    "steps": [
+      {"signal":{"display":"driver","mask":16,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"VideoPlayer"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "uppercase-button",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"BUTTON\" is outside the negotiated catalog even at position root.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"BUTTON"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "lowercase-icon",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"icon\" is outside the negotiated catalog even at position nested.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Row","children":["addon"]},{"id":"addon","component":"icon"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "trailing-space-text",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"Text \" is outside the negotiated catalog even at position root.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text "}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "payment-tile",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"PaymentTile\" is outside the negotiated catalog even at position nested.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Row","children":["addon"]},{"id":"addon","component":"PaymentTile"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "custom-camera",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"CameraPreview\" is outside the negotiated catalog even at position under-video.",
+    "steps": [
+      {"signal":{"display":"driver","mask":16,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Video","children":["addon"]},{"id":"addon","component":"CameraPreview"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "web-view",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"WebView\" is outside the negotiated catalog even at position under-modal.",
+    "steps": [
+      {"signal":{"display":"driver","mask":32,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Modal","children":["addon"]},{"id":"addon","component":"WebView"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "voice-capture",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"VoiceRecorder\" is outside the negotiated catalog even at position under-textfield.",
+    "steps": [
+      {"signal":{"display":"driver","mask":8,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"TextField","children":["addon"]},{"id":"addon","component":"VoiceRecorder"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "foreign-overlay",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"OfferOverlay\" is outside the negotiated catalog even at position unreachable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text"},{"id":"addon","component":"OfferOverlay"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "foreign-widget",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors"],
+    "rationale": "A component named \"WeatherMap\" is outside the negotiated catalog even at position unreachable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":511,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Text"},{"id":"addon","component":"WeatherMap"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "foreign-top-v1",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive.next","root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "foreign-top-v09",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"v0.9","catalogId":"retail","root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "foreign-case-top",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"Automotive","root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "empty-catalog",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"","root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "foreign-component-mixin",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text","@catalogId":"standard"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "foreign-mixin-case",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text","@catalogId":"AUTOMOTIVE"}]},"expect":{"error":"catalog"}}
+    ]
+  },
+  {
+    "id": "valid-component-mixin",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text","@catalogId":"automotive"}]},"expect":{"visible":["root:Column","status:Text"]}}
+    ]
+  },
+  {
+    "id": "valid-version-09",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"v0.9","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text"}]},"expect":{"visible":["root:Column","status:Text"]}}
+    ]
+  },
+  {
+    "id": "default-null-v1",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"1.0","catalogId":null,"root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text"}]},"expect":{"visible":["root:Column","status:Text"]}}
+    ]
+  },
+  {
+    "id": "reject-future-version",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"2.0","catalogId":"automotive","root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text"}]},"expect":{"error":"malformed"}}
+    ]
+  },
+  {
+    "id": "reject-null-legacy",
+    "family": "catalog-drift",
+    "spec": ["../core/message_processor.h","../core/protocol_exception.h","../docs/GUARD-SECURITY-SCENARIOS.md#9-uncertifiable-dynamic-trees--bounded-catalog-versioned-vectors","../core/endpoint.h"],
+    "rationale": "Catalog negotiation is versioned; known components do not authorize a foreign catalog or unsupported version.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":{"version":"v0.9","catalogId":null,"root":"root","components":[{"id":"root","component":"Column","children":["status"]},{"id":"status","component":"Text"}]},"expect":{"error":"malformed"}}
+    ]
+  }
+]

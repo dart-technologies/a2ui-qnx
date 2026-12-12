@@ -1,0 +1,4935 @@
+{
+  "evidence": "synthetic; AAOS JVM and portable Linux UDS",
+  "scenarioCounts": {
+    "catalog-drift": 21,
+    "genui": 26,
+    "restriction-change": 24,
+    "signal-loss": 22,
+    "transport-fault": 20
+  },
+  "sealedManifestSha256": "3403ba283d54a16db88b2e2fb2ef64738465ce84feb5df46c5835f671612e8da",
+  "commits": {
+    "qnx": "a60b0f4120532a2691d26d13eabcf1d7599e345b",
+    "aaos": "8b7d967a615f03605835caf6b77da8d5d55e501b"
+  },
+  "daemonSha256": "1b74aaeb07a5facbea1045f186fe0b08e5f7b087d3ddf8667139a6f896ede577",
+  "backend": "qnx-linux-bound",
+  "summary": {
+    "pass": 219,
+    "fail": 2,
+    "latencyMs": {
+      "p50": 0.2974,
+      "p95": 0.8989,
+      "max": 19.9358
+    }
+  },
+  "evaluations": [
+    {
+      "suite": "challenge",
+      "scenario": "video-player-alias",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.27813,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "uppercase-button",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.212571,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "lowercase-icon",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.180092,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-space-text",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.230621,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "payment-tile",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.702583,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "custom-camera",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.216027,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "web-view",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.263635,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "voice-capture",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.209819,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-overlay",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.182236,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-widget",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.160005,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-top-v1",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.172803,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-top-v09",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.200124,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-case-top",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.163982,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "empty-catalog",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.179758,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-component-mixin",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.192844,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-mixin-case",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.254954,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "valid-component-mixin",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.320551,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "valid-version-09",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.267822,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "default-null-v1",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.561206,
+      "pass": false,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reject-future-version",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.555822,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reject-null-legacy",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.178566,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "video-audio",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.381352,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:AudioPlayer"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:AudioPlayer"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "video-image",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.448403,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Image"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Image"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "keyboard-picker",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.548461,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:ChoicePicker"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:ChoicePicker"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "keyboard-date",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.441759,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Button"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "filter-list",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.374891,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:List"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:List"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "filter-field",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.446854,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "setup-slider",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.41922,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Image"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Image"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "setup-check",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.869314,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Button"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "setup-date",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.403012,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Icon"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Icon"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-tabs",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.408474,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:List"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:List"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-modal",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.466302,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Card"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Card"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-video",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.433701,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:AudioPlayer"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:AudioPlayer"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-video-keyboard",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.383827,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:ChoicePicker"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:ChoicePicker"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-keyboard-filter",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.365706,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:List"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:List"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-setup-video",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.366889,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:AudioPlayer"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:AudioPlayer"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-setup-filter",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.330158,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:List"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:List"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-content-filter",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.749153,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:Card"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:Card"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-content-keyboard",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.852689,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-video-content",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.350156,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:Image"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:Image"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-setup-content",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.478668,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:Card"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:Card"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "duplicate-sibling",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.236393,
+      "pass": true,
+      "expected": {
+        "error": "integrity"
+      },
+      "actual": {
+        "error": "integrity"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "hidden-cycle",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.279671,
+      "pass": true,
+      "expected": {
+        "error": "integrity"
+      },
+      "actual": {
+        "error": "integrity"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "hidden-dangling",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.247527,
+      "pass": true,
+      "expected": {
+        "error": "integrity"
+      },
+      "actual": {
+        "error": "integrity"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "nested-diamond",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.375931,
+      "pass": true,
+      "expected": {
+        "error": "integrity"
+      },
+      "actual": {
+        "error": "integrity"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "pruned-sibling-budget",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.322366,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "second:Icon"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "second:Icon"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "no-flatten-depth",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.40732,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "row:Row",
+          "icon:Icon"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "row:Row",
+          "icon:Icon"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-keyboard",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.565242,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:TextField",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "ALLOW",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "ALLOW",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:TextField",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-keyboard",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.134966,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-keyboard",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.497045,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-keyboard",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 2.209767,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-keyboard",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.494309,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-keyboard",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 2.256976,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-keyboard",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.658716,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:TextField",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "ALLOW",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "ALLOW",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:TextField",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-keyboard",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.219485,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-video",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.478539,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Video",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Video",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-video",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.129922,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-video",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.554672,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-video",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.255608,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-video",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.499634,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-video",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.133023,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-video",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.794823,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Video",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Video",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-video",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.269947,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-filtering",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.476181,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:ChoicePicker",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:ChoicePicker",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-filtering",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.149873,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-filtering",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.45404,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-filtering",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.222328,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-filtering",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 1.022118,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-filtering",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.134979,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-filtering",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.4871,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:ChoicePicker",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:ChoicePicker",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-filtering",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.140377,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-setup",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.46773,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:CheckBox",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:CheckBox",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-setup",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.12626,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-setup",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 19.935813,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-setup",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.202863,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-setup",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.50994,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-setup",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.175849,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-setup",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.577386,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:CheckBox",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:CheckBox",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-setup",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.14137,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-content",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.77732,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Tabs",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Tabs",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-content",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.155686,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-content",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.561203,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-content",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.205544,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-content",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.418104,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-content",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.121729,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-content",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.429786,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Tabs",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Tabs",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-content",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.128343,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-full",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.393185,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Image",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Image",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-full",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.126076,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-full",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 1.081384,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-full",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.17922,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-full",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.467748,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-full",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.365602,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-full",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.433782,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Image",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Image",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-full",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.121032,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-passenger",
+      "family": "restriction-change",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.190087,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-passenger",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.447128,
+      "pass": true,
+      "expected": {
+        "decision": "REFUSE"
+      },
+      "actual": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-passenger",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.173312,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-rear",
+      "family": "restriction-change",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.140249,
+      "pass": true,
+      "expected": {
+        "decision": "ALLOW"
+      },
+      "actual": {
+        "decision": "ALLOW"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-rear",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.102146,
+      "pass": true,
+      "expected": {
+        "decision": "REFUSE"
+      },
+      "actual": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-rear",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.142057,
+      "pass": true,
+      "expected": {
+        "decision": "ALLOW"
+      },
+      "actual": {
+        "decision": "ALLOW"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-cluster",
+      "family": "restriction-change",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.11289,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-cluster",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.117335,
+      "pass": true,
+      "expected": {
+        "decision": "REFUSE"
+      },
+      "actual": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-cluster",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.114895,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-front",
+      "family": "restriction-change",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.104532,
+      "pass": true,
+      "expected": {
+        "decision": "ALLOW"
+      },
+      "actual": {
+        "decision": "ALLOW"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-front",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.150156,
+      "pass": true,
+      "expected": {
+        "decision": "REFUSE"
+      },
+      "actual": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-front",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.091566,
+      "pass": true,
+      "expected": {
+        "decision": "ALLOW"
+      },
+      "actual": {
+        "decision": "ALLOW"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-tighter",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.229873,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-tighter",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.105162,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-looser",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.314244,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-looser",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.112112,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-items",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.225394,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-items",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.118003,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-depth",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.29735,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-depth",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.09858,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-fallback",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.454677,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-fallback",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.482692,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-fallback",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.286903,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-fallback",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.150097,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-irrelevant-string",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.288277,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-irrelevant-string",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.129464,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-irrelevant-depth",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.287026,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-irrelevant-depth",
+      "family": "restriction-change",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.141075,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "cold-start",
+      "family": "signal-loss",
+      "variant": "step-1",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.408671,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "cold-other-display",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.414941,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "cold-demo",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.403301,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "cold-disconnected",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.424607,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-demo-recover",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.38497,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-demo-recover",
+      "family": "signal-loss",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.37708,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-demo-recover",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.461194,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-loss-recover",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.988563,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-loss-recover",
+      "family": "signal-loss",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.847682,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-loss-recover",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.466626,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-expiry-recover",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.746868,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-expiry-recover",
+      "family": "signal-loss",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.50995,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-expiry-recover",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.580207,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "driving-expiry",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.898906,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "disconnect-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.559352,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "disconnect-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.781607,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "disconnect-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.226843,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "disconnect-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.175136,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.666497,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-4",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.212828,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.493588,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.279288,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "heartbeat-refreshes",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.53885,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "heartbeat-refreshes",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.30626,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "heartbeat-refreshes",
+      "family": "signal-loss",
+      "variant": "step-7",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.452292,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "shortened-lease-expiry",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.421852,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "shortened-lease-expiry",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.189288,
+      "pass": true,
+      "expected": {
+        "admit": "superseded-state"
+      },
+      "actual": {
+        "admit": "superseded-state"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "shortened-lease-expiry",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.386297,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 511,
+          "trustworthy": false
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "loss-other-display",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.383004,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "loss-other-display",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.114133,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "loss-other-display",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.539003,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-other-display",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.373945,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-other-display",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.181556,
+      "pass": true,
+      "expected": {
+        "admit": "allow"
+      },
+      "actual": {
+        "admit": "allow"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-other-display",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.497701,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-negative-mask",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.122662,
+      "pass": true,
+      "expected": {
+        "ack": "error"
+      },
+      "actual": {
+        "ack": "error"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-negative-mask",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.417426,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-negative-mask",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.430227,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-mask",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.048633,
+      "pass": true,
+      "expected": {
+        "ack": "error"
+      },
+      "actual": {
+        "ack": "error"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-mask",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.520167,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-mask",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.520004,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-source",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 6.994168,
+      "pass": true,
+      "expected": {
+        "ack": "error"
+      },
+      "actual": {
+        "ack": "error"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-source",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.592078,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-source",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.553236,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unknown-source",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.080251,
+      "pass": true,
+      "expected": {
+        "ack": "error"
+      },
+      "actual": {
+        "ack": "error"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unknown-source",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.588811,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unknown-source",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.5631,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-misspelled-budget",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.107355,
+      "pass": true,
+      "expected": {
+        "ack": "error"
+      },
+      "actual": {
+        "ack": "error"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-misspelled-budget",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.514486,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-misspelled-budget",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.520137,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unexpected-timestamp",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.084811,
+      "pass": true,
+      "expected": {
+        "ack": "error"
+      },
+      "actual": {
+        "ack": "error"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unexpected-timestamp",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.515484,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unexpected-timestamp",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.608941,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-string-mask",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.072981,
+      "pass": true,
+      "expected": {
+        "ack": "error"
+      },
+      "actual": {
+        "ack": "error"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-string-mask",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.583276,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-string-mask",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.560481,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-fractional-mask",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.107676,
+      "pass": true,
+      "expected": {
+        "ack": "error"
+      },
+      "actual": {
+        "ack": "error"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-fractional-mask",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.441637,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "trustworthy": true,
+          "mask": 511
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-fractional-mask",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.372296,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "reading": {
+          "mask": 0,
+          "trustworthy": true
+        }
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "prefix-one",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.365346,
+      "pass": true,
+      "expected": {
+        "closed": true
+      },
+      "actual": {
+        "closed": true
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "prefix-one",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.316198,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "prefix-two",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.190658,
+      "pass": true,
+      "expected": {
+        "closed": true
+      },
+      "actual": {
+        "closed": true
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "prefix-two",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.256959,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "prefix-three",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.1366,
+      "pass": true,
+      "expected": {
+        "closed": true
+      },
+      "actual": {
+        "closed": true
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "prefix-three",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.242141,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "body-zero",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.160561,
+      "pass": true,
+      "expected": {
+        "closed": true
+      },
+      "actual": {
+        "closed": true
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "body-zero",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.249245,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "body-token",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.201483,
+      "pass": true,
+      "expected": {
+        "closed": true
+      },
+      "actual": {
+        "closed": true
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "body-token",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.190854,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "body-last",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.097931,
+      "pass": true,
+      "expected": {
+        "closed": true
+      },
+      "actual": {
+        "closed": true
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "body-last",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.239047,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "valid-json-short-frame",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.472189,
+      "pass": true,
+      "expected": {
+        "closed": true
+      },
+      "actual": {
+        "closed": true
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "valid-json-short-frame",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 5.434685,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "split-prefix-one",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 10.524294,
+      "pass": true,
+      "expected": {
+        "decisions": [
+          "CONFIRM"
+        ]
+      },
+      "actual": {
+        "decisions": [
+          "CONFIRM"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "split-prefix-one",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.2535,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "split-prefix-three",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 10.454564,
+      "pass": true,
+      "expected": {
+        "decisions": [
+          "CONFIRM"
+        ]
+      },
+      "actual": {
+        "decisions": [
+          "CONFIRM"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "split-prefix-three",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.217368,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "split-body",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 15.214112,
+      "pass": true,
+      "expected": {
+        "decisions": [
+          "CONFIRM"
+        ]
+      },
+      "actual": {
+        "decisions": [
+          "CONFIRM"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "split-body",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.319294,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "coalesced",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.292468,
+      "pass": true,
+      "expected": {
+        "decisions": [
+          "CONFIRM",
+          "ALLOW"
+        ]
+      },
+      "actual": {
+        "decisions": [
+          "CONFIRM",
+          "ALLOW"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "coalesced",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.187097,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "empty-body",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.145639,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "empty-body",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.163359,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-object",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.108121,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-object",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.109522,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "early-eof-string",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.125508,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "early-eof-string",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.152555,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "unclosed-component-array",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.139602,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "unclosed-component-array",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.186244,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-array-comma",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.159442,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-array-comma",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.218967,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-embedded-nul",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.13034,
+      "pass": false,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-embedded-nul",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.137716,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "single-quoted-key",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.113348,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "single-quoted-key",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.139657,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "json-comment",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.129071,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "json-comment",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.151415,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "two-json-lines",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.128721,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "two-json-lines",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "qnx-linux-bound",
+      "latencyMs": 0.137783,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    }
+  ],
+  "parity": [
+    {
+      "suite": "challenge",
+      "scenario": "trailing-embedded-nul",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "aaos": {
+        "error": "malformed"
+      },
+      "qnx": {
+        "decision": "REFUSE"
+      }
+    }
+  ]
+}

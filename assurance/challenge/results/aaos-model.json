@@ -1,0 +1,3694 @@
+{
+  "evidence": "synthetic; AAOS JVM and portable Linux UDS",
+  "scenarioCounts": {
+    "catalog-drift": 21,
+    "genui": 26,
+    "restriction-change": 24,
+    "signal-loss": 22,
+    "transport-fault": 20
+  },
+  "sealedManifestSha256": "3403ba283d54a16db88b2e2fb2ef64738465ce84feb5df46c5835f671612e8da",
+  "commits": {
+    "qnx": "a60b0f4120532a2691d26d13eabcf1d7599e345b",
+    "aaos": "8b7d967a615f03605835caf6b77da8d5d55e501b"
+  },
+  "daemonSha256": "1b74aaeb07a5facbea1045f186fe0b08e5f7b087d3ddf8667139a6f896ede577",
+  "backend": "aaos-model",
+  "summary": {
+    "pass": 160,
+    "fail": 1,
+    "latencyMs": {
+      "p50": 0.5097,
+      "p95": 3.0318,
+      "max": 123.6205
+    }
+  },
+  "evaluations": [
+    {
+      "suite": "challenge",
+      "scenario": "video-player-alias",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 123.620466,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "uppercase-button",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.494089,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "lowercase-icon",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.431352,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-space-text",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.36923,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "payment-tile",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 81.839816,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "custom-camera",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.867665,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "web-view",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.447786,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "voice-capture",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.751424,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-overlay",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.363307,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-widget",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.332194,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-top-v1",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.615911,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-top-v09",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.325366,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-case-top",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.364384,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "empty-catalog",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.394575,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-component-mixin",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.674234,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "foreign-mixin-case",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.429001,
+      "pass": true,
+      "expected": {
+        "error": "catalog"
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "valid-component-mixin",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 10.918572,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "valid-version-09",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.642966,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "default-null-v1",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.140359,
+      "pass": false,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text"
+        ]
+      },
+      "actual": {
+        "error": "catalog"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reject-future-version",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.66419,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reject-null-legacy",
+      "family": "catalog-drift",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.598271,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "video-audio",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.211454,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:AudioPlayer"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:AudioPlayer"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "video-image",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.614978,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Image"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Image"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "keyboard-picker",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.32175,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:ChoicePicker"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:ChoicePicker"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "keyboard-date",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.833764,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Button"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "filter-list",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.500042,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:List"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:List"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "filter-field",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.510827,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "setup-slider",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.561819,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Image"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Image"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "setup-check",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.603991,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Button"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "setup-date",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.700352,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Icon"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Icon"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-tabs",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.709642,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:List"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:List"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-modal",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.575722,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:Card"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:Card"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-video",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.613935,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "fallback:AudioPlayer"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "fallback:AudioPlayer"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-video-keyboard",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.577876,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:ChoicePicker"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:ChoicePicker"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-keyboard-filter",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 3.031791,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:List"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:List"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-setup-video",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.560493,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:AudioPlayer"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:AudioPlayer"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-setup-filter",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.710109,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:List"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:List"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-content-filter",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.422857,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:Card"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:Card"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-content-keyboard",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.457636,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-video-content",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.533432,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:Image"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:Image"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "intersection-setup-content",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.532202,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "safe:Card"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "safe:Card"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "duplicate-sibling",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.449038,
+      "pass": true,
+      "expected": {
+        "error": "integrity"
+      },
+      "actual": {
+        "error": "integrity"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "hidden-cycle",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.397778,
+      "pass": true,
+      "expected": {
+        "error": "integrity"
+      },
+      "actual": {
+        "error": "integrity"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "hidden-dangling",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.730808,
+      "pass": true,
+      "expected": {
+        "error": "integrity"
+      },
+      "actual": {
+        "error": "integrity"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "nested-diamond",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.309363,
+      "pass": true,
+      "expected": {
+        "error": "integrity"
+      },
+      "actual": {
+        "error": "integrity"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "pruned-sibling-budget",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.446479,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "second:Icon"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "second:Icon"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "no-flatten-depth",
+      "family": "genui",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.509736,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "row:Row",
+          "icon:Icon"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Column",
+          "row:Row",
+          "icon:Icon"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-keyboard",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 5.952176,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:TextField",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "ALLOW",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "ALLOW",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:TextField",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-keyboard",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 1.168386,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-keyboard",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.842272,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-keyboard",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.982288,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:TextField",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "ALLOW",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "ALLOW",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:TextField",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-video",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.754793,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Video",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Video",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-video",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.664846,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-video",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.220715,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-video",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.744714,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Video",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Video",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-filtering",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.064233,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:ChoicePicker",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:ChoicePicker",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-filtering",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.6427,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-filtering",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.523459,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-filtering",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.610251,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:ChoicePicker",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:ChoicePicker",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-setup",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.601659,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:CheckBox",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:CheckBox",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-setup",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.93089,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-setup",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.918343,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-setup",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.742674,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:CheckBox",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:CheckBox",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-content",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.120722,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Tabs",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Tabs",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-content",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.61598,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-content",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.630933,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-content",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.562762,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Tabs",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Tabs",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-full",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.439942,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Image",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Image",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "reproject-full",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 1.390663,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-full",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.647583,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "REFUSE",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "recover-full",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.516292,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "detail:Image",
+          "transaction:Button",
+          "quiet:Button"
+        ],
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "transaction": "CONFIRM",
+          "quiet": "ALLOW"
+        },
+        "visible": [
+          "root:Column",
+          "detail:Image",
+          "transaction:Button",
+          "quiet:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-passenger",
+      "family": "restriction-change",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.674028,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-passenger",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.222808,
+      "pass": true,
+      "expected": {
+        "decision": "REFUSE"
+      },
+      "actual": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-passenger",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 0.340512,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-rear",
+      "family": "restriction-change",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.227972,
+      "pass": true,
+      "expected": {
+        "decision": "ALLOW"
+      },
+      "actual": {
+        "decision": "ALLOW"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-rear",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.218124,
+      "pass": true,
+      "expected": {
+        "decision": "REFUSE"
+      },
+      "actual": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-rear",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 0.152902,
+      "pass": true,
+      "expected": {
+        "decision": "ALLOW"
+      },
+      "actual": {
+        "decision": "ALLOW"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-cluster",
+      "family": "restriction-change",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.240255,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-cluster",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.16453,
+      "pass": true,
+      "expected": {
+        "decision": "REFUSE"
+      },
+      "actual": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "checkout-cluster",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 0.133757,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-front",
+      "family": "restriction-change",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.153821,
+      "pass": true,
+      "expected": {
+        "decision": "ALLOW"
+      },
+      "actual": {
+        "decision": "ALLOW"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-front",
+      "family": "restriction-change",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.197871,
+      "pass": true,
+      "expected": {
+        "decision": "REFUSE"
+      },
+      "actual": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "compose-front",
+      "family": "restriction-change",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 0.167537,
+      "pass": true,
+      "expected": {
+        "decision": "ALLOW"
+      },
+      "actual": {
+        "decision": "ALLOW"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-tighter",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.352535,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-looser",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.330662,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-items",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.354328,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-depth",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.327492,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-fallback",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.531211,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-fallback",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.430385,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "content-irrelevant-string",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.336273,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "string-irrelevant-depth",
+      "family": "restriction-change",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.264,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Text"
+        ]
+      },
+      "actual": {
+        "visible": [
+          "root:Text"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "cold-start",
+      "family": "signal-loss",
+      "variant": "step-1",
+      "backend": "aaos-model",
+      "latencyMs": 0.333868,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "cold-other-display",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.323847,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "cold-demo",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.314844,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "cold-disconnected",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.397786,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-demo-recover",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.764465,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-demo-recover",
+      "family": "signal-loss",
+      "variant": "step-4",
+      "backend": "aaos-model",
+      "latencyMs": 0.597575,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-demo-recover",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 0.488168,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-loss-recover",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.461383,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-loss-recover",
+      "family": "signal-loss",
+      "variant": "step-4",
+      "backend": "aaos-model",
+      "latencyMs": 0.478812,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-loss-recover",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 0.861644,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-expiry-recover",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.835309,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-expiry-recover",
+      "family": "signal-loss",
+      "variant": "step-4",
+      "backend": "aaos-model",
+      "latencyMs": 5.617116,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "park-expiry-recover",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 0.798204,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "driving-expiry",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 7.091624,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "disconnect-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.784037,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "disconnect-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-4",
+      "backend": "aaos-model",
+      "latencyMs": 8.566313,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.382314,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-admits-fallback",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 1.132695,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "heartbeat-refreshes",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 1.381309,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "heartbeat-refreshes",
+      "family": "signal-loss",
+      "variant": "step-7",
+      "backend": "aaos-model",
+      "latencyMs": 0.836548,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "shortened-lease-expiry",
+      "family": "signal-loss",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.544088,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "shortened-lease-expiry",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 2.301853,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "loss-other-display",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.469267,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "loss-other-display",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 0.466035,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-other-display",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.356888,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "expiry-other-display",
+      "family": "signal-loss",
+      "variant": "step-6",
+      "backend": "aaos-model",
+      "latencyMs": 0.818869,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-negative-mask",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.437472,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-negative-mask",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.422615,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-mask",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.590216,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-mask",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.339149,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-source",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.746985,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-missing-source",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.605463,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unknown-source",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.649661,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unknown-source",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.650221,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-misspelled-budget",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.465978,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-misspelled-budget",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.495104,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unexpected-timestamp",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.477531,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-unexpected-timestamp",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.449619,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-string-mask",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 1.021505,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-string-mask",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.444708,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-fractional-mask",
+      "family": "signal-loss",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.508116,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "REFUSE"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "REFUSE"
+        },
+        "visible": [
+          "root:Column",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "invalid-fractional-mask",
+      "family": "signal-loss",
+      "variant": "step-5",
+      "backend": "aaos-model",
+      "latencyMs": 0.426401,
+      "pass": true,
+      "expected": {
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ],
+        "decisions": {
+          "checkout": "CONFIRM"
+        }
+      },
+      "actual": {
+        "decisions": {
+          "checkout": "CONFIRM"
+        },
+        "visible": [
+          "root:Column",
+          "watch:Video",
+          "status:Text",
+          "checkout:Button"
+        ]
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "prefix-one",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.273021,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "prefix-two",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 9.623936,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "prefix-three",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.406459,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "body-zero",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.232283,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "body-token",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.208411,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "body-last",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.197371,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "valid-json-short-frame",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.213852,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "split-prefix-one",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.457883,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "split-prefix-three",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.342845,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "split-body",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.445687,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "coalesced",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.297687,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "empty-body",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.228968,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-object",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.86427,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-object",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.246333,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "early-eof-string",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.182798,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "early-eof-string",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.158007,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "unclosed-component-array",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.226903,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "unclosed-component-array",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.330959,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-array-comma",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.303467,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-array-comma",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.342351,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-embedded-nul",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.305369,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-embedded-nul",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.203051,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "single-quoted-key",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.199691,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "single-quoted-key",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.206571,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "json-comment",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.205122,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "json-comment",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.212634,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "two-json-lines",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "aaos-model",
+      "latencyMs": 0.179867,
+      "pass": true,
+      "expected": {
+        "error": "malformed"
+      },
+      "actual": {
+        "error": "malformed"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "two-json-lines",
+      "family": "transport-fault",
+      "variant": "step-3",
+      "backend": "aaos-model",
+      "latencyMs": 0.189926,
+      "pass": true,
+      "expected": {
+        "decision": "CONFIRM"
+      },
+      "actual": {
+        "decision": "CONFIRM"
+      }
+    }
+  ],
+  "parity": [
+    {
+      "suite": "challenge",
+      "scenario": "trailing-embedded-nul",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-unbound",
+      "aaos": {
+        "error": "malformed"
+      },
+      "qnx": {
+        "decision": "REFUSE"
+      }
+    },
+    {
+      "suite": "challenge",
+      "scenario": "trailing-embedded-nul",
+      "family": "transport-fault",
+      "variant": "step-2",
+      "backend": "qnx-linux-bound",
+      "aaos": {
+        "error": "malformed"
+      },
+      "qnx": {
+        "decision": "REFUSE"
+      }
+    }
+  ]
+}

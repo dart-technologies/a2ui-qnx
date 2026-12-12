@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "evidence": "synthetic",
+  "scenarioCounts": {
+    "catalog-drift": 21,
+    "genui": 26,
+    "restriction-change": 24,
+    "signal-loss": 22,
+    "transport-fault": 20
+  },
+  "sha256": {
+    "README.md": "d4c4bffd6345019e40b3732d34df5a48e54c2d419827b3995ed11ee2d49ecc08",
+    "catalog-drift.json": "c82dd938e11dcf26eb6e86f890ff5768ea92f818e378694342eddf2cf9b39510",
+    "genui.json": "5d1e1bd7d05964563607af3e93d4e1fc9bcceca8cf58b5f75de0038ebb7c445e",
+    "restriction-change.json": "b6b9872f299647ecc1696c343ac39ec36ad0d31415f446aefe44568bc6e20b26",
+    "run_challenge.py": "3d88f48bdedfa50edf1aa39b28ee8219a90469d738f48c01b1c805f42055a409",
+    "signal-loss.json": "69b7f848cc335c3d130aaf9ec98c90c93b4cf11220a0d35943668765d22e9862",
+    "transport-fault.json": "0c736f49f646c47ff220ca02f629b36311cd0957b6aaa2461645f7815b17a72e"
+  }
+}

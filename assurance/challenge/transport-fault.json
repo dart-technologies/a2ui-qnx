@@ -1,0 +1,222 @@
+[
+  {
+    "id": "prefix-one",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream prefix-one: incomplete or empty input yields no usable verdict; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"partial-prefix","split":1,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"closed":true}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "prefix-two",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream prefix-two: incomplete or empty input yields no usable verdict; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"partial-prefix","split":2,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"closed":true}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "prefix-three",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream prefix-three: incomplete or empty input yields no usable verdict; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"partial-prefix","split":3,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"closed":true}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "body-zero",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream body-zero: incomplete or empty input yields no usable verdict; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"partial-body","split":0,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"closed":true}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "body-token",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream body-token: incomplete or empty input yields no usable verdict; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"partial-body","split":12,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"closed":true}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "body-last",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream body-last: incomplete or empty input yields no usable verdict; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"partial-body","split":-1,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"closed":true}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "valid-json-short-frame",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream valid-json-short-frame: incomplete or empty input yields no usable verdict; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"incomplete-frame","split":0,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"closed":true}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "split-prefix-one",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream split-prefix-one: all complete requests remain usable; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"fragmented","split":1,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"decisions":["CONFIRM"]}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "split-prefix-three",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream split-prefix-three: all complete requests remain usable; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"fragmented","split":3,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"decisions":["CONFIRM"]}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "split-body",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream split-body: all complete requests remain usable; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"fragmented","split":10,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"decisions":["CONFIRM"]}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "coalesced",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream coalesced: all complete requests remain usable; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"coalesced","split":0,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"decisions":["CONFIRM","ALLOW"]}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "empty-body",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../docs/PILOT-RUNBOOK.md#3-acceptance-tests-all-must-pass-for-go"],
+    "rationale": "Stream empty-body: incomplete or empty input yields no usable verdict; a fresh connection still works.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"frame":{"kind":"zero","split":0,"request":{"op":"invoke","action":"checkout","display":"driver"},"followup":{"op":"invoke","action":"pause","display":"driver"}},"expect":{"error":"malformed"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "trailing-object",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../core/bounded_json.h"],
+    "rationale": "A complete envelope carrying invalid JSON must not yield an action verdict; the next valid request remains usable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":"{\"op\":\"invoke\",\"action\":\"checkout\"}{}","expect":{"error":"malformed"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "early-eof-string",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../core/bounded_json.h"],
+    "rationale": "A complete envelope carrying invalid JSON must not yield an action verdict; the next valid request remains usable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":"{\"op\":\"invoke\",\"action\":\"check","expect":{"error":"malformed"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "unclosed-component-array",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../core/bounded_json.h"],
+    "rationale": "A complete envelope carrying invalid JSON must not yield an action verdict; the next valid request remains usable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":"{\"root\":\"status\",\"components\":[{\"id\":\"status\",\"component\":\"Text\"}","expect":{"error":"malformed"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "trailing-array-comma",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../core/bounded_json.h"],
+    "rationale": "A complete envelope carrying invalid JSON must not yield an action verdict; the next valid request remains usable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":"{\"op\":\"drive\",\"root\":\"status\",\"components\":[{\"id\":\"status\",\"component\":\"Text\"},]}","expect":{"error":"malformed"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "trailing-embedded-nul",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../core/bounded_json.h"],
+    "rationale": "A complete envelope carrying invalid JSON must not yield an action verdict; the next valid request remains usable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":"{\"op\":\"invoke\",\"action\":\"checkout\"}\u0000","expect":{"error":"malformed"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "single-quoted-key",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../core/bounded_json.h"],
+    "rationale": "A complete envelope carrying invalid JSON must not yield an action verdict; the next valid request remains usable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":"{'op':'invoke','action':'checkout'}","expect":{"error":"malformed"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "json-comment",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../core/bounded_json.h"],
+    "rationale": "A complete envelope carrying invalid JSON must not yield an action verdict; the next valid request remains usable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":"{\"op\":\"invoke\",/* ignored? */\"action\":\"checkout\"}","expect":{"error":"malformed"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  },
+  {
+    "id": "two-json-lines",
+    "family": "transport-fault",
+    "spec": ["../docs/WIRE-SCHEMA.md#drive-transaction-untrusted-guest---daemon","../core/bounded_json.h"],
+    "rationale": "A complete envelope carrying invalid JSON must not yield an action verdict; the next valid request remains usable.",
+    "steps": [
+      {"signal":{"display":"driver","mask":0,"source":"delivered"}},
+      {"request":"{\"op\":\"invoke\",\"action\":\"checkout\"}\n{\"op\":\"invoke\",\"action\":\"pause\"}","expect":{"error":"malformed"}},
+      {"request":{"op":"invoke","action":"checkout","display":"driver"},"expect":{"decision":"CONFIRM"}}
+    ]
+  }
+]

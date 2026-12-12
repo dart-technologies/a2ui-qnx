@@ -1,0 +1,1 @@
+Frozen subset: {"channel": {"pass": 29, "fail": 3, "latencyMs": {"p50": 11.7598, "p95": 24.9342, "max": 43.481}}, "resmgr": {"pass": 29, "fail": 3, "latencyMs": {"p50": 11.1056, "p95": 18.2071, "max": 22.2727}}}

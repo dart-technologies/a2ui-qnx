@@ -1,0 +1,2 @@
+qemu-system-x86_64: -chardev socket,id=equiv,path=/tmp/native-frozen-xe4oayr6/serial.sock,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/native-frozen-xe4oayr6/serial.sock,server=on
+qemu-system-x86_64: terminating on signal 15 from pid 226097 (python3)

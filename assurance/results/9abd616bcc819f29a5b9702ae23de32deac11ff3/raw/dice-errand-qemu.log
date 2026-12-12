@@ -1,0 +1,2 @@
+qemu-system-x86_64: -chardev socket,id=equiv,path=/tmp/botopia-equiv-mptofolo/serial.sock,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/botopia-equiv-mptofolo/serial.sock,server=on
+qemu-system-x86_64: terminating on signal 15 from pid 226096 (python3)

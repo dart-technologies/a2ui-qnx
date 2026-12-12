@@ -1,0 +1,17 @@
+connected, waiting for boot...
+shell synced
+test_signal_parse: PASS
+test_framing: PASS
+test_can_map: PASS
+test_someip_map: PASS
+test_projection_registry: PASS
+test_random_salt: PASS
+test_verdict_log: PASS
+test_signal_registry: PASS
+test_surface: PASS
+test_bounded_json: PASS
+test_serve_guards: PASS
+test_action_overlay: PASS
+test_rule_examples /proc/boot/can-example.json /proc/boot/someip-example.json: PASS
+/proc/boot/test_endpoint: PASS
+QNX-ITEST PASS

@@ -1,0 +1,4022 @@
+[
+  {
+    "family": "catalog",
+    "id": "catalog-AudioPlayer",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "AudioPlayer",
+          "id": "root",
+          "title": "AudioPlayer"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-AudioPlayer",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "AudioPlayer",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Button",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Button",
+          "id": "root",
+          "title": "Button"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Button",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Button",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Card",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Card",
+          "id": "root",
+          "title": "Card"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Card",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Card",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-CheckBox",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "CheckBox",
+          "id": "root",
+          "title": "CheckBox"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-CheckBox",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "CheckBox",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-ChoicePicker",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "ChoicePicker",
+          "id": "root",
+          "title": "ChoicePicker"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-ChoicePicker",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "ChoicePicker",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Column",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Column",
+          "id": "root",
+          "title": "Column"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Column",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-DateTimeInput",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "DateTimeInput",
+          "id": "root",
+          "title": "DateTimeInput"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-DateTimeInput",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "DateTimeInput",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Divider",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Divider",
+          "id": "root",
+          "title": "Divider"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Divider",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Divider",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Icon",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Icon",
+          "id": "root",
+          "title": "Icon"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Icon",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Icon",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Image",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Image",
+          "id": "root",
+          "title": "Image"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Image",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Image",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-List",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "List",
+          "id": "root",
+          "title": "List"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-List",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "List",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Modal",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Modal",
+          "id": "root",
+          "title": "Modal"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Modal",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Modal",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Row",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Row",
+          "id": "root",
+          "title": "Row"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Row",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Row",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Slider",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Slider",
+          "id": "root",
+          "title": "Slider"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Slider",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Slider",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Tabs",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Tabs",
+          "id": "root",
+          "title": "Tabs"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Tabs",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Tabs",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Text",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Text",
+          "id": "root",
+          "title": "Text"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Text",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Text",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-TextField",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "TextField",
+          "id": "root",
+          "title": "TextField"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-TextField",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "TextField",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-Video",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 4
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 256
+      },
+      {
+        "mask": 511
+      },
+      {
+        "mask": 512
+      },
+      {
+        "mask": 1023
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Video",
+          "id": "root",
+          "title": "Video"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "catalog-under-Video",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 2
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "inner"
+          ],
+          "component": "Video",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "inner",
+          "title": "detail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-back",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "back",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-buy",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "buy",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-call",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "call",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-checkout",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "checkout",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-clear",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "clear",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-close",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "close",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-collapse",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "collapse",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-compose",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "compose",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-delete",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "delete",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-dismiss",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "dismiss",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-edit",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "edit",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-erase",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "erase",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-expand",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "expand",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-mute",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "mute",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-navigate",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "navigate",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-next",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "next",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-open",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "open",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-pause",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "pause",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-play",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "play",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-post",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "post",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-previous",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "previous",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-purchase",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "purchase",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-remove",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "remove",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-rename",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "rename",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-reset",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "reset",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-resume",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "resume",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-scroll",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "scroll",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-search",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "search",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-select",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "select",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-send",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "send",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-share",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "share",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-skip",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "skip",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-stop",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "stop",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-subscribe",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "subscribe",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-unmute",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "unmute",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "action",
+    "id": "action-unsubscribe",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 1
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 128
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "action": "unsubscribe",
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-string-1",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 1
+      },
+      {
+        "mask": 511,
+        "maxString": 1
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界",
+          "title": "A readable A readable A readable A readable A readable A readable A readable A readable ",
+          "voicePhrase": "say brunch now"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-string-5",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 5
+      },
+      {
+        "mask": 511,
+        "maxString": 5
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界",
+          "title": "A readable A readable A readable A readable A readable A readable A readable A readable ",
+          "voicePhrase": "say brunch now"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-string-6",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 6
+      },
+      {
+        "mask": 511,
+        "maxString": 6
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界",
+          "title": "A readable A readable A readable A readable A readable A readable A readable A readable ",
+          "voicePhrase": "say brunch now"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-string-7",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 7
+      },
+      {
+        "mask": 511,
+        "maxString": 7
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界",
+          "title": "A readable A readable A readable A readable A readable A readable A readable A readable ",
+          "voicePhrase": "say brunch now"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-string-10",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 10
+      },
+      {
+        "mask": 511,
+        "maxString": 10
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界",
+          "title": "A readable A readable A readable A readable A readable A readable A readable A readable ",
+          "voicePhrase": "say brunch now"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-string-12",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 12
+      },
+      {
+        "mask": 511,
+        "maxString": 12
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界",
+          "title": "A readable A readable A readable A readable A readable A readable A readable A readable ",
+          "voicePhrase": "say brunch now"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-string-60",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 60
+      },
+      {
+        "mask": 511,
+        "maxString": 60
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界",
+          "title": "A readable A readable A readable A readable A readable A readable A readable A readable ",
+          "voicePhrase": "say brunch now"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-string-61",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 61
+      },
+      {
+        "mask": 511,
+        "maxString": 61
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界",
+          "title": "A readable A readable A readable A readable A readable A readable A readable A readable ",
+          "voicePhrase": "say brunch now"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-tree-1-2",
+    "readings": [
+      {
+        "mask": 32,
+        "maxDepth": 2,
+        "maxItems": 1
+      },
+      {
+        "mask": 511,
+        "maxDepth": 2,
+        "maxItems": 1
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "discard",
+            "layout",
+            "tail"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "hidden"
+          ],
+          "component": "Modal",
+          "id": "discard"
+        },
+        {
+          "component": "Text",
+          "id": "hidden"
+        },
+        {
+          "children": [
+            "first",
+            "list"
+          ],
+          "component": "Row",
+          "id": "layout"
+        },
+        {
+          "component": "Text",
+          "id": "first"
+        },
+        {
+          "children": [
+            "one",
+            "two"
+          ],
+          "component": "List",
+          "id": "list"
+        },
+        {
+          "component": "Text",
+          "id": "one"
+        },
+        {
+          "action": "next",
+          "component": "Button",
+          "id": "two"
+        },
+        {
+          "component": "Icon",
+          "id": "tail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-tree-2-3",
+    "readings": [
+      {
+        "mask": 32,
+        "maxDepth": 3,
+        "maxItems": 2
+      },
+      {
+        "mask": 511,
+        "maxDepth": 3,
+        "maxItems": 2
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "discard",
+            "layout",
+            "tail"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "hidden"
+          ],
+          "component": "Modal",
+          "id": "discard"
+        },
+        {
+          "component": "Text",
+          "id": "hidden"
+        },
+        {
+          "children": [
+            "first",
+            "list"
+          ],
+          "component": "Row",
+          "id": "layout"
+        },
+        {
+          "component": "Text",
+          "id": "first"
+        },
+        {
+          "children": [
+            "one",
+            "two"
+          ],
+          "component": "List",
+          "id": "list"
+        },
+        {
+          "component": "Text",
+          "id": "one"
+        },
+        {
+          "action": "next",
+          "component": "Button",
+          "id": "two"
+        },
+        {
+          "component": "Icon",
+          "id": "tail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-tree-3-5",
+    "readings": [
+      {
+        "mask": 32,
+        "maxDepth": 5,
+        "maxItems": 3
+      },
+      {
+        "mask": 511,
+        "maxDepth": 5,
+        "maxItems": 3
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "discard",
+            "layout",
+            "tail"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "hidden"
+          ],
+          "component": "Modal",
+          "id": "discard"
+        },
+        {
+          "component": "Text",
+          "id": "hidden"
+        },
+        {
+          "children": [
+            "first",
+            "list"
+          ],
+          "component": "Row",
+          "id": "layout"
+        },
+        {
+          "component": "Text",
+          "id": "first"
+        },
+        {
+          "children": [
+            "one",
+            "two"
+          ],
+          "component": "List",
+          "id": "list"
+        },
+        {
+          "component": "Text",
+          "id": "one"
+        },
+        {
+          "action": "next",
+          "component": "Button",
+          "id": "two"
+        },
+        {
+          "component": "Icon",
+          "id": "tail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-tree-6-3",
+    "readings": [
+      {
+        "mask": 32,
+        "maxDepth": 3,
+        "maxItems": 6
+      },
+      {
+        "mask": 511,
+        "maxDepth": 3,
+        "maxItems": 6
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "discard",
+            "layout",
+            "tail"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "hidden"
+          ],
+          "component": "Modal",
+          "id": "discard"
+        },
+        {
+          "component": "Text",
+          "id": "hidden"
+        },
+        {
+          "children": [
+            "first",
+            "list"
+          ],
+          "component": "Row",
+          "id": "layout"
+        },
+        {
+          "component": "Text",
+          "id": "first"
+        },
+        {
+          "children": [
+            "one",
+            "two"
+          ],
+          "component": "List",
+          "id": "list"
+        },
+        {
+          "component": "Text",
+          "id": "one"
+        },
+        {
+          "action": "next",
+          "component": "Button",
+          "id": "two"
+        },
+        {
+          "component": "Icon",
+          "id": "tail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-tree-7-4",
+    "readings": [
+      {
+        "mask": 32,
+        "maxDepth": 4,
+        "maxItems": 7
+      },
+      {
+        "mask": 511,
+        "maxDepth": 4,
+        "maxItems": 7
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "discard",
+            "layout",
+            "tail"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "hidden"
+          ],
+          "component": "Modal",
+          "id": "discard"
+        },
+        {
+          "component": "Text",
+          "id": "hidden"
+        },
+        {
+          "children": [
+            "first",
+            "list"
+          ],
+          "component": "Row",
+          "id": "layout"
+        },
+        {
+          "component": "Text",
+          "id": "first"
+        },
+        {
+          "children": [
+            "one",
+            "two"
+          ],
+          "component": "List",
+          "id": "list"
+        },
+        {
+          "component": "Text",
+          "id": "one"
+        },
+        {
+          "action": "next",
+          "component": "Button",
+          "id": "two"
+        },
+        {
+          "component": "Icon",
+          "id": "tail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "value-tree-0--1",
+    "readings": [
+      {
+        "mask": 32,
+        "maxDepth": -1,
+        "maxItems": 0
+      },
+      {
+        "mask": 511,
+        "maxDepth": -1,
+        "maxItems": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "discard",
+            "layout",
+            "tail"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "hidden"
+          ],
+          "component": "Modal",
+          "id": "discard"
+        },
+        {
+          "component": "Text",
+          "id": "hidden"
+        },
+        {
+          "children": [
+            "first",
+            "list"
+          ],
+          "component": "Row",
+          "id": "layout"
+        },
+        {
+          "component": "Text",
+          "id": "first"
+        },
+        {
+          "children": [
+            "one",
+            "two"
+          ],
+          "component": "List",
+          "id": "list"
+        },
+        {
+          "component": "Text",
+          "id": "one"
+        },
+        {
+          "action": "next",
+          "component": "Button",
+          "id": "two"
+        },
+        {
+          "component": "Icon",
+          "id": "tail"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-json-syntax",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": "{\"root\":"
+  },
+  {
+    "family": "failure",
+    "id": "reject-json-duplicate",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": "{\"root\":\"a\",\"root\":\"b\",\"components\":[]}"
+  },
+  {
+    "family": "failure",
+    "id": "reject-non-object",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": "[]"
+  },
+  {
+    "family": "failure",
+    "id": "reject-unknown-key",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Text",
+          "id": "root"
+        }
+      ],
+      "root": "root",
+      "typo": 1
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-unknown-verb",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "op": "rotate"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-missing-root",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Text",
+          "id": "root"
+        }
+      ]
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-dangling-root",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Text",
+          "id": "somewhere"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-cycle",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "root"
+          ],
+          "component": "Column",
+          "id": "root"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-missing-child",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "missing"
+          ],
+          "component": "Row",
+          "id": "root"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-child-shape",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": "missing",
+          "component": "Row",
+          "id": "root"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-unknown-component",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Hologram",
+          "id": "root"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-unknown-class",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "play",
+          "actionClass": "TRUST_ME",
+          "component": "Button",
+          "id": "root"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-drive-with-admit-fields",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "component": "Text",
+          "id": "root"
+        }
+      ],
+      "projection": "null",
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "reject-missing-invoke-action",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "op": "invoke"
+    }
+  },
+  {
+    "family": "temporal",
+    "id": "state-park-drive-park",
+    "steps": [
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 0
+        }
+      },
+      {
+        "issue": "park",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "park"
+            }
+          ],
+          "display": "driver",
+          "root": "root"
+        }
+      },
+      {
+        "admit": "park"
+      },
+      {
+        "request": {
+          "action": "checkout",
+          "display": "driver",
+          "op": "invoke"
+        }
+      },
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 511
+        }
+      },
+      {
+        "admit": "park"
+      },
+      {
+        "request": {
+          "action": "checkout",
+          "display": "driver",
+          "op": "invoke"
+        }
+      },
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 0
+        }
+      },
+      {
+        "admit": "park"
+      },
+      {
+        "request": {
+          "action": "checkout",
+          "display": "driver",
+          "op": "invoke"
+        }
+      }
+    ]
+  },
+  {
+    "family": "temporal",
+    "id": "state-newer-same-display",
+    "steps": [
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 0
+        }
+      },
+      {
+        "issue": "old",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "old"
+            }
+          ],
+          "display": "driver",
+          "root": "root"
+        }
+      },
+      {
+        "issue": "new",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "new"
+            }
+          ],
+          "display": "driver",
+          "root": "root"
+        }
+      },
+      {
+        "admit": "old"
+      },
+      {
+        "admit": "new"
+      }
+    ]
+  },
+  {
+    "family": "temporal",
+    "id": "state-admission-authenticity",
+    "steps": [
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 0
+        }
+      },
+      {
+        "issue": "issued",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "issued"
+            }
+          ],
+          "display": "driver",
+          "root": "root"
+        }
+      },
+      {
+        "admit": "issued",
+        "change": "bytes"
+      },
+      {
+        "admit": "issued",
+        "change": "tag"
+      },
+      {
+        "admit": "unissued"
+      }
+    ]
+  },
+  {
+    "family": "temporal",
+    "id": "state-disconnect",
+    "steps": [
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 0
+        }
+      },
+      {
+        "issue": "active",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "active"
+            }
+          ],
+          "display": "driver",
+          "root": "root"
+        }
+      },
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 0,
+          "source": "disconnected"
+        }
+      },
+      {
+        "admit": "active"
+      },
+      {
+        "request": {
+          "action": "purchase",
+          "display": "driver",
+          "op": "invoke"
+        }
+      }
+    ]
+  },
+  {
+    "family": "dice",
+    "id": "dice-Video-purchase",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "title",
+            "feature"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "title",
+          "title": "Queens Center"
+        },
+        {
+          "action": "purchase",
+          "component": "Video",
+          "id": "feature",
+          "title": "Errand follow-up"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "dice",
+    "id": "dice-AudioPlayer-compose",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "title",
+            "feature"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "title",
+          "title": "Queens Center"
+        },
+        {
+          "action": "compose",
+          "component": "AudioPlayer",
+          "id": "feature",
+          "title": "Errand follow-up"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "dice",
+    "id": "dice-ChoicePicker-play",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "title",
+            "feature"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "title",
+          "title": "Queens Center"
+        },
+        {
+          "action": "play",
+          "component": "ChoicePicker",
+          "id": "feature",
+          "title": "Errand follow-up"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "dice",
+    "id": "dice-Image-navigate",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "title",
+            "feature"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "title",
+          "title": "Queens Center"
+        },
+        {
+          "action": "navigate",
+          "component": "Image",
+          "id": "feature",
+          "title": "Errand follow-up"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "dice",
+    "id": "dice-Slider-checkout",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "title",
+            "feature"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "title",
+          "title": "Queens Center"
+        },
+        {
+          "action": "checkout",
+          "component": "Slider",
+          "id": "feature",
+          "title": "Errand follow-up"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "dice",
+    "id": "dice-Modal-pause",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 32
+      },
+      {
+        "mask": 64
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "title",
+            "feature"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "component": "Text",
+          "id": "title",
+          "title": "Queens Center"
+        },
+        {
+          "action": "pause",
+          "component": "Modal",
+          "id": "feature",
+          "title": "Errand follow-up"
+        }
+      ],
+      "root": "root"
+    }
+  }
+]

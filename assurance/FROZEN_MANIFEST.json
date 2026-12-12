@@ -1,0 +1,8 @@
+{
+  "frozenAtUtc": "2026-12-12T17:51:48+00:00",
+  "sha256": {
+    "oracle.py": "830c63171b6a9c2557efb66480c5a050e4ccc9d2393be89842ffe610fe3c2f61",
+    "scenarios/heldout_suite.json": "043eab010f3dcd365c99b5feade9a23676950a2d12802d0197a5885b1b04036b",
+    "scenarios/main_suite.json": "ae3e953696845f7b9d3be24cad73cabfa8d8954d9e5779f6c36e2bb3942f7ad6"
+  }
+}

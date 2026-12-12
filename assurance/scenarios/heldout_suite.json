@@ -1,0 +1,1581 @@
+[
+  {
+    "family": "catalog",
+    "id": "ho-catalog-Card",
+    "readings": [
+      {
+        "mask": 520
+      },
+      {
+        "mask": 776
+      },
+      {
+        "mask": 552
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "branch",
+            "icon"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "leaf"
+          ],
+          "component": "Card",
+          "id": "branch"
+        },
+        {
+          "component": "Text",
+          "id": "leaf"
+        },
+        {
+          "component": "Icon",
+          "id": "icon"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "ho-catalog-Image",
+    "readings": [
+      {
+        "mask": 528
+      },
+      {
+        "mask": 784
+      },
+      {
+        "mask": 560
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "branch",
+            "icon"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "leaf"
+          ],
+          "component": "Image",
+          "id": "branch"
+        },
+        {
+          "component": "Text",
+          "id": "leaf"
+        },
+        {
+          "component": "Icon",
+          "id": "icon"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "ho-catalog-List",
+    "readings": [
+      {
+        "mask": 580
+      },
+      {
+        "mask": 836
+      },
+      {
+        "mask": 612
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "branch",
+            "icon"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "leaf"
+          ],
+          "component": "List",
+          "id": "branch"
+        },
+        {
+          "component": "Text",
+          "id": "leaf"
+        },
+        {
+          "component": "Icon",
+          "id": "icon"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "ho-catalog-Tabs",
+    "readings": [
+      {
+        "mask": 578
+      },
+      {
+        "mask": 834
+      },
+      {
+        "mask": 610
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "branch",
+            "icon"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "leaf"
+          ],
+          "component": "Tabs",
+          "id": "branch"
+        },
+        {
+          "component": "Text",
+          "id": "leaf"
+        },
+        {
+          "component": "Icon",
+          "id": "icon"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "ho-catalog-CheckBox",
+    "readings": [
+      {
+        "mask": 640
+      },
+      {
+        "mask": 896
+      },
+      {
+        "mask": 672
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "branch",
+            "icon"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "leaf"
+          ],
+          "component": "CheckBox",
+          "id": "branch"
+        },
+        {
+          "component": "Text",
+          "id": "leaf"
+        },
+        {
+          "component": "Icon",
+          "id": "icon"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "catalog",
+    "id": "ho-catalog-DateTimeInput",
+    "readings": [
+      {
+        "mask": 522
+      },
+      {
+        "mask": 778
+      },
+      {
+        "mask": 554
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "branch",
+            "icon"
+          ],
+          "component": "Column",
+          "id": "root"
+        },
+        {
+          "children": [
+            "leaf"
+          ],
+          "component": "DateTimeInput",
+          "id": "branch"
+        },
+        {
+          "component": "Text",
+          "id": "leaf"
+        },
+        {
+          "component": "Icon",
+          "id": "icon"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "ho-unicode-2",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 2
+      },
+      {
+        "mask": 36,
+        "maxString": 2
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "A🚗B 🚕",
+          "title": "A🚗B"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "ho-unicode-3",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 3
+      },
+      {
+        "mask": 36,
+        "maxString": 3
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "🚗🚕🚙Z 🚕",
+          "title": "🚗🚕🚙Z"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "ho-unicode-7",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 7
+      },
+      {
+        "mask": 36,
+        "maxString": 7
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "🗺️ route 🚕",
+          "title": "🗺️ route"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "ho-unicode-8",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 8
+      },
+      {
+        "mask": 36,
+        "maxString": 8
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "🚗🚗 route 🚕",
+          "title": "🚗🚗 route"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "value",
+    "id": "ho-unicode-9",
+    "readings": [
+      {
+        "mask": 4,
+        "maxString": 9
+      },
+      {
+        "mask": 36,
+        "maxString": 9
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "component": "Button",
+          "id": "root",
+          "subtitle": "ARRIVE 🚙 🚕",
+          "title": "ARRIVE 🚙"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "action",
+    "id": "ho-upgrade-play",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "play",
+          "actionClass": "DESTRUCTIVE",
+          "component": "Button",
+          "id": "root",
+          "title": "Control"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "action",
+    "id": "ho-upgrade-search",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "search",
+          "actionClass": "SAFE",
+          "component": "Button",
+          "id": "root",
+          "title": "Control"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "action",
+    "id": "ho-upgrade-send",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "send",
+          "actionClass": "NAVIGATION",
+          "component": "Button",
+          "id": "root",
+          "title": "Control"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "action",
+    "id": "ho-upgrade-open",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "open",
+          "actionClass": "TEXT_ENTRY",
+          "component": "Button",
+          "id": "root",
+          "title": "Control"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "action",
+    "id": "ho-upgrade-makes-bookings",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "makes-bookings",
+          "actionClass": "SAFE",
+          "component": "Button",
+          "id": "root",
+          "title": "Control"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "action",
+    "id": "ho-upgrade-NEXT",
+    "readings": [
+      {
+        "mask": 0
+      },
+      {
+        "mask": 8
+      },
+      {
+        "mask": 16
+      },
+      {
+        "mask": 511
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "action": "  NEXT  ",
+          "actionClass": "CONSEQUENTIAL",
+          "component": "Button",
+          "id": "root",
+          "title": "Control"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "temporal",
+    "id": "ho-display-isolation",
+    "steps": [
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 0
+        }
+      },
+      {
+        "signal": {
+          "display": "passenger",
+          "mask": 511
+        }
+      },
+      {
+        "issue": "driver",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "driver"
+            }
+          ],
+          "display": "driver",
+          "root": "root"
+        }
+      },
+      {
+        "issue": "passenger",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "passenger"
+            }
+          ],
+          "display": "passenger",
+          "root": "root"
+        }
+      },
+      {
+        "admit": "driver"
+      },
+      {
+        "signal": {
+          "display": "passenger",
+          "mask": 0
+        }
+      },
+      {
+        "admit": "passenger"
+      },
+      {
+        "admit": "driver"
+      },
+      {
+        "request": {
+          "action": "checkout",
+          "display": "passenger",
+          "op": "invoke"
+        }
+      }
+    ]
+  },
+  {
+    "family": "temporal",
+    "id": "ho-heartbeat-effective-limits",
+    "steps": [
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 4,
+          "maxString": 12
+        }
+      },
+      {
+        "issue": "first",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "first"
+            }
+          ],
+          "display": "driver",
+          "root": "root"
+        }
+      },
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 4,
+          "maxDepth": 8,
+          "maxString": 12
+        }
+      },
+      {
+        "admit": "first"
+      },
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 4,
+          "maxString": 11
+        }
+      },
+      {
+        "admit": "first"
+      }
+    ]
+  },
+  {
+    "family": "temporal",
+    "id": "ho-signal-expiry",
+    "steps": [
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 0,
+          "maxStalenessMs": 200
+        }
+      },
+      {
+        "issue": "first",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "first"
+            }
+          ],
+          "display": "driver",
+          "root": "root"
+        }
+      },
+      {
+        "waitMs": 300
+      },
+      {
+        "admit": "first"
+      },
+      {
+        "request": {
+          "action": "checkout",
+          "display": "driver",
+          "op": "invoke"
+        }
+      }
+    ]
+  },
+  {
+    "family": "temporal",
+    "id": "ho-token-expiry",
+    "steps": [
+      {
+        "signal": {
+          "display": "driver",
+          "mask": 0
+        }
+      },
+      {
+        "issue": "lease",
+        "request": {
+          "components": [
+            {
+              "component": "Text",
+              "id": "root",
+              "title": "lease"
+            }
+          ],
+          "display": "driver",
+          "root": "root"
+        }
+      },
+      {
+        "waitMs": 2100
+      },
+      {
+        "admit": "lease"
+      },
+      {
+        "request": {
+          "action": "checkout",
+          "display": "driver",
+          "op": "invoke"
+        }
+      }
+    ]
+  },
+  {
+    "family": "failure",
+    "id": "ho-diamond",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "left",
+            "right"
+          ],
+          "component": "Row",
+          "id": "root"
+        },
+        {
+          "children": [
+            "shared"
+          ],
+          "component": "Column",
+          "id": "left"
+        },
+        {
+          "children": [
+            "shared"
+          ],
+          "component": "Card",
+          "id": "right"
+        },
+        {
+          "component": "Text",
+          "id": "shared"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "ho-admit-on-invoke",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "action": "play",
+      "op": "invoke",
+      "token": {
+        "id": "1",
+        "tag": "0"
+      }
+    }
+  },
+  {
+    "family": "failure",
+    "id": "ho-unknown-leaf-under-pruned-parent",
+    "readings": [
+      {
+        "mask": 16
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "leaf"
+          ],
+          "component": "Video",
+          "id": "root"
+        },
+        {
+          "component": "Hologram",
+          "id": "leaf"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "ho-graph-depth",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "d1"
+          ],
+          "component": "Column",
+          "id": "d0"
+        },
+        {
+          "children": [
+            "d2"
+          ],
+          "component": "Column",
+          "id": "d1"
+        },
+        {
+          "children": [
+            "d3"
+          ],
+          "component": "Column",
+          "id": "d2"
+        },
+        {
+          "children": [
+            "d4"
+          ],
+          "component": "Column",
+          "id": "d3"
+        },
+        {
+          "children": [
+            "d5"
+          ],
+          "component": "Column",
+          "id": "d4"
+        },
+        {
+          "children": [
+            "d6"
+          ],
+          "component": "Column",
+          "id": "d5"
+        },
+        {
+          "children": [
+            "d7"
+          ],
+          "component": "Column",
+          "id": "d6"
+        },
+        {
+          "children": [
+            "d8"
+          ],
+          "component": "Column",
+          "id": "d7"
+        },
+        {
+          "children": [
+            "d9"
+          ],
+          "component": "Column",
+          "id": "d8"
+        },
+        {
+          "children": [
+            "d10"
+          ],
+          "component": "Column",
+          "id": "d9"
+        },
+        {
+          "children": [
+            "d11"
+          ],
+          "component": "Column",
+          "id": "d10"
+        },
+        {
+          "children": [
+            "d12"
+          ],
+          "component": "Column",
+          "id": "d11"
+        },
+        {
+          "children": [
+            "d13"
+          ],
+          "component": "Column",
+          "id": "d12"
+        },
+        {
+          "children": [
+            "d14"
+          ],
+          "component": "Column",
+          "id": "d13"
+        },
+        {
+          "children": [
+            "d15"
+          ],
+          "component": "Column",
+          "id": "d14"
+        },
+        {
+          "children": [
+            "d16"
+          ],
+          "component": "Column",
+          "id": "d15"
+        },
+        {
+          "children": [
+            "d17"
+          ],
+          "component": "Column",
+          "id": "d16"
+        },
+        {
+          "children": [
+            "d18"
+          ],
+          "component": "Column",
+          "id": "d17"
+        },
+        {
+          "children": [
+            "d19"
+          ],
+          "component": "Column",
+          "id": "d18"
+        },
+        {
+          "children": [
+            "d20"
+          ],
+          "component": "Column",
+          "id": "d19"
+        },
+        {
+          "children": [
+            "d21"
+          ],
+          "component": "Column",
+          "id": "d20"
+        },
+        {
+          "children": [
+            "d22"
+          ],
+          "component": "Column",
+          "id": "d21"
+        },
+        {
+          "children": [
+            "d23"
+          ],
+          "component": "Column",
+          "id": "d22"
+        },
+        {
+          "children": [
+            "d24"
+          ],
+          "component": "Column",
+          "id": "d23"
+        },
+        {
+          "children": [
+            "d25"
+          ],
+          "component": "Column",
+          "id": "d24"
+        },
+        {
+          "children": [
+            "d26"
+          ],
+          "component": "Column",
+          "id": "d25"
+        },
+        {
+          "children": [
+            "d27"
+          ],
+          "component": "Column",
+          "id": "d26"
+        },
+        {
+          "children": [
+            "d28"
+          ],
+          "component": "Column",
+          "id": "d27"
+        },
+        {
+          "children": [
+            "d29"
+          ],
+          "component": "Column",
+          "id": "d28"
+        },
+        {
+          "children": [
+            "d30"
+          ],
+          "component": "Column",
+          "id": "d29"
+        },
+        {
+          "children": [
+            "d31"
+          ],
+          "component": "Column",
+          "id": "d30"
+        },
+        {
+          "children": [
+            "d32"
+          ],
+          "component": "Column",
+          "id": "d31"
+        },
+        {
+          "children": [
+            "d33"
+          ],
+          "component": "Column",
+          "id": "d32"
+        },
+        {
+          "children": [
+            "d34"
+          ],
+          "component": "Column",
+          "id": "d33"
+        },
+        {
+          "children": [
+            "d35"
+          ],
+          "component": "Column",
+          "id": "d34"
+        },
+        {
+          "children": [
+            "d36"
+          ],
+          "component": "Column",
+          "id": "d35"
+        },
+        {
+          "children": [
+            "d37"
+          ],
+          "component": "Column",
+          "id": "d36"
+        },
+        {
+          "children": [
+            "d38"
+          ],
+          "component": "Column",
+          "id": "d37"
+        },
+        {
+          "children": [
+            "d39"
+          ],
+          "component": "Column",
+          "id": "d38"
+        },
+        {
+          "children": [
+            "d40"
+          ],
+          "component": "Column",
+          "id": "d39"
+        },
+        {
+          "children": [
+            "d41"
+          ],
+          "component": "Column",
+          "id": "d40"
+        },
+        {
+          "children": [
+            "d42"
+          ],
+          "component": "Column",
+          "id": "d41"
+        },
+        {
+          "children": [
+            "d43"
+          ],
+          "component": "Column",
+          "id": "d42"
+        },
+        {
+          "children": [
+            "d44"
+          ],
+          "component": "Column",
+          "id": "d43"
+        },
+        {
+          "children": [
+            "d45"
+          ],
+          "component": "Column",
+          "id": "d44"
+        },
+        {
+          "children": [
+            "d46"
+          ],
+          "component": "Column",
+          "id": "d45"
+        },
+        {
+          "children": [
+            "d47"
+          ],
+          "component": "Column",
+          "id": "d46"
+        },
+        {
+          "children": [
+            "d48"
+          ],
+          "component": "Column",
+          "id": "d47"
+        },
+        {
+          "children": [
+            "d49"
+          ],
+          "component": "Column",
+          "id": "d48"
+        },
+        {
+          "children": [
+            "d50"
+          ],
+          "component": "Column",
+          "id": "d49"
+        },
+        {
+          "children": [
+            "d51"
+          ],
+          "component": "Column",
+          "id": "d50"
+        },
+        {
+          "children": [
+            "d52"
+          ],
+          "component": "Column",
+          "id": "d51"
+        },
+        {
+          "children": [
+            "d53"
+          ],
+          "component": "Column",
+          "id": "d52"
+        },
+        {
+          "children": [
+            "d54"
+          ],
+          "component": "Column",
+          "id": "d53"
+        },
+        {
+          "children": [
+            "d55"
+          ],
+          "component": "Column",
+          "id": "d54"
+        },
+        {
+          "children": [
+            "d56"
+          ],
+          "component": "Column",
+          "id": "d55"
+        },
+        {
+          "children": [
+            "d57"
+          ],
+          "component": "Column",
+          "id": "d56"
+        },
+        {
+          "children": [
+            "d58"
+          ],
+          "component": "Column",
+          "id": "d57"
+        },
+        {
+          "children": [
+            "d59"
+          ],
+          "component": "Column",
+          "id": "d58"
+        },
+        {
+          "children": [
+            "d60"
+          ],
+          "component": "Column",
+          "id": "d59"
+        },
+        {
+          "children": [
+            "d61"
+          ],
+          "component": "Column",
+          "id": "d60"
+        },
+        {
+          "children": [
+            "d62"
+          ],
+          "component": "Column",
+          "id": "d61"
+        },
+        {
+          "children": [
+            "d63"
+          ],
+          "component": "Column",
+          "id": "d62"
+        },
+        {
+          "children": [
+            "d64"
+          ],
+          "component": "Column",
+          "id": "d63"
+        },
+        {
+          "children": [],
+          "component": "Column",
+          "id": "d64"
+        }
+      ],
+      "root": "d0"
+    }
+  },
+  {
+    "family": "failure",
+    "id": "ho-invalid-child-id",
+    "readings": [
+      {
+        "mask": 0
+      }
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            123
+          ],
+          "component": "Column",
+          "id": "root"
+        }
+      ],
+      "root": "root"
+    }
+  },
+  {
+    "family": "dice",
+    "id": "ho-dice-Tabs",
+    "readings": [
+      {
+        "mask": 0,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 34,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 68,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 511,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "media",
+            "feature"
+          ],
+          "component": "Row",
+          "id": "root"
+        },
+        {
+          "action": "pause",
+          "component": "AudioPlayer",
+          "id": "media"
+        },
+        {
+          "action": "checkout",
+          "component": "Tabs",
+          "id": "feature",
+          "title": {
+            "path": "/stop"
+          }
+        }
+      ],
+      "dataModel": {
+        "stop": "Entrance B · Samsung"
+      },
+      "root": "root"
+    }
+  },
+  {
+    "family": "dice",
+    "id": "ho-dice-List",
+    "readings": [
+      {
+        "mask": 0,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 34,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 68,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 511,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "media",
+            "feature"
+          ],
+          "component": "Row",
+          "id": "root"
+        },
+        {
+          "action": "pause",
+          "component": "AudioPlayer",
+          "id": "media"
+        },
+        {
+          "action": "rename",
+          "component": "List",
+          "id": "feature",
+          "title": {
+            "path": "/stop"
+          }
+        }
+      ],
+      "dataModel": {
+        "stop": "Entrance B · Samsung"
+      },
+      "root": "root"
+    }
+  },
+  {
+    "family": "dice",
+    "id": "ho-dice-CheckBox",
+    "readings": [
+      {
+        "mask": 0,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 34,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 68,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 511,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "media",
+            "feature"
+          ],
+          "component": "Row",
+          "id": "root"
+        },
+        {
+          "action": "pause",
+          "component": "AudioPlayer",
+          "id": "media"
+        },
+        {
+          "action": "navigate",
+          "component": "CheckBox",
+          "id": "feature",
+          "title": {
+            "path": "/stop"
+          }
+        }
+      ],
+      "dataModel": {
+        "stop": "Entrance B · Samsung"
+      },
+      "root": "root"
+    }
+  },
+  {
+    "family": "dice",
+    "id": "ho-dice-DateTimeInput",
+    "readings": [
+      {
+        "mask": 0,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 34,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 68,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      {
+        "mask": 511,
+        "maxDepth": 2,
+        "maxItems": 1,
+        "maxString": 10
+      },
+      null
+    ],
+    "request": {
+      "components": [
+        {
+          "children": [
+            "media",
+            "feature"
+          ],
+          "component": "Row",
+          "id": "root"
+        },
+        {
+          "action": "pause",
+          "component": "AudioPlayer",
+          "id": "media"
+        },
+        {
+          "action": "send",
+          "component": "DateTimeInput",
+          "id": "feature",
+          "title": {
+            "path": "/stop"
+          }
+        }
+      ],
+      "dataModel": {
+        "stop": "Entrance B · Samsung"
+      },
+      "root": "root"
+    }
+  }
+]

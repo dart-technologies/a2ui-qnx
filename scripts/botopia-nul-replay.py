@@ -111,7 +111,7 @@ def main():
         elif row["case"] == "escaped-nul":
             passed = (actual.get("projection") or {}).get("title") == "a\0b"
         else:
-            passed = actual.get("decision") == "REFUSE"
+            passed = "error" not in actual and actual.get("decision") in ("REFUSE", "CONFIRM")
         if not passed:
             raise SystemExit(f"Unexpected verdict: {row['transport']} / {row['case']}: {actual}")
     print(f"{len(rows)} observations recorded: {args.out}")

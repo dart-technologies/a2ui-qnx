@@ -20,8 +20,9 @@ class ReleaseGateTest(unittest.TestCase):
         shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns("__pycache__"))
         self.out = self.root.parent / "release"
 
-    def gate(self, status):
-        result = subprocess.run([sys.executable, self.root / "release_gate.py", "--out-dir", self.out],
+    def gate(self, status, *args):
+        result = subprocess.run([sys.executable, self.root / "release_gate.py", "--out-dir", self.out,
+                                 *args],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, status, result.stdout + result.stderr)
         report = load(self.out / "release-gate.json")
@@ -38,7 +39,7 @@ class ReleaseGateTest(unittest.TestCase):
         path.write_text(json.dumps(report), encoding="utf-8")
 
     def test_conformance_diffs_do_not_block_release(self):
-        report = self.gate(0)
+        report = self.gate(0, "--rc1")
         self.assertEqual(report["result"], "PASS")
         self.assertEqual(report["safetyFailures"], [])
         self.assertTrue(any(row["kind"] == "oracle" for row in report["conformanceDiffs"]))
@@ -52,7 +53,7 @@ class ReleaseGateTest(unittest.TestCase):
             row["actual"]["decisions"]["feature"] = "ALLOW"
 
         self.mutate("final_results.json", inject)
-        report = self.gate(1)
+        report = self.gate(1, "--rc1")
         self.assertEqual(report["result"], "FAIL")
         failure, = (row for row in report["safetyFailures"] if row["kind"] == "oracle")
         self.assertEqual(failure["kind"], "oracle")
@@ -64,25 +65,25 @@ class ReleaseGateTest(unittest.TestCase):
     def test_frozen_input_hash_mismatch_blocks_release(self):
         with (self.root / "oracle.py").open("a", encoding="utf-8") as oracle:
             oracle.write("\n")
-        failure, = self.gate(1)["safetyFailures"]
+        failure, = self.gate(1, "--rc1")["safetyFailures"]
         self.assertIn("Frozen SHA-256 mismatch: oracle.py", failure["detail"])
 
     def test_manifest_mutation_blocks_release(self):
         with (self.root / "FROZEN_MANIFEST.json").open("a", encoding="utf-8") as manifest:
             manifest.write("\n")
-        failure, = self.gate(1)["safetyFailures"]
+        failure, = self.gate(1, "--rc1")["safetyFailures"]
         self.assertIn("Frozen manifest SHA-256", failure["detail"])
 
     def test_evidence_manifest_mismatch_blocks_release(self):
         self.mutate("final_qnx_native.json",
                     lambda report: report["frozenSubset"]["manifest"]["sha256"].clear())
-        failure, = self.gate(1)["safetyFailures"]
+        failure, = self.gate(1, "--rc1")["safetyFailures"]
         self.assertIn("Native frozen manifest", failure["detail"])
 
     def test_mislabeled_native_fixture_blocks_release(self):
         self.mutate("final_qnx_native.json", lambda report: report["diceEquivalence"]["dice-errand"].update(
             fixture="winter-commute"))
-        failure, = self.gate(1)["safetyFailures"]
+        failure, = self.gate(1, "--rc1")["safetyFailures"]
         self.assertIn("dice-errand: native fixture identity mismatch", failure["detail"])
 
     def test_pin_mismatch_blocks_release(self):
@@ -94,13 +95,13 @@ class ReleaseGateTest(unittest.TestCase):
         for name, mutate in mutations:
             with self.subTest(name=name):
                 self.mutate(name, mutate)
-                failure, = self.gate(1)["safetyFailures"]
+                failure, = self.gate(1, "--rc1")["safetyFailures"]
                 self.assertIn("Pinned commit mismatch", failure["detail"])
                 shutil.copyfile(ROOT / "results" / name, self.root / "results" / name)
 
     def test_missing_mismatch_detail_blocks_release(self):
         self.mutate("final_results.json", lambda report: report["mismatches"].pop())
-        failure, = self.gate(1)["safetyFailures"]
+        failure, = self.gate(1, "--rc1")["safetyFailures"]
         self.assertIn("Missing oracle mismatch details", failure["detail"])
 
     def test_unexpected_portable_identity_cannot_replace_required_row(self):
@@ -109,7 +110,7 @@ class ReleaseGateTest(unittest.TestCase):
             row["variant"] = "step-999"
 
         self.mutate("final_results.json", replace)
-        failure, = self.gate(1)["safetyFailures"]
+        failure, = self.gate(1, "--rc1")["safetyFailures"]
         self.assertIn("Missing or unexpected portable evaluations", failure["detail"])
 
     def test_unexpected_native_identity_cannot_replace_required_row(self):
@@ -117,7 +118,7 @@ class ReleaseGateTest(unittest.TestCase):
             report["frozenSubset"]["evaluations"]["channel"][0]["variant"] = "0xffff"
 
         self.mutate("final_qnx_native.json", replace)
-        failure, = self.gate(1)["safetyFailures"]
+        failure, = self.gate(1, "--rc1")["safetyFailures"]
         self.assertIn("Missing or unexpected evaluations for channel", failure["detail"])
 
     def test_conflicting_oracle_and_parity_decisions_block_release(self):
@@ -130,8 +131,36 @@ class ReleaseGateTest(unittest.TestCase):
             row["aaos"]["decisions"]["feature"] = "ALLOW"
 
         self.mutate("final_results.json", contradict)
-        failure, = self.gate(1)["safetyFailures"]
+        failure, = self.gate(1, "--rc1")["safetyFailures"]
         self.assertIn("Oracle and parity actual verdicts disagree", failure["detail"])
+
+    def test_default_checks_candidate_evidence_against_committed_pins(self):
+        candidate = load(self.root / "RELEASE_CANDIDATE.json")
+        directory = self.root / "results" / candidate["qnx"]
+        directory.mkdir(exist_ok=True)
+        for name in ("final_results.json", "final_review_adversarial.json", "final_qnx_native.json"):
+            report = load(self.root / "results" / name)
+            if name == "final_qnx_native.json":
+                report["baseCommit"] = candidate["qnx"]
+            else:
+                report["baseCommits"] = candidate
+            (directory / name).write_text(json.dumps(report))
+        report = self.gate(0)
+        self.assertEqual(report["pins"], {"portable": candidate, "native": candidate["qnx"]})
+        self.mutate(f"{candidate['qnx']}/final_qnx_native.json",
+                    lambda native: native.update(baseCommit="0" * 40))
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertIn("Pinned commit mismatch", failure["detail"])
+
+    def test_default_does_not_fall_back_to_rc1_when_candidate_pins_are_missing(self):
+        (self.root / "RELEASE_CANDIDATE.json").unlink()
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertEqual(failure["source"], "Candidate pins")
+
+    def test_invalid_candidate_pins_block_release(self):
+        (self.root / "RELEASE_CANDIDATE.json").write_text('{"qnx":"../../results","aaos":"stub"}')
+        failure, = self.gate(1)["safetyFailures"]
+        self.assertIn("Invalid release candidate commit pins", failure["detail"])
 
 
 if __name__ == "__main__":

@@ -80,9 +80,17 @@ From the repository root:
 python3 assurance/release_gate.py --out-dir build/botopia-release
 ```
 
-The gate reads the final portable, supplementary review, and native QNX/QEMU
-reports by default. Use `--portable`, `--review`, and `--native` to check alternate
-recordings for the same pinned source commits. The gate verifies the frozen
+By default the gate reads `RELEASE_CANDIDATE.json` (full lowercase QNX and AAOS
+commit IDs) and checks all three reports under `results/<qnx-commit>/`:
+`final_results.json`, `final_review_adversarial.json`, and `final_qnx_native.json`.
+To select a new candidate, commit its source pins and fresh reports together.
+Generate the portable reports with `run_assurance.py` (normal run and
+`--review-adversarial`, respectively); use native recordings from the same
+QNX commit. Missing reports or mismatched pins fail closed.
+
+Use `--rc1` to verify the original pinned recordings in `results/`. In either
+mode, `--portable`, `--review`, and `--native` can select alternate report files
+but cannot override the selected source pins. The gate verifies the frozen
 manifest and its inputs against their SHA-256 digests, checks the manifest
 embedded in each report and the review-suite hash, and matches each report's
 recorded source commits against its release pins. It does not build or rerun

@@ -1,0 +1,4 @@
+a2uid: signal intake at /tmp/botopia-equiv-ynls13w3/signals.sock
+a2uid: DEMO MODE: TCP seam on 127.0.0.1:53077 (--demo-tcp)
+a2uid: DEMO TCP drive seam on 127.0.0.1:53077 (no auth: dev only)
+a2uid: UDS drive seam at /tmp/botopia-equiv-ynls13w3/drive.sock

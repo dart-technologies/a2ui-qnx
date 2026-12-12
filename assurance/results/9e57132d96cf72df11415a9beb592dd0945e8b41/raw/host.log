@@ -1,0 +1,21 @@
+Linux qnx-sdp80-build 6.8.0-149-generic #149-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:21:10 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+4
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       638Mi       718Mi       444Ki       6.7Gi       7.1Gi
+Swap:          495Mi       1.2Mi       494Mi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        157G   19G  131G  13% /
+cmake version 3.28.3
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers
+Python 3.12.3
+
+Git status (porcelain):
+

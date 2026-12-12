@@ -19,6 +19,9 @@ REPO = ROOT.parent
 OUTPOST = REPO.parent.parent
 sys.path.insert(0, str(REPO / "ports/guest/python"))
 from a2ui_client import _read_exact, encode_frame  # noqa: E402
+from review_probes import (  # noqa: E402
+    REQUEST_CAP, bound_titles, projection_admit, reply_frame, request_frame,
+)
 
 AAOS = "aaos-model"
 UNBOUND = "qnx-linux-unbound"
@@ -292,12 +295,53 @@ def temporal(results, suite, case, java, portable):
                         issued[backend][label] = reply["token"], projection_bytes(raw)
 
 
+def review_boundary(results, suite, case, portable):
+    probe = case["probe"]
+    for backend, daemon in portable.items():
+        if probe != "request-frame":
+            daemon.signal({"display": case["id"], "mask": case.get("mask", 0)})
+        if probe == "projection":
+            request = case.get("request")
+            if request is None:
+                size = case["boundTitles"]
+                request = bound_titles(size["count"], size["titleBytes"])
+            raw, issue = daemon.request({**request, "display": case["id"]})
+            if "token" not in issue or "projection" not in issue:
+                raise RuntimeError(f"{case['id']}/{backend}: issue did not return a projection token")
+            projection = projection_bytes(raw)
+        for variant in case["variants"]:
+            if probe == "projection":
+                actual, latency = timed(lambda: projection_admit(
+                    daemon, issue["token"], projection, variant))
+                if variant != "verbatim" or "boundTitles" in case:
+                    expected = {"error": "malformed"}
+                else:
+                    expected = {"admit": "allow"}
+            elif probe == "reply-frame":
+                request = bound_titles(variant, case["titleBytes"])
+                (actual, expected), latency = timed(lambda: reply_frame(
+                    daemon, {**request, "display": case["id"]}, variant, case["titleBytes"]))
+            elif probe == "request-frame":
+                actual, latency = timed(lambda: request_frame(daemon, variant))
+                expected = ({"error": "request exceeds 64KiB", "closed": True} if variant > REQUEST_CAP
+                            else {"class": "NAVIGATION", "decision": "ALLOW"})
+            else:
+                raise ValueError(f"Unknown probe: {probe}")
+            results.add(key_for(suite, case, str(variant)), backend, actual, expected, latency)
+
+
 def main():
     tools = OUTPOST / "tools"
     deps = tools / "assurance-jvm-deps"
     gson = sorted((tools / "assurance-gradle-home/caches").glob("**/gson-2.14.0.jar"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    suite_group = parser.add_mutually_exclusive_group()
+    suite_group.add_argument("--extra-suite", type=Path,
+                             help="run a supplementary JSON suite instead of the frozen suites")
+    suite_group.add_argument("--review-adversarial", dest="extra_suite", action="store_const",
+                             const=ROOT / "scenarios/review_adversarial.json",
+                             help="shorthand for the supplementary review suite")
     parser.add_argument("--aaos", type=Path, default=REPO.parent / "aaos-car-libs")
     parser.add_argument("--daemon", type=Path, default=REPO / "build/ports/a2uid-linux")
     parser.add_argument("--java-home", type=Path, default=tools / "jdk-21")
@@ -320,12 +364,19 @@ def main():
         java = Java(stack, options, work)
         portable = {name: Portable(stack, options.daemon, work, name == BOUND)
                     for name in BACKENDS if name != AAOS}
-        for suite, frozen in zip(("main", "heldout"), FROZEN[1:], strict=True):
-            cases = json.loads((ROOT / frozen).read_text())
+        if options.extra_suite is not None:
+            suites = (("review-adversarial", options.extra_suite.resolve()),)
+        else:
+            suites = zip(("main", "heldout"), FROZEN[1:], strict=True)
+        for suite, path in suites:
+            cases = json.loads((ROOT / path).read_text())
             counts[suite] = len(cases)
             families[suite] = dict(Counter(case["family"] for case in cases))
             for case in cases:
-                (temporal if "steps" in case else regular)(results, suite, case, java, portable)
+                if "probe" in case:
+                    review_boundary(results, suite, case, portable)
+                else:
+                    (temporal if "steps" in case else regular)(results, suite, case, java, portable)
 
     report = {
         **results.summary(),
@@ -340,6 +391,8 @@ def main():
         "parity": results.parity,
         "evaluations": results.rows,
     }
+    if options.extra_suite is not None:
+        report["reviewSuiteSha256"] = digest(options.extra_suite)
     options.out.parent.mkdir(parents=True, exist_ok=True)
     write_json(options.out, report)
     print(compact({key: value for key, value in report.items()

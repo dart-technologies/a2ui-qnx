@@ -16,6 +16,20 @@ path for post-fix results. `--strict` writes results but exits 1 on oracle
 mismatches. A normal run records baseline failures without treating them as a
 broken harness.
 
+Run the supplementary review suite separately:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 run_assurance.py --extra-suite scenarios/review_adversarial.json \
+  --out results/baseline_review_adversarial.json
+```
+
+The supplementary suite is not part of the freeze. It covers repeated IDs
+within a versioned component-update batch, daemon projection and frame
+boundaries, and rapid state changes on the daemon side of the renderer gate.
+It does not execute a renderer, a guest SDK's projection extractor, or
+multiple lifecycle messages against a persistent surface. For the wire probes,
+projection issuance is setup and only the admission or framing response counts.
+
 The runner defaults to the adjacent `aaos-car-libs` checkout and the Outpost
 `tools/` install: Temurin 21, the API 37 platform (`android.jar` and
 `optional/android.car.jar`), AndroidX `annotation-jvm:1.11.0`, Kotlin

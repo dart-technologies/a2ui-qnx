@@ -88,6 +88,11 @@ Generate the portable reports with `run_assurance.py` (normal run and
 `--review-adversarial`, respectively); use native recordings from the same
 QNX commit. Missing reports or mismatched pins fail closed.
 
+The 9abd616 evidence directory also includes `nul-native-replay.json`.
+On both the QNX channel and resource manager, a raw trailing NUL returned
+`malformed`, while escaped `\u0000` and the next valid request were processed.
+The replay records the raw request and response bytes in Base64.
+
 Use `--rc1` to verify the original pinned recordings in `results/`. In either
 mode, `--portable`, `--review`, and `--native` can select alternate report files
 but cannot override the selected source pins. The gate verifies the frozen

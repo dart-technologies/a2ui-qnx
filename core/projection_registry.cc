@@ -65,7 +65,10 @@ ProjectionRegistry::Admit ProjectionRegistry::admit(ProjectionToken token,
     if (entry == nullptr) {
         return Admit::Unsigned;
     }
-    return entry->tag == tagFor(salt_, token.id, projection) ? Admit::Allow : Admit::Tampered;
+    if (token.tag != entry->tag || entry->tag != tagFor(salt_, token.id, projection)) {
+        return Admit::Tampered;
+    }
+    return Admit::Allow;
 }
 
 std::optional<std::string> ProjectionRegistry::displayFor(ProjectionToken token) const {

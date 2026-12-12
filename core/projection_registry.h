@@ -68,8 +68,8 @@ class ProjectionRegistry {
     // The display a token was issued for (nullopt when never issued).
     std::optional<std::string> displayFor(ProjectionToken token) const;
 
-    // Bound admission additionally checks the supplied tag, same-display
-    // supersession, the current state revision, and the monotonic lifetime.
+    // Bound admission additionally checks same-display supersession, the
+    // current state revision, and the monotonic lifetime.
     Admit admitBound(ProjectionToken token, std::string_view projection, Binding current) const;
 
     static const char* reason(Admit admit);

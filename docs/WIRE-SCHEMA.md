@@ -57,11 +57,10 @@ The display path admits only projections the daemon computed:
   "projection": "<verbatim bytes>"}` and gets `{"admit": "allow"}` or
   `{"admit": "unsigned-projection" | "projection-tampered"}`. The bytes
   must be forwarded verbatim (substring, never re-encoded); any
-  re-serialization fails as tampered.
+  re-serialization or mismatch with the issued tag fails as tampered.
 - Replay binding (`--admit-bind-state`, off by default): tokens file per
-  display and the supplied tag must match the issued tag. Admission
-  also refuses `superseded-state` when a newer token exists for that
-  display, its effective state revision has changed, or the token is
+  display. Admission also refuses `superseded-state` when a newer token
+  exists for that display, its effective state revision has changed, or the token is
   at least two seconds old by the daemon's monotonic clock. The revision
   tracks mask, trust and effective value limits, including state lost to
   expiry or disconnect; an identical fresh heartbeat does not change it.

@@ -69,8 +69,8 @@ struct EndpointContext {
     // bare transactions) means drive replies carry no token and every
     // admit refuses as unsigned-projection: fail-closed, never open.
     ProjectionRegistry* registry = nullptr;
-    // Bound admission: verify the tag and refuse expired or superseded
-    // tokens (see ProjectionRegistry::admitBound).
+    // Bound admission: also refuse expired or superseded tokens
+    // (see ProjectionRegistry::admitBound).
     // Off by default (pure byte-authenticity); --admit-bind-state opts in.
     bool enforceAdmitBinding = false;
     // OEM action-class overlay (--actions PATH). Null means the built-in

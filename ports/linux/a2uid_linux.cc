@@ -153,7 +153,8 @@ int main(int argc, char** argv) {
             const long value = strtol(argv[++i], &end, 10);
             const bool displays = strcmp(flag, "--projection-displays") == 0;
             const bool timeout = strcmp(flag, "--frame-timeout-ms") == 0;
-            const long max = displays ? a2ui::kProjectionRegistryDisplays : timeout ? 10000 : 32;
+            const long max = displays ? static_cast<long>(a2ui::kProjectionRegistryDisplays)
+                                      : timeout ? 10000L : 32L;
             if (*end != '\0' || value < 1 || value > max) {
                 fprintf(stderr, "a2uid: %s needs 1-%ld\n", flag, max);
                 return 2;

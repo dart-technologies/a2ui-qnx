@@ -184,8 +184,8 @@ int main(int argc, char** argv) {
             char* end = nullptr;
             const long value = strtol(argv[++i], &end, 10);
             const bool displays = strcmp(flag, "--projection-displays") == 0;
-            const long max = displays ? a2ui::kProjectionRegistryDisplays
-                                      : a2ui::kMaxPendingTransactions;
+            const long max = static_cast<long>(displays ? a2ui::kProjectionRegistryDisplays
+                                                        : a2ui::kMaxPendingTransactions);
             if (*end != '\0' || value < 1 || value > max) {
                 fprintf(stderr, "a2uid: %s needs 1-%ld\n", flag, max);
                 return 2;

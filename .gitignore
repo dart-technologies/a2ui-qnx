@@ -11,6 +11,7 @@ images/x86_64-qemu-botopia.bld
 *.o
 *.a
 /qnx/a2uid
+/qnx/a2uid-hardened
 /qnx/a2ui-drive
 /qnx/jitter_probe
 /qnx/botopia_equiv_probe

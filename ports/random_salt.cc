@@ -1,39 +1,10 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 #include "random_salt.h"
 
-#include <errno.h>
-#include <fcntl.h>
 #include <string>
-#include <unistd.h>
 
 namespace a2ui {
 namespace ports {
-
-bool bootSalt(uint64_t& out) {
-    int fd = open("/dev/urandom", O_RDONLY);
-    if (fd < 0) {
-        return false;
-    }
-    char* bytes = reinterpret_cast<char*>(&out);
-    std::size_t got = 0;
-    while (got < sizeof(out)) {
-        ssize_t count = read(fd, bytes + got, sizeof(out) - got);
-        if (count < 0) {
-            if (errno == EINTR) {
-                continue;
-            }
-            close(fd);
-            return false;
-        }
-        if (count == 0) {
-            close(fd);
-            return false;  // EOF on urandom: never happens, fail closed
-        }
-        got += static_cast<std::size_t>(count);
-    }
-    close(fd);
-    return true;
-}
 
 bool parseSaltHex(const char* text, uint64_t& out) {
     if (text == nullptr) {

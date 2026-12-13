@@ -15,7 +15,11 @@
 #include <unordered_map>
 
 #include "endpoint.h"
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
 #include "random_salt.h"
+#else
+#include "runtime_key.h"
+#endif
 #include "signal_registry.h"
 #include "verdict_log.h"
 
@@ -80,13 +84,19 @@ std::string readFile(const std::string& path, bool& ok) {
 void usage(const char* prog) {
     fprintf(stderr,
             "usage: %s [--demo-allow-client-snapshot] [--signal-dev PATH] "
-            "[--verdict-log PATH] [--salt HEX16]\n"
+            "[--verdict-log PATH]"
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
+            " [--salt HEX16]"
+#endif
+            "\n"
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --signal-dev PATH: trusted signal device (default /dev/a2ui_signals)\n"
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
             "  --verdict-log-max-mb N: rotate each N MiB (default 8, 0 disables)\n"
             "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
             "  --salt HEX16: projection-registry salt (required: no urandom here)\n"
+#endif
             "  --admit-bind-state: also refuse expired tokens or\n"
             "                      tokens superseded by a newer issue or state\n"
             "                      revision (default: pure byte-authenticity)\n"
@@ -104,7 +114,9 @@ int main(int argc, char** argv) {
     std::string verdictPath;
     int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
     int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
     std::string saltHex;
+#endif
     std::string actionsPath;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--demo-allow-client-snapshot") == 0) {
@@ -129,8 +141,10 @@ int main(int argc, char** argv) {
                 return 2;
             }
             verdictKeep = static_cast<int>(keep);
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
         } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
             saltHex = argv[++i];
+#endif
         } else if (strcmp(argv[i], "--admit-bind-state") == 0) {
             bindAdmit = true;
         } else if (strcmp(argv[i], "--actions") == 0 && i + 1 < argc) {
@@ -140,6 +154,19 @@ int main(int argc, char** argv) {
             return 2;
         }
     }
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
+    uint64_t salt = 0;
+    if (saltHex.empty() || !a2ui::ports::parseSaltHex(saltHex.c_str(), salt)) {
+        fprintf(stderr, "a2uid: --salt HEX16 is required (no local entropy)\n");
+        return 1;
+    }
+#else
+    static const auto key = a2ui::RuntimeKey::generate();
+    if (!key) {
+        fprintf(stderr, "a2uid: trusted runtime key unavailable; refusing to start\n");
+        return 1;
+    }
+#endif
     if (demoSnapshot) {
         printf("a2uid: DEMO MODE: trusting client snapshots (--demo-allow-client-snapshot)\n");
         fflush(stdout);
@@ -160,15 +187,11 @@ int main(int argc, char** argv) {
     // Static: the detached resmgr thread reaches all of these through its
     // context copy, so main's frame must not own them (see resmgrArgs).
     static a2ui::SignalRegistry registry;
-    // No /dev/urandom in minimal images: the salt is operator-fed (the QEMU
-    // image template injects a fresh one per assembly; production feeds
-    // per-boot entropy from the hypervisor/BSP).
-    uint64_t salt = 0;
-    if (saltHex.empty() || !a2ui::ports::parseSaltHex(saltHex.c_str(), salt)) {
-        fprintf(stderr, "a2uid: --salt HEX16 is required (no local entropy)\n");
-        return 1;
-    }
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
     static a2ui::ProjectionRegistry projections(salt);
+#else
+    static a2ui::ProjectionRegistry projections(*key);
+#endif
     std::shared_ptr<a2ui::OverlayActionClasses> overlay;
     if (!actionsPath.empty()) {
         bool ok = false;

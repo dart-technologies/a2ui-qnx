@@ -18,9 +18,11 @@ constexpr const char* kChannelName = "a2ui";
 // Limits and error shapes live in ports/transaction_server.h, shared by every
 // backend. kMaxRequestBytes/kMaxReplyBytes resolve as a2ui:: constants.
 
+int attachChannel();
+
 // Runs the channel server loop, resolving vehicle state per ctx.
 // Appends one audit line per transaction when log is non-null.
 // Returns only on fatal error.
-int runChannelServer(const a2ui::EndpointContext& ctx, VerdictLog* log);
+int runChannelServer(int chid, const a2ui::EndpointContext& ctx, VerdictLog* log);
 
 }  // namespace a2ui_qnx

@@ -12,22 +12,41 @@
 #include <vector>
 
 #include "endpoint.h"
+#ifdef A2UI_SECPOL
+#include "request_permission.h"
+#endif
 
 namespace a2ui_qnx {
 
-int runChannelServer(const a2ui::EndpointContext& ctx, VerdictLog* log) {
+#ifdef A2UI_SECPOL
+namespace {
+RequestPermission proposalPermission;
+}  // namespace
+#endif
+
+int attachChannel() {
+#ifdef A2UI_SECPOL
+    if (!proposalPermission.load("propose")) {
+        fprintf(stderr, "a2uid: missing secpol proposal permission\n");
+        return -1;
+    }
+#endif
     name_attach_t* attach = name_attach(nullptr, kChannelName, 0);
     if (attach == nullptr) {
         fprintf(stderr, "a2uid: name_attach(%s) failed: %s\n", kChannelName, strerror(errno));
-        return 1;
+        return -1;
     }
-    printf("a2uid: channel '%s' open (chid %d)\n", kChannelName, attach->chid);
+    return attach->chid;
+}
+
+int runChannelServer(int chid, const a2ui::EndpointContext& ctx, VerdictLog* log) {
+    printf("a2uid: channel '%s' open (chid %d)\n", kChannelName, chid);
     fflush(stdout);
 
     std::vector<char> receive(a2ui::kMaxRequestBytes);
     for (;;) {
         _msg_info info;
-        int rcvid = MsgReceive(attach->chid, receive.data(), receive.size(), &info);
+        int rcvid = MsgReceive(chid, receive.data(), receive.size(), &info);
         if (rcvid == -1) {
             fprintf(stderr, "a2uid: MsgReceive failed: %s\n", strerror(errno));
             continue;
@@ -36,6 +55,12 @@ int runChannelServer(const a2ui::EndpointContext& ctx, VerdictLog* log) {
             // Pulse (e.g. name_attach internal): nothing to reply to.
             continue;
         }
+#ifdef A2UI_SECPOL
+        if (!proposalPermission.allows(info)) {
+            MsgError(rcvid, EPERM);
+            continue;
+        }
+#endif
         std::string reply;
         // info.srcmsglen is the sender's full length; info.msglen is what
         // landed in our buffer (capped at receive.size()). Reject on either

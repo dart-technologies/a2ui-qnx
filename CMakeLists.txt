@@ -10,6 +10,40 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # headers enter as SYSTEM so their warnings never fail this build.
 add_compile_options(-Wall -Wextra -Werror)
 
+# libFuzzer harnesses for the untrusted-input parsers (Clang only).
+option(A2UI_FUZZ "Build libFuzzer parser harnesses (requires Clang)" OFF)
+option(A2UI_HARDENING "Enable Linux ELF binary hardening" ON)
+if(A2UI_HARDENING AND CMAKE_SYSTEM_NAME STREQUAL "Linux"
+   AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+  add_compile_options(-fstack-protector-strong -fPIE -Wformat=2 -Wformat-security)
+  add_link_options(-pie -Wl,-z,relro,-z,now -Wl,-z,noexecstack)
+
+  # The last optimization flag wins, including custom -O0 overrides.
+  function(a2ui_enable_fortify config)
+    string(TOUPPER "${config}" config_upper)
+    set(flags "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${config_upper}}")
+    separate_arguments(flags NATIVE_COMMAND "${flags}")
+    set(optimization "")
+    foreach(flag IN LISTS flags)
+      if(flag MATCHES "^-O([0-9]+|[sgz]|fast)?$")
+        set(optimization "${flag}")
+      endif()
+    endforeach()
+    if(NOT A2UI_FUZZ AND NOT "${flags}" MATCHES "-fsanitize=[^;]*(address|thread|fuzzer)"
+       AND optimization AND NOT optimization STREQUAL "-O0")
+      add_compile_definitions("$<$<STREQUAL:$<CONFIG>,${config}>:_FORTIFY_SOURCE=2>")
+    endif()
+  endfunction()
+
+  if(CMAKE_CONFIGURATION_TYPES)
+    foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES)
+      a2ui_enable_fortify("${config}")
+    endforeach()
+  else()
+    a2ui_enable_fortify("${CMAKE_BUILD_TYPE}")
+  endif()
+endif()
+
 include(CTest)
 
 add_subdirectory(core)
@@ -27,7 +61,6 @@ add_subdirectory(tests)
 # Run each binary against a SCRATCH copy of its seeds/ dir (libFuzzer writes
 # new corpus files next to the seeds): e.g. ./fuzz_drive /tmp/corpus/drive
 # -max_total_time=60. Never run against fuzz/seeds/ in-tree.
-option(A2UI_FUZZ "Build libFuzzer parser harnesses (requires Clang)" OFF)
 if(A2UI_FUZZ)
   add_subdirectory(fuzz)
 endif()

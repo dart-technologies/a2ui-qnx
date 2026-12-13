@@ -1,0 +1,41 @@
+# Draft QNX SDP 8.0 fragment; merge into the OEM system policy before compiling.
+# Allow a2ui_init_t (not a2ui_run_t) to connect to the OEM's trusted random service.
+type a2ui_init_t;
+type a2ui_run_t;
+type a2ui_guest_t;
+type a2ui_signal_t;
+type a2ui_native_ch_t;
+type a2ui_devices_ch_t;
+
+class a2ui_ipc { propose signal };
+
+allow a2ui_init_t self:ability {
+    nonroot
+    settypeid:a2ui_run_t
+};
+
+allow a2ui_init_t self:ability {
+    nonroot
+    noinherit
+    unlock
+    public_channel
+};
+
+allow a2ui_run_t self:ability {
+    nonroot
+    noinherit
+    unlock
+    public_channel
+};
+
+allow_attach a2ui_init_t /dev/name/local/a2ui a2ui_native_ch_t;
+allow_attach a2ui_init_t /dev/a2ui a2ui_devices_ch_t;
+allow_attach a2ui_init_t /dev/a2ui_signals a2ui_devices_ch_t;
+
+mount_point 0:4711 rw-rw---- /dev/a2ui;
+mount_point 0:4712 rw-rw---- /dev/a2ui_signals;
+
+allow a2ui_guest_t { a2ui_native_ch_t a2ui_devices_ch_t }:channel connect;
+allow a2ui_signal_t a2ui_devices_ch_t:channel connect;
+allow a2ui_guest_t a2ui_run_t:a2ui_ipc propose;
+allow a2ui_signal_t a2ui_run_t:a2ui_ipc signal;

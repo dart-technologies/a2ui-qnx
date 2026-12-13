@@ -10,42 +10,66 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#ifdef A2UI_SECPOL
+#include <unistd.h>
+#endif
 
 #include <string>
 #include <unordered_map>
 
 #include "endpoint.h"
+#if defined(A2UI_SECPOL) && defined(A2UI_LEGACY_QNX_DEMO_SALT)
+#error "The secpol profile requires a trusted runtime key"
+#endif
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
 #include "random_salt.h"
+#else
+#include "runtime_key.h"
+#endif
+#ifdef A2UI_SECPOL
+#include "public_channel.h"
+#include "request_permission.h"
+#endif
 #include "signal_registry.h"
 #include "verdict_log.h"
 
 // a2uid: the QNX policy service. One engine (core/), three doors: the channel
-// server on the main thread, the /dev/a2ui resmgr frontend plus the trusted
-// /dev/a2ui_signals intake on a worker thread. Guest payloads never carry
+// server, the /dev/a2ui resmgr frontend plus the trusted /dev/a2ui_signals
+// intake. Guest payloads never carry
 // vehicle state (see EndpointContext); --demo-allow-client-snapshot reopens
 // the legacy loopback path for demos and tests, loudly.
 namespace {
 
-struct ResmgrArgs {
+struct ServerArgs {
     a2ui::EndpointContext ctx;
+#ifdef A2UI_SECPOL
+    int chid = -1;
+#else
     std::string signalPath;
+#endif
     a2ui_qnx::VerdictLog* log = nullptr;
 };
 
-// Static for the detached resmgr thread: main's frame must not own anything
-// the thread touches. An early channel failure exits main while resmgr may
-// still run; stack-owned args/context/registries would dangle.
-ResmgrArgs& resmgrArgs() {
-    static ResmgrArgs args;
+// Static for the detached server thread, which may still run while main exits.
+ServerArgs& serverArgs() {
+    static ServerArgs args;
     return args;
 }
 
+#ifdef A2UI_SECPOL
+void* channelThread(void* arg) {
+    auto* args = static_cast<ServerArgs*>(arg);
+    return reinterpret_cast<void*>(
+        static_cast<intptr_t>(a2ui_qnx::runChannelServer(args->chid, args->ctx, args->log)));
+}
+#else
 void* resmgrThread(void* arg) {
-    auto* args = static_cast<ResmgrArgs*>(arg);
+    auto* args = static_cast<ServerArgs*>(arg);
     return reinterpret_cast<void*>(
         static_cast<intptr_t>(a2ui_qnx::runResmgrFrontend(args->ctx, args->signalPath,
                                                           args->log)));
 }
+#endif
 
 // Typed 1 MiB caps (plain 1024*1024 trips sign/widening checks in both
 // directions depending on the comparison partner).
@@ -80,13 +104,19 @@ std::string readFile(const std::string& path, bool& ok) {
 void usage(const char* prog) {
     fprintf(stderr,
             "usage: %s [--demo-allow-client-snapshot] [--signal-dev PATH] "
-            "[--verdict-log PATH] [--salt HEX16]\n"
+            "[--verdict-log PATH]"
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
+            " [--salt HEX16]"
+#endif
+            "\n"
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --signal-dev PATH: trusted signal device (default /dev/a2ui_signals)\n"
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
             "  --verdict-log-max-mb N: rotate each N MiB (default 8, 0 disables)\n"
             "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
             "  --salt HEX16: projection-registry salt (required: no urandom here)\n"
+#endif
             "  --admit-bind-state: also refuse expired tokens or\n"
             "                      tokens superseded by a newer issue or state\n"
             "                      revision (default: pure byte-authenticity)\n"
@@ -104,7 +134,9 @@ int main(int argc, char** argv) {
     std::string verdictPath;
     int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
     int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
     std::string saltHex;
+#endif
     std::string actionsPath;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--demo-allow-client-snapshot") == 0) {
@@ -129,8 +161,10 @@ int main(int argc, char** argv) {
                 return 2;
             }
             verdictKeep = static_cast<int>(keep);
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
         } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
             saltHex = argv[++i];
+#endif
         } else if (strcmp(argv[i], "--admit-bind-state") == 0) {
             bindAdmit = true;
         } else if (strcmp(argv[i], "--actions") == 0 && i + 1 < argc) {
@@ -140,11 +174,33 @@ int main(int argc, char** argv) {
             return 2;
         }
     }
+#ifdef A2UI_SECPOL
+    if (demoSnapshot || signalPath != "/dev/a2ui_signals" || verdictPath.empty() ||
+        verdictPath.front() != '/' || getuid() == 0 || geteuid() == 0 ||
+        getgid() == 0 || getegid() == 0) {
+        fprintf(stderr, "a2uid: hardened profile requires non-root credentials, trusted "
+                        "signals at /dev/a2ui_signals, and an absolute verdict log path\n");
+        return 1;
+    }
+#endif
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
+    uint64_t salt = 0;
+    if (saltHex.empty() || !a2ui::ports::parseSaltHex(saltHex.c_str(), salt)) {
+        fprintf(stderr, "a2uid: --salt HEX16 is required (no local entropy)\n");
+        return 1;
+    }
+#else
+    static const auto key = a2ui::RuntimeKey::generate();
+    if (!key) {
+        fprintf(stderr, "a2uid: trusted runtime key unavailable; refusing to start\n");
+        return 1;
+    }
+#endif
     if (demoSnapshot) {
         printf("a2uid: DEMO MODE: trusting client snapshots (--demo-allow-client-snapshot)\n");
         fflush(stdout);
     }
-    // Static with the registries above: the resmgr thread's g_log points here.
+    // Static with the registries: the detached server thread reaches this log.
     static std::unique_ptr<a2ui_qnx::VerdictLog> log;
     if (!verdictPath.empty()) {
         try {
@@ -157,18 +213,14 @@ int main(int argc, char** argv) {
         printf("a2uid: verdict log at %s\n", verdictPath.c_str());
         fflush(stdout);
     }
-    // Static: the detached resmgr thread reaches all of these through its
-    // context copy, so main's frame must not own them (see resmgrArgs).
+    // Static: the detached server thread reaches all of these through its
+    // context copy, so main's frame must not own them (see serverArgs).
     static a2ui::SignalRegistry registry;
-    // No /dev/urandom in minimal images: the salt is operator-fed (the QEMU
-    // image template injects a fresh one per assembly; production feeds
-    // per-boot entropy from the hypervisor/BSP).
-    uint64_t salt = 0;
-    if (saltHex.empty() || !a2ui::ports::parseSaltHex(saltHex.c_str(), salt)) {
-        fprintf(stderr, "a2uid: --salt HEX16 is required (no local entropy)\n");
-        return 1;
-    }
+#ifdef A2UI_LEGACY_QNX_DEMO_SALT
     static a2ui::ProjectionRegistry projections(salt);
+#else
+    static a2ui::ProjectionRegistry projections(*key);
+#endif
     std::shared_ptr<a2ui::OverlayActionClasses> overlay;
     if (!actionsPath.empty()) {
         bool ok = false;
@@ -190,15 +242,42 @@ int main(int argc, char** argv) {
     ctx.registry = &projections;
     ctx.enforceAdmitBinding = bindAdmit;
     ctx.actionOverlay = std::move(overlay);
-    ResmgrArgs& args = resmgrArgs();
+    ServerArgs& args = serverArgs();
     args.ctx = ctx;
-    args.signalPath = signalPath;
     args.log = log.get();
+#ifdef A2UI_SECPOL
+    args.chid = a2ui_qnx::attachChannel();
+    if (args.chid == -1) {
+        return 1;
+    }
+    return a2ui_qnx::runResmgrFrontend(ctx, signalPath, log.get(), [&args] {
+        if (secpol_transition_type(nullptr, a2ui_qnx::kRunType, SECPOL_TYPE_NAME) != 0) {
+            perror("a2uid: secpol_transition_type");
+            return false;
+        }
+        if (!a2ui_qnx::dropPublicChannel()) {
+            return false;
+        }
+        pthread_t channel;
+        const int err = pthread_create(&channel, nullptr, channelThread, &args);
+        if (err != 0) {
+            fprintf(stderr, "a2uid: pthread_create(channel): %s\n", strerror(err));
+            return false;
+        }
+        pthread_detach(channel);
+        puts("a2uid: hardened dispatch ready");
+        fflush(stdout);
+        return true;
+    });
+#else
+    args.signalPath = signalPath;
     pthread_t resmgr;
     if (pthread_create(&resmgr, nullptr, resmgrThread, &args) != 0) {
         perror("a2uid: pthread_create(resmgr)");
         return 1;
     }
     pthread_detach(resmgr);
-    return a2ui_qnx::runChannelServer(ctx, log.get());
+    int chid = a2ui_qnx::attachChannel();
+    return chid == -1 ? 1 : a2ui_qnx::runChannelServer(chid, ctx, log.get());
+#endif
 }

@@ -1,5 +1,5 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
-#include "random_salt.h"
+#include "runtime_key.h"
 #include "signal_intake.h"
 #include "tcp_server.h"
 #include "uds_server.h"
@@ -39,7 +39,6 @@ void usage(const char* prog) {
             "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --demo-tcp PORT: also serve framed drive on 127.0.0.1:PORT (demo only)\n"
-            "  --salt HEX16: projection-registry salt (default: /dev/urandom)\n"
             "  --admit-bind-state: also refuse expired tokens or\n"
             "                      tokens superseded by a newer issue or state\n"
             "                      revision (default: pure byte-authenticity)\n"
@@ -91,7 +90,6 @@ int main(int argc, char** argv) {
     std::string verdictPath;
     int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
     int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
-    std::string saltHex;
     std::string actionsPath;
     int demoTcpPort = 0;
     for (int i = 1; i < argc; ++i) {
@@ -128,8 +126,6 @@ int main(int argc, char** argv) {
                 return 2;
             }
             demoTcpPort = static_cast<int>(port);
-        } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
-            saltHex = argv[++i];
         } else if (strcmp(argv[i], "--admit-bind-state") == 0) {
             bindAdmit = true;
         } else if (strcmp(argv[i], "--actions") == 0 && i + 1 < argc) {
@@ -138,6 +134,11 @@ int main(int argc, char** argv) {
             usage(argv[0]);
             return 2;
         }
+    }
+    const auto key = a2ui::RuntimeKey::generate();
+    if (!key) {
+        fprintf(stderr, "a2uid: trusted runtime key unavailable; refusing to start\n");
+        return 1;
     }
     if (demoSnapshot) {
         printf("a2uid: DEMO MODE: trusting client snapshots (--demo-allow-client-snapshot)\n");
@@ -156,22 +157,7 @@ int main(int argc, char** argv) {
         fflush(stdout);
     }
     a2ui::SignalRegistry registry;
-    uint64_t salt = 0;
-    bool salted = false;
-    if (!saltHex.empty()) {
-        salted = a2ui::ports::parseSaltHex(saltHex.c_str(), salt);
-        if (!salted) {
-            fprintf(stderr, "a2uid: --salt must be 16 hex chars\n");
-            return 1;
-        }
-    } else {
-        salted = a2ui::ports::bootSalt(salt);
-    }
-    if (!salted) {
-        fprintf(stderr, "a2uid: no entropy for the projection registry; refusing to start\n");
-        return 1;
-    }
-    a2ui::ProjectionRegistry projections(salt);
+    a2ui::ProjectionRegistry projections(*key);
     std::shared_ptr<a2ui::OverlayActionClasses> overlay;
     if (!actionsPath.empty()) {
         bool ok = false;

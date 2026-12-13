@@ -26,6 +26,7 @@ add_library(a2ui_ports STATIC
     linux/tcp_server.h
     random_salt.cc
     random_salt.h
+    trusted_random.cc
     serve_transaction.cc
     serve_transaction.h
     verdict_log.cc

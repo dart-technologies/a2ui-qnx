@@ -28,6 +28,70 @@ jobs:
       - name: Run ctest
         run: ctest --test-dir build --output-on-failure
 
+  hardening:
+    name: Release binary hardening and SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build Release binaries
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+
+      - name: Check hardening and artifact verification gates
+        run: python3 scripts/test_hardening_gates.py
+
+      - name: Inspect and bind deployment artifacts
+        shell: bash
+        run: |
+          deployment=(build/ports/a2uid-linux build/ports/can_bridge)
+          if [[ -f build/ports/someip_bridge ]]; then
+            deployment+=(build/ports/someip_bridge)
+          fi
+          evidence=build/release-evidence
+          mkdir -p "$evidence"
+          fortify_args=()
+          artifact_args=()
+          names=()
+          for binary in "${deployment[@]}"; do
+            name=${binary##*/}
+            fortify_args+=(--require-fortify "$name")
+            artifact_args+=(--artifact "$evidence/$name")
+            names+=("$name")
+          done
+          cp -t "$evidence" -- "${deployment[@]}"
+          mapfile -d '' binaries < <(find build/ports build/tests -type f -executable -print0 | sort -z)
+          for i in "${!binaries[@]}"; do
+            for binary in "${deployment[@]}"; do
+              if [[ ${binaries[i]} == "$binary" ]]; then
+                binaries[i]="$evidence/${binary##*/}"
+                break
+              fi
+            done
+          done
+          python3 scripts/check-binary-hardening.py --strict "${fortify_args[@]}" "${binaries[@]}" \
+            | tee "$evidence/binary-hardening.md"
+          sbom="$evidence/a2ui-qnx-sbom.cdx.json"
+          python3 scripts/generate-sbom.py --build-dir build --output "$sbom" "${artifact_args[@]}"
+          python3 scripts/generate-sbom.py --verify "$sbom" "${artifact_args[@]}"
+          (
+            cd "$evidence"
+            sha256sum -- "${names[@]}" a2ui-qnx-sbom.cdx.json binary-hardening.md > SHA256SUMS
+            sha256sum --check SHA256SUMS
+          )
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-hardening-evidence
+          path: build/release-evidence/
+          if-no-files-found: error
+
   sanitizers:
     name: ASan and UBSan unit tests
     runs-on: ubuntu-latest

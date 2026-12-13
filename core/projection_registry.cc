@@ -1,27 +1,52 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 #include "projection_registry.h"
+#include "runtime_key.h"
 
 namespace a2ui {
+namespace {
+
+void mixByte(uint64_t& hash, uint8_t byte) {
+    hash ^= byte;
+    hash *= 0x100000001b3ULL;
+}
+
+void mixWord(uint64_t& hash, const uint64_t& word) {
+    for (int i = 0; i < 8; ++i) {
+        mixByte(hash, static_cast<uint8_t>((word >> (i * 8)) & 0xff));
+    }
+}
+
+uint64_t finishTag(uint64_t hash, uint64_t id, std::string_view projection) {
+    mixWord(hash, id);
+    for (char c : projection) {
+        mixByte(hash, static_cast<uint8_t>(c));
+    }
+    return hash;
+}
+
+}  // namespace
 
 ProjectionRegistry::ProjectionRegistry(uint64_t salt, size_t capacity)
     : salt_(salt), capacity_(capacity == 0 ? 1 : capacity) {}
 
+ProjectionRegistry::ProjectionRegistry(const RuntimeKey& key, size_t capacity)
+    : key_(&key), capacity_(capacity == 0 ? 1 : capacity) {}
+
 uint64_t ProjectionRegistry::tagFor(uint64_t salt, uint64_t id, std::string_view projection) {
-    // FNV-1a 64 over little-endian salt, little-endian id, then raw bytes.
     uint64_t hash = 0xcbf29ce484222325ULL;
-    auto mix = [&hash](uint64_t word) {
-        for (int i = 0; i < 8; ++i) {
-            hash ^= static_cast<uint8_t>((word >> (i * 8)) & 0xff);
-            hash *= 0x100000001b3ULL;
-        }
-    };
-    mix(salt);
-    mix(id);
-    for (char c : projection) {
-        hash ^= static_cast<uint8_t>(c);
-        hash *= 0x100000001b3ULL;
+    mixWord(hash, salt);
+    return finishTag(hash, id, projection);
+}
+
+uint64_t ProjectionRegistry::tagFor(uint64_t id, std::string_view projection) const {
+    if (!key_) {
+        return tagFor(salt_, id, projection);
     }
-    return hash;
+    uint64_t hash = 0xcbf29ce484222325ULL;
+    for (auto byte : key_->bytes()) {
+        mixByte(hash, byte);
+    }
+    return finishTag(hash, id, projection);
 }
 
 ProjectionToken ProjectionRegistry::issue(const std::string& display,
@@ -30,7 +55,7 @@ ProjectionToken ProjectionRegistry::issue(const std::string& display,
     std::lock_guard<std::mutex> lock(mutex_);
     ProjectionToken token;
     token.id = ++nextId_;  // 0 stays reserved: default tokens never admit.
-    token.tag = tagFor(salt_, token.id, projection);
+    token.tag = tagFor(token.id, projection);
     Partition& partition = partitions_[display];
     partition.entries.push_back(Entry{token.id, token.tag, binding});
     while (partition.entries.size() > capacity_) {
@@ -65,7 +90,7 @@ ProjectionRegistry::Admit ProjectionRegistry::admit(ProjectionToken token,
     if (entry == nullptr) {
         return Admit::Unsigned;
     }
-    if (token.tag != entry->tag || entry->tag != tagFor(salt_, token.id, projection)) {
+    if (token.tag != entry->tag || entry->tag != tagFor(token.id, projection)) {
         return Admit::Tampered;
     }
     return Admit::Allow;
@@ -89,7 +114,7 @@ ProjectionRegistry::Admit ProjectionRegistry::admitBound(ProjectionToken token,
     if (entry == nullptr) {
         return Admit::Unsigned;
     }
-    if (token.tag != entry->tag || entry->tag != tagFor(salt_, token.id, projection)) {
+    if (token.tag != entry->tag || entry->tag != tagFor(token.id, projection)) {
         return Admit::Tampered;
     }
     if (!entry->binding || token.id < partition->maxIssuedId ||

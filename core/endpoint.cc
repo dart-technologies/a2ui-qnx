@@ -341,11 +341,36 @@ ActionClass classifyWithOverlay(const EndpointContext& ctx,
     return ctx.actionOverlay->resolve(action.value_or(""), declared);
 }
 
-Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ctx) {
+bool touchRestricted(const DriveSnapshot& snapshot) {
+    return !snapshot.trustworthy || snapshot.mask != kBaseline;
+}
+
+bool isTouchTarget(const Component& node) {
+    // DICE next detail is identified by its catalog ID, not by its text.
+    if (node.isInteractive() || (node.id() && *node.id() == "route-next")) {
+        return true;
+    }
+    switch (node.type()) {
+        case ComponentType::Button:
+        case ComponentType::TextField:
+        case ComponentType::CheckBox:
+        case ComponentType::ChoicePicker:
+        case ComponentType::Slider:
+        case ComponentType::DateTimeInput:
+        case ComponentType::Tabs:
+            return true;
+        default:
+            return false;
+    }
+}
+
+Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ctx,
+                          bool trustedVoice = false) {
     ActionClass cls = classifyWithOverlay(ctx, request.invokeAction, std::nullopt);
-    Decision decision = request.snapshot.trustworthy
+    Decision decision = request.snapshot.trustworthy &&
+                                (trustedVoice || !touchRestricted(request.snapshot))
                             ? decideAction(cls, request.snapshot.mask, true)
-                            : decideAction(cls, kFullyRestricted, true);
+                            : Decision::Refuse;
     std::string clsStr = className(cls);
     std::string decStr = decisionName(decision);
     Json response = Json::object();
@@ -358,11 +383,13 @@ Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ct
     response["decision"] = decStr;
     if (ctx.registry != nullptr && decision != Decision::Refuse) {
         std::optional<ProjectionRegistry::Binding> binding;
-        if (effectiveBindAdmit(ctx) && request.stateRevision) {
+        if (request.stateRevision) {
             binding = ProjectionRegistry::Binding{*request.stateRevision, steadyNs()};
         }
+        const auto executor = trustedVoice ? ProjectionRegistry::ActionExecutor::TrustedVoice
+                                           : ProjectionRegistry::ActionExecutor::Guest;
         ActionToken tok = ctx.registry->issueAction(request.snapshot.display, request.invokeAction,
-                                                    clsStr, decStr, binding);
+                                                    clsStr, decStr, binding, executor);
         if (tok.id == 0) {
             throw ProtocolException(ProtocolCategory::Integrity, "could not issue action token");
         }
@@ -374,22 +401,19 @@ Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ct
     return response;
 }
 
-Json processExecuteRequest(const DriveRequest& request, const EndpointContext& ctx) {
+Json processExecuteRequest(const DriveRequest& request, const EndpointContext& ctx,
+                           ProjectionRegistry::ActionExecutor executor) {
     ProjectionRegistry::ActionAuth auth = ProjectionRegistry::ActionAuth::Unsigned;
     if (ctx.registry != nullptr) {
-        if (effectiveBindAdmit(ctx)) {
-            int64_t nowNs = steadyNs();
-            ResolvedSignals current =
-                ctx.signals == nullptr
-                    ? ResolvedSignals::neverDelivered()
-                    : ctx.signals->resolve(request.snapshot.display, nowNs, ctx.allowDemoSignals);
-            auth = ctx.registry->consumeAction(request.actionToken, request.snapshot.display,
-                                               request.invokeAction,
-                                               ProjectionRegistry::Binding{current.revision, nowNs});
-        } else {
-            auth = ctx.registry->consumeAction(request.actionToken, request.snapshot.display,
-                                               request.invokeAction, std::nullopt);
-        }
+        int64_t nowNs = steadyNs();
+        ResolvedSignals current =
+            ctx.signals == nullptr
+                ? ResolvedSignals::neverDelivered()
+                : ctx.signals->resolve(request.snapshot.display, nowNs, ctx.allowDemoSignals);
+        auth = ctx.registry->consumeAction(request.actionToken, request.snapshot.display,
+                                           request.invokeAction,
+                                           ProjectionRegistry::Binding{current.revision, nowNs},
+                                           /*confirmed=*/false, executor);
     }
     Json response = Json::object();
     response["execute"] = ProjectionRegistry::actionReason(auth);
@@ -510,6 +534,9 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
     }
     auto snapshotIt = wire.find("snapshot");
     if (snapshotIt != wire.end()) {
+        if (request.op == "invoke") {
+            throw ProtocolException(ProtocolCategory::Malformed, "invoke needs trusted vehicle state");
+        }
         // Guest-supplied vehicle state: demo loopback only. Production guests
         // send surfaces; the snapshot always resolves from the registry.
         if (!ctx.allowClientSnapshot) {
@@ -582,7 +609,7 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         return processInvokeRequest(request, ctx);
     }
     if (request.op == "execute") {
-        return processExecuteRequest(request, ctx);
+        return processExecuteRequest(request, ctx, ProjectionRegistry::ActionExecutor::Guest);
     }
     if (request.op == "admit") {
         // No registry (bare transaction) admits nothing: fail-closed.
@@ -642,7 +669,9 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         allowed = failClosedComponents();
         limits = ValueLimits::failClosed();
     }
-    std::optional<Component> pruned = pruneTree(projected, allowed);
+    std::optional<Component> pruned = touchRestricted(request.snapshot)
+        ? pruneTree(projected, allowed, isTouchTarget)
+        : pruneTree(projected, allowed);
     std::optional<Component> finalTree;
     if (pruned.has_value()) {
         finalTree = applyLimits(*pruned, limits);
@@ -717,10 +746,12 @@ std::string driveTransaction(const std::string& requestText) {
     return driveTransaction(requestText, EndpointContext());
 }
 
-std::string driveTransaction(const std::string& requestText, const EndpointContext& ctx) {
+namespace {
+
+template <typename Process>
+std::string transactionReply(Process&& process) {
     try {
-        Json wire = BoundedJsonParser::parse(requestText);
-        return renderJson(processDriveRequest(driveRequestFromJson(wire, ctx), ctx));
+        return renderJson(process());
     } catch (const ProtocolException& e) {
         Json error = Json::object();
         error["error"] = {{"category", categoryName(e.category())}, {"message", e.what()}};
@@ -736,6 +767,41 @@ std::string driveTransaction(const std::string& requestText, const EndpointConte
                           {"message", std::string("internal error: ") + e.what()}};
         return renderJson(error);
     }
+}
+
+}  // namespace
+
+std::string driveTransaction(const std::string& requestText, const EndpointContext& ctx) {
+    return transactionReply([&] {
+        Json wire = BoundedJsonParser::parse(requestText);
+        return processDriveRequest(driveRequestFromJson(wire, ctx), ctx);
+    });
+}
+
+bool isTrustedVoiceSignal(const Json& signal) {
+    if (!signal.is_object() || !signal.contains("op")) {
+        return false;
+    }
+    return signal["op"] == "voice-invoke" || signal["op"] == "voice-execute";
+}
+
+std::string trustedVoiceTransaction(const Json& signal, const EndpointContext& ctx) {
+    return transactionReply([&] {
+        if (signal.is_object() && signal.contains("op") && signal["op"] == "voice-execute") {
+            return processExecuteRequest(parseExecuteRequest(signal, DriveRequest{}), ctx,
+                                         ProjectionRegistry::ActionExecutor::TrustedVoice);
+        }
+        if (!signal.is_object() || signal.size() != 3 || !signal.contains("op") ||
+            signal["op"] != "voice-invoke" ||
+            !signal.contains("display") || !signal["display"].is_string() ||
+            !signal.contains("action") || !signal["action"].is_string()) {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "voice-invoke requires op, display and action only");
+        }
+        Json wire = signal;
+        wire["op"] = "invoke";
+        return processInvokeRequest(driveRequestFromJson(wire, ctx), ctx, true);
+    });
 }
 
 }  // namespace a2ui

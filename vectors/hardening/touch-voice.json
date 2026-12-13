@@ -1,0 +1,29 @@
+{
+  "drive": {
+    "op": "drive",
+    "surfaceId": "touch-voice",
+    "version": "1.0",
+    "display": "driver",
+    "root": "root",
+    "components": [
+      {"id": "root", "component": "Column", "children": ["route-hero", "route-next", "button", "action-text"]},
+      {"id": "route-hero", "component": "Text", "title": "Route overview"},
+      {"id": "route-next", "component": "Text", "title": "Next step"},
+      {"id": "button", "component": "Button", "action": "open"},
+      {"id": "action-text", "component": "Text", "action": "select"}
+    ]
+  },
+  "parkedChildren": ["route-hero", "route-next", "button", "action-text"],
+  "movingChildren": ["route-hero"],
+  "movingRemoved": [
+    {"id": "action-text", "type": "Text"},
+    {"id": "button", "type": "Button"},
+    {"id": "route-next", "type": "Text"}
+  ],
+  "execution": {
+    "guest": "wrong-executor",
+    "trusted": "allow",
+    "replay": "duplicate-action",
+    "afterPark": "superseded-state"
+  }
+}

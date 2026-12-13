@@ -12,6 +12,7 @@
 #include <sys/resmgr.h>
 
 #include <chrono>
+#include <map>
 #include <string>
 #include <utility>
 
@@ -30,6 +31,7 @@ const a2ui::EndpointContext* g_ctx = nullptr;
 a2ui::SignalRegistry* g_registry = nullptr;
 VerdictLog* g_log = nullptr;
 std::string g_lastSignal;
+std::map<void*, std::string> g_voiceReplies;
 #ifdef A2UI_SECPOL
 RequestPermission proposalPermission;
 RequestPermission signalPermission;
@@ -219,6 +221,7 @@ int ioSignalWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
     }
     // One write is one complete update (no accumulation: concatenating two
     // readings would merge them into garbage).
+    g_voiceReplies.erase(ocb);
     std::string text(nbytes, '\0');
     if (nbytes > 0) {
         const int received = resmgr_msgread(ctp, text.data(), static_cast<int>(nbytes), sizeof(msg->i));
@@ -231,6 +234,15 @@ int ioSignalWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
         wire = a2ui::BoundedJsonParser::parse(text);
     } catch (const std::exception&) {
         return EINVAL;
+    }
+    if (a2ui::isTrustedVoiceSignal(wire)) {
+        if (g_voiceReplies.size() >= a2ui::kMaxPendingTransactions) {
+            return EAGAIN;
+        }
+        g_voiceReplies.emplace(ocb, a2ui::trustedVoiceTransaction(wire, *g_ctx));
+        o->offset = 0;
+        MsgReply(ctp->rcvid, static_cast<int>(nbytes), nullptr, 0);
+        return _RESMGR_NOREPLY;
     }
     std::string display;
     int mask = 0, maxString = 0, maxItems = 0, maxDepth = 0;
@@ -261,14 +273,20 @@ int ioSignalRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
     }
     std::size_t nbytes = msg->i.nbytes;
     std::size_t offset = static_cast<std::size_t>(o->offset);
-    std::size_t available =
-        offset < g_lastSignal.size() ? g_lastSignal.size() - offset : 0;
+    const auto voice = g_voiceReplies.find(ocb);
+    const std::string& reply = voice == g_voiceReplies.end() ? g_lastSignal : voice->second;
+    std::size_t available = offset < reply.size() ? reply.size() - offset : 0;
     std::size_t count = std::min(nbytes, available);
     MsgReply(ctp->rcvid, static_cast<int>(count),
-             count == 0 ? nullptr : g_lastSignal.data() + offset, count);
+             count == 0 ? nullptr : reply.data() + offset, count);
     o->offset += static_cast<off_t>(count);
     o->attr->nbytes = static_cast<off_t>(g_lastSignal.size());
     return _RESMGR_NOREPLY;
+}
+
+int closeSignalOcb(resmgr_context_t* ctp, void* reserved, RESMGR_OCB_T* ocb) {
+    g_voiceReplies.erase(ocb);
+    return iofunc_close_ocb_default(ctp, reserved, reinterpret_cast<iofunc_ocb_t*>(ocb));
 }
 
 }  // namespace
@@ -329,6 +347,7 @@ int runResmgrFrontend(const a2ui::EndpointContext& ctx, const std::string& signa
 #endif
     signalIoFuncs.read = ioSignalRead;
     signalIoFuncs.write = ioSignalWrite;
+    signalIoFuncs.close_ocb = closeSignalOcb;
     int signalId = attachDevice(dpp, signalPath.c_str(), &signalConnectFuncs, &signalIoFuncs,
                                 &signalAttr);
     if (signalId == -1) {

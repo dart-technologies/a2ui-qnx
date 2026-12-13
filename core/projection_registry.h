@@ -122,21 +122,26 @@ class ProjectionRegistry {
         Superseded,
         Duplicate,
         ConfirmationRequired,
+        WrongExecutor,
     };
+    enum class ActionExecutor { Guest, TrustedVoice };
 
     // Returns id 0 if the display exceeds the execute wire string limit.
     ActionToken issueAction(const std::string& display, std::string_view action,
                             std::string_view actionClass, std::string_view decision,
-                            std::optional<Binding> binding = std::nullopt);
+                            std::optional<Binding> binding = std::nullopt,
+                            ActionExecutor executor = ActionExecutor::Guest);
 
     // Verify and consume a single-use action token. `confirmed` must be supplied
     // only by a trusted confirmer path with confirmation evidence; untrusted
     // guest `execute` requests always pass false, so `CONFIRM` actions return
-    // ConfirmationRequired rather than Allow.
+    // ConfirmationRequired rather than Allow. The executor comes from the
+    // transport, not the request, and must match the token's issuance path.
     ActionAuth consumeAction(const ActionToken& token, std::string_view display,
                              std::string_view action,
                              std::optional<Binding> current = std::nullopt,
-                             bool confirmed = false);
+                             bool confirmed = false,
+                             ActionExecutor executor = ActionExecutor::Guest);
 
     // Current number of live action entries across all displays (bounded by global cap).
     size_t actionEntryCount() const;
@@ -178,6 +183,7 @@ class ProjectionRegistry {
         ActionNonce nonce{};
         AdmissionTag tag{};
         std::optional<Binding> binding;
+        ActionExecutor executor = ActionExecutor::Guest;
         bool consumed = false;
     };
 

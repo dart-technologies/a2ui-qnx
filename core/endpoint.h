@@ -33,7 +33,8 @@
 // {"op": "execute", "display": "...", "action": "...",
 //  "actionToken": {"v": 2, "id": "<u64>", "nonce": "<32-hex>", "tag": "<64-hex>"}}
 // Execute response:
-// {"execute": "allow"|"unsigned-action"|"action-tampered"|"duplicate-action"|"superseded-state"}.
+// {"execute": "allow"|"unsigned-action"|"action-tampered"|"duplicate-action"|"superseded-state"
+//             |"confirmation-required"|"wrong-executor"}.
 // Ids ride as decimal strings (bounded parser caps wire ints at int32);
 // tags and nonces ride as lowercase hex strings.
 // Failures throw ProtocolException; seams render them as
@@ -134,5 +135,9 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
 // Never throws.
 std::string driveTransaction(const std::string& requestText);
 std::string driveTransaction(const std::string& requestText, const EndpointContext& ctx);
+
+// Privileged signal intake only. Never dispatch these ops on a guest transport.
+bool isTrustedVoiceSignal(const Json& signal);
+std::string trustedVoiceTransaction(const Json& signal, const EndpointContext& ctx);
 
 }  // namespace a2ui

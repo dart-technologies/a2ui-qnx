@@ -30,8 +30,8 @@ int64_t steadyNs() {
 
 }  // namespace
 
-std::string handleSignalDatagram(SignalRegistry* registry, const std::string& text) {
-    if (registry == nullptr) {
+std::string handleSignalDatagram(const EndpointContext& ctx, const std::string& text) {
+    if (ctx.signals == nullptr) {
         return "error: no registry\n";
     }
     if (text.size() > kMaxSignalBytes) {
@@ -43,6 +43,9 @@ std::string handleSignalDatagram(SignalRegistry* registry, const std::string& te
     } catch (const std::exception&) {
         return "error: malformed JSON\n";
     }
+    if (isTrustedVoiceSignal(wire)) {
+        return trustedVoiceTransaction(wire, ctx);
+    }
     std::string display;
     int mask = 0, maxString = 0, maxItems = 0, maxDepth = 0;
     int64_t staleNs = 0;
@@ -51,11 +54,11 @@ std::string handleSignalDatagram(SignalRegistry* registry, const std::string& te
                            staleNs)) {
         return "error: malformed update\n";
     }
-    registry->update(display, mask, source, maxString, maxItems, maxDepth, steadyNs(), staleNs);
+    ctx.signals->update(display, mask, source, maxString, maxItems, maxDepth, steadyNs(), staleNs);
     return "ok\n";
 }
 
-int runSignalIntake(SignalRegistry* registry, const std::string& socketPath,
+int runSignalIntake(EndpointContext ctx, const std::string& socketPath,
                     std::promise<bool> ready) {
     auto setReady = [&ready](bool ok) {
         try {
@@ -63,7 +66,7 @@ int runSignalIntake(SignalRegistry* registry, const std::string& socketPath,
         } catch (const std::future_error&) {  // NOLINT: double-set is benign
         }
     };
-    if (registry == nullptr) {
+    if (ctx.signals == nullptr) {
         fprintf(stderr, "a2uid: signal intake needs a registry\n");
         setReady(false);
         return 1;
@@ -118,7 +121,7 @@ int runSignalIntake(SignalRegistry* registry, const std::string& socketPath,
             return 1;
         }
         std::string ack =
-            handleSignalDatagram(registry, std::string(buf.data(), static_cast<std::size_t>(count)));
+            handleSignalDatagram(ctx, std::string(buf.data(), static_cast<std::size_t>(count)));
         sendto(fd, ack.data(), ack.size(), MSG_DONTWAIT, reinterpret_cast<sockaddr*>(&peer),
                peerLen);
     }

@@ -34,8 +34,8 @@ std::string channel(const std::string& payload) {
     return reply.substr(0, reply.find('\0'));
 }
 
-std::string device(const std::string& payload, bool signal) {
-    int fd = open(signal ? "/dev/a2ui_signals" : "/dev/a2ui", signal ? O_WRONLY : O_RDWR);
+std::string device(const std::string& payload, bool signal, bool readReply) {
+    int fd = open(signal ? "/dev/a2ui_signals" : "/dev/a2ui", readReply ? O_RDWR : O_WRONLY);
     check(fd >= 0, "open");
     try {
         ssize_t written = write(fd, payload.data(), payload.size());
@@ -44,7 +44,7 @@ std::string device(const std::string& payload, bool signal) {
             throw std::runtime_error("short device write");
         }
         std::string reply;
-        if (!signal) {
+        if (readReply) {
             char chunk[4096];
             for (;;) {
                 ssize_t count = read(fd, chunk, sizeof(chunk));
@@ -59,7 +59,7 @@ std::string device(const std::string& payload, bool signal) {
             }
         }
         close(fd);
-        return signal ? "ok\n" : reply;
+        return readReply ? reply : "ok\n";
     } catch (...) {
         close(fd);
         throw;
@@ -80,7 +80,10 @@ void run() {
         if (seam != "channel" && seam != "resmgr") {
             throw std::runtime_error("unknown QNX seam");
         }
-        const auto reply = signal || seam == "resmgr" ? device(payload, signal) : channel(payload);
+        const auto op = signal ? a2ui::Json::parse(payload).value("op", "") : "";
+        const bool readReply = !signal || op == "voice-invoke" || op == "voice-execute";
+        const auto reply = signal || seam == "resmgr" ? device(payload, signal, readReply)
+                                                      : channel(payload);
         const a2ui::Json record = {
             {"case", command.at("case")}, {"seam", seam}, {"reply", reply}};
         std::cout << "EQUIV_RECORD " << record.dump() << std::endl;

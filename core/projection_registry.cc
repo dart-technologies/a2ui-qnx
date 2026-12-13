@@ -352,7 +352,8 @@ const char* ProjectionRegistry::reason(Admit admit) {
 ActionToken ProjectionRegistry::issueAction(const std::string& display, std::string_view action,
                                             std::string_view actionClass,
                                             std::string_view decision,
-                                            std::optional<Binding> binding) {
+                                            std::optional<Binding> binding,
+                                            ActionExecutor executor) {
     if (display.size() > kMaxDisplayBytes) {
         return {};
     }
@@ -368,7 +369,7 @@ ActionToken ProjectionRegistry::issueAction(const std::string& display, std::str
     }
     actionEntries_.push_back(ActionEntry{id, display, std::string(action),
                                          std::string(actionClass), std::string(decision), nonce,
-                                         tag, binding, false});
+                                         tag, binding, executor, false});
     auto it = std::prev(actionEntries_.end());
     actionIndex_[id] = it;
     return ActionToken{kTokenVersion, id, nonce, tag};
@@ -376,7 +377,7 @@ ActionToken ProjectionRegistry::issueAction(const std::string& display, std::str
 
 ProjectionRegistry::ActionAuth ProjectionRegistry::consumeAction(
     const ActionToken& token, std::string_view display, std::string_view action,
-    std::optional<Binding> current, bool confirmed) {
+    std::optional<Binding> current, bool confirmed, ActionExecutor executor) {
     if (token.id == 0) {
         return ActionAuth::Unsigned;
     }
@@ -403,6 +404,9 @@ ProjectionRegistry::ActionAuth ProjectionRegistry::consumeAction(
             current->timeNs - entry.binding->timeNs >= kBoundTokenLifetimeNs) {
             return ActionAuth::Superseded;
         }
+    }
+    if (entry.executor != executor) {
+        return ActionAuth::WrongExecutor;
     }
     if (entry.consumed) {
         return ActionAuth::Duplicate;
@@ -433,6 +437,8 @@ const char* ProjectionRegistry::actionReason(ActionAuth auth) {
             return "duplicate-action";
         case ActionAuth::ConfirmationRequired:
             return "confirmation-required";
+        case ActionAuth::WrongExecutor:
+            return "wrong-executor";
     }
     return "unsigned-action";
 }

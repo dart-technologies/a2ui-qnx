@@ -11,22 +11,19 @@
 #include <future>
 #include <string>
 
-#include "signal_registry.h"
+#include "endpoint.h"
 
 namespace a2ui {
 namespace ports {
 
-// Serves forever, posting into registry. Signals readiness through ready
+// Serves state updates and trusted voice transactions. Signals readiness through ready
 // (false = bind failed, so callers fail fast instead of running half-dead);
 // never blocks on it. Returns only on fatal error.
-int runSignalIntake(SignalRegistry* registry, const std::string& socketPath,
+int runSignalIntake(EndpointContext ctx, const std::string& socketPath,
                     std::promise<bool> ready = std::promise<bool>());
 
-// Handles one datagram's bytes: validates, posts, returns the ack. Pure
-// except for the registry write, so unit tests cover every ack shape without
-// sockets (oversize datagrams are unsendable on some OSes, e.g. macOS caps
-// UDS datagrams at 2048 B, below the 4 KiB intake cap).
-std::string handleSignalDatagram(SignalRegistry* registry, const std::string& text);
+// Handles one datagram and returns its acknowledgment or voice verdict.
+std::string handleSignalDatagram(const EndpointContext& ctx, const std::string& text);
 
 }  // namespace ports
 }  // namespace a2ui

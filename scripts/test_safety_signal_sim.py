@@ -111,6 +111,7 @@ def assert_phase(name, reply, mask, trusted, setup_present, decision):
     check(f"{name}-removed", ("setup" in removed) is (not setup_present), str(removed))
     check(f"{name}-apply", reply.get("decisions", {}).get("apply") == decision,
           json.dumps(reply.get("decisions")))
+    check(f"{name}-apply-projected", ("apply" in ids) is (decision is not None), str(ids))
 
 
 def run_timeline(daemon, tmp):
@@ -129,7 +130,7 @@ def run_timeline(daemon, tmp):
         guest = Guest(port)
 
         before = guest.drive()
-        assert_phase("unset", before, 0x1FF, False, False, "REFUSE")
+        assert_phase("unset", before, 0x1FF, False, False, None)
 
         sim = Sim(sig_sock, "park,drive,park,silence")
         event = sim.advance()
@@ -147,7 +148,7 @@ def run_timeline(daemon, tmp):
         # Before any new issue: the parked pair cannot first admit at speed.
         check("drive-old-park-token", guest.admit(park_pair) == "superseded-state")
         driving = guest.drive()
-        assert_phase("drive", driving, 511, True, False, "REFUSE")
+        assert_phase("drive", driving, 511, True, False, None)
         drive_pair = driving["_pair"]
         check("drive-admit-fresh", guest.admit(drive_pair) == "allow")
         check("drive-invoke", guest.client.invoke(ACTION).get("decision") == "REFUSE")
@@ -174,7 +175,7 @@ def run_timeline(daemon, tmp):
         check("lost-old-park-token", guest.admit(live_pair) == "superseded-state")
         check("lost-invoke", guest.client.invoke(ACTION).get("decision") == "REFUSE")
         lost = guest.drive()
-        assert_phase("heartbeat-lost", lost, 0x1FF, False, False, "REFUSE")
+        assert_phase("heartbeat-lost", lost, 0x1FF, False, False, None)
         check("heartbeat-lost-source", lost.get("source") == "never-delivered",
               str(lost.get("source")))
 
@@ -190,7 +191,7 @@ def run_timeline(daemon, tmp):
             reply = guest.client.transact(request)
             check(f"{name}-refused", "error" in reply, json.dumps(reply))
         after = guest.drive()
-        assert_phase("still-lost", after, 0x1FF, False, False, "REFUSE")
+        assert_phase("still-lost", after, 0x1FF, False, False, None)
         guest.client.close()
 
         events = sim.finish()
@@ -316,14 +317,17 @@ def main():
     daemon = os.environ.get("A2UI_DAEMON") or os.path.join(ROOT, "build", "ports",
                                                            "a2uid-linux")
     tmp = f"/tmp/a2ui-sim-{os.getpid()}"
+    fixtures = ["touch-voice"]
     if os.environ.get("A2UI_DEMO_TCP", "1") == "1":
         run_timeline(daemon, tmp)
         run_dice(daemon, tmp)
-        chapters = subprocess.run(
+        fixtures.extend(("dice-chapters", "winter-commute"))
+    for fixture in fixtures:
+        replay = subprocess.run(
             [sys.executable, os.path.join(HERE, "botopia-qnx-equiv.py"), "--fixture",
-             "dice-chapters", "--linux-bin", daemon, "--linux-only", "--out", os.devnull],
+             fixture, "--linux-bin", daemon, "--linux-only", "--out", os.devnull],
             timeout=20, check=False)
-        check("dice-chapters", chapters.returncode == 0)
+        check(fixture, replay.returncode == 0)
     run_timed(daemon, tmp)
     print(f"{len(FAILURES)} failures" if FAILURES else "ALL PASS")
     return 1 if FAILURES else 0

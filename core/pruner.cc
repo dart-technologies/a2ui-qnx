@@ -81,14 +81,15 @@ std::optional<Component> limitTree(const Component& component, const ValueLimits
 
 }  // namespace
 
-std::optional<Component> pruneTree(const Component& component, const ComponentSet& allowed) {
-    if (!allowed.test(indexOf(component.type()))) {
+std::optional<Component> pruneTree(const Component& component, const ComponentSet& allowed,
+                                   const std::function<bool(const Component&)>& reject) {
+    if (!allowed.test(indexOf(component.type())) || (reject && reject(component))) {
         return std::nullopt;
     }
     Component::Builder builder(component.type());
     builder.copyPropertiesFrom(component);
     for (const Component& child : component.children()) {
-        std::optional<Component> prunedChild = pruneTree(child, allowed);
+        std::optional<Component> prunedChild = pruneTree(child, allowed, reject);
         if (prunedChild.has_value()) {
             builder.addChild(std::move(*prunedChild));
         }

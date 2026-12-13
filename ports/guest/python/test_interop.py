@@ -510,7 +510,8 @@ def main():
             old_boot = before["token"], extract_verbatim_projection(raw_before)
             check("never-delivered",
                   before["source"] == "never-delivered"
-                  and before["decisions"]["store"] == "REFUSE", json.dumps(before))
+                  and before["decisions"] == {}
+                  and before["projection"]["children"] == [], json.dumps(before))
             ack = post_signal(sig_sock, {"display": "driver", "mask": 0,
                                          "source": "delivered"})
             check("signal-ack", ack == "ok\n", repr(ack))
@@ -520,9 +521,10 @@ def main():
                   and parked["decisions"]["store"] == "CONFIRM", json.dumps(parked))
             post_signal(sig_sock, {"display": "driver", "mask": 511, "source": "delivered"})
             driving = client.drive(drive_vector())
-            check("driving-refuse",
+            check("driving-strips-button",
                   (driving["mask"], driving["source"]) == (511, "delivered")
-                  and driving["decisions"]["store"] == "REFUSE", json.dumps(driving))
+                  and driving["decisions"] == {}
+                  and driving["projection"]["children"] == [], json.dumps(driving))
             evil = dict(drive_vector())
             evil["snapshot"] = {"mask": 0, "trustworthy": True}
             refused = client.drive(evil)
@@ -549,7 +551,8 @@ def main():
                   and asked.get("mask") == 511, json.dumps(asked))
         with connect() as tcp:
             ping = tcp.drive(drive_vector())
-            check("tcp-drive", ping["decisions"]["store"] == "REFUSE"
+            check("tcp-drive", ping["decisions"] == {}
+                  and ping["projection"]["children"] == []
                   and "token" in ping, json.dumps(ping)[:120])
             check_tcp_binding(tcp, sig_sock)
         if demo_tcp:

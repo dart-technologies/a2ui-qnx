@@ -1,6 +1,6 @@
 """Projection-registry growth from guest-chosen display strings (risk R-06).
 
-Starts a local a2uid-linux on private /tmp sockets with no signal producer,
+Starts a local a2uid-linux on sockets in a private 0700 directory with no signal producer,
 sends N drives that each name a distinct ~2 KiB display, and reports daemon
 RSS before and after. Linux only (reads /proc).
 
@@ -9,8 +9,10 @@ Usage: A2UI_DAEMON=build/ports/a2uid-linux python3 registry_growth_probe.py 3000
 
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,7 +31,8 @@ def rss_kib(pid):
 
 def main():
     drives = int(sys.argv[1]) if len(sys.argv) > 1 else 30000
-    sock = f"/tmp/a2ui-growth-{os.getpid()}.sock"
+    rundir = tempfile.mkdtemp(prefix="a2ui-growth-")  # 0700, owned by us
+    sock = os.path.join(rundir, "drive.sock")
     daemon = os.environ.get("A2UI_DAEMON", "build/ports/a2uid-linux")
     proc = subprocess.Popen(
         [daemon, "--socket", sock, "--signal-dev", sock + ".sig"],
@@ -69,6 +72,8 @@ def main():
         print(json.dumps(result))
     finally:
         proc.kill()
+        proc.wait()
+        shutil.rmtree(rundir, ignore_errors=True)
     return 0
 
 

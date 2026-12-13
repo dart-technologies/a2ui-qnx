@@ -8,9 +8,11 @@ failure exits nonzero with the reason on stdout.
 """
 import json
 import os
+import socket
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -73,6 +75,58 @@ def expect_reply(name, response, key, expected):
     check(name, response.get(key) == expected, json.dumps(response))
 
 
+def check_transport():
+    token = {"v": "transport-only", "tag": "ASNFZ4mrze8BI0VniavN7w==",
+             "extension": {"enabled": True}}
+    projection = '{ "title":"Hiver ❄" }'
+    exact_request = {"pad": "x" * (64 * 1024 - len(json.dumps({"pad": ""})))}
+    body = json.dumps(exact_request).encode()
+    exact_reply = b"{}" + b" " * (256 * 1024 - 2)
+
+    def serve(peer):
+        with peer, peer.makefile("rb") as stream:
+            def request():
+                return stream.read(decode_length(stream.read(4)))
+
+            def reply(payload):
+                peer.sendall(len(payload).to_bytes(4, "big") + payload)
+
+            expect_reply("mock-drive", json.loads(request()), "op", "drive")
+            reply((json.dumps({"token": token})[:-1] + ', "projection":'
+                   + projection + "}").encode())
+            check("mock-admit-opaque", json.loads(request()) == {
+                "op": "admit", "token": token, "projection": projection,
+            })
+            reply(b'{"admit":"allow"}')
+            check("request-at-cap", request() == body and len(body) == 64 * 1024)
+            reply(exact_reply)
+            expect_reply("mock-oversize-reply-request", json.loads(request()),
+                         "op", "drive")
+            peer.sendall((256 * 1024 + 1).to_bytes(4, "big"))
+            check("no-oversize-local-request", stream.read(1) == b"")
+
+    guest, peer = socket.socketpair()
+    guest.settimeout(5)
+    peer.settimeout(5)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        server = pool.submit(serve, peer)
+        with DriveClient(guest) as client:
+            pair = issue(client, {"op": "drive"})
+            expect_reply("opaque-admit-allow", client.admit(*pair), "admit", "allow")
+            try:
+                client.transact_raw({"pad": exact_request["pad"] + "x"})
+                check("oversize-local-request", False)
+            except ValueError:
+                check("oversize-local-request", True)
+            check("reply-at-cap", client.transact_raw(exact_request) == exact_reply)
+            try:
+                client.drive({"op": "drive"})
+                check("oversize-reply", False)
+            except ConnectionError as error:
+                check("oversize-reply", "exceeds" in str(error), str(error))
+        server.result()
+
+
 def check_tcp_hardening(client, sig_sock):
     def post(mask=0, source="delivered", **limits):
         ack = post_signal(sig_sock, {"display": "driver", "mask": mask,
@@ -99,7 +153,7 @@ def check_tcp_hardening(client, sig_sock):
     admit("driver-after-passenger", parked)
     token, projection = parked
     admit("wrong-id", (dict(token, id="4242"), projection), "unsigned-projection")
-    admit("wrong-tag", (dict(token, tag=str(int(token["tag"]) ^ 1)), projection),
+    admit("wrong-tag", (dict(token, tag="1" if token["tag"] == "0" else "0"), projection),
           "projection-tampered")
     admit("changed-byte", (token, projection[:-1] + " "), "projection-tampered")
 
@@ -150,6 +204,7 @@ def wait_for_daemon(proc, drive_sock):
 
 
 def main():
+    check_transport()
     daemon = os.environ.get("A2UI_DAEMON") or os.path.join(HERE, "..", "..", "..",
                                                             "ports", "a2uid-linux")
     # Unit: framing codec matches the C++ contract exactly.
@@ -223,7 +278,7 @@ def main():
             check("verbatim-extract", bool(projection))
             admitted = client.admit(token, projection)
             check("admit-allow", admitted.get("admit") == "allow", json.dumps(admitted))
-            forged = client.admit({"id": "4242", "tag": token["tag"]}, projection)
+            forged = client.admit(dict(token, id="4242"), projection)
             check("admit-forged", forged.get("admit") == "unsigned-projection",
                   json.dumps(forged))
             asked = client.invoke("purchase")

@@ -38,6 +38,7 @@ class QA2uiClient : public QObject {
     explicit QA2uiClient(QIODevice* device, int timeoutMs);
     bool readExact(char* out, qint64 len);
 
+    static constexpr int kRequestCapBytes = 64 * 1024;
     static constexpr int kReplyCapBytes = 256 * 1024;
     QIODevice* device_;
     int timeoutMs_;

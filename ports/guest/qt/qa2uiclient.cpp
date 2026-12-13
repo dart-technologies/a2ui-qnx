@@ -62,6 +62,9 @@ bool QA2uiClient::readExact(char* out, qint64 len) {
 
 QByteArray QA2uiClient::transactRaw(const QJsonObject& request) {
     QByteArray body = QJsonDocument(request).toJson(QJsonDocument::Compact);
+    if (body.size() > kRequestCapBytes) {
+        return {};
+    }
     QByteArray frame;
     quint32 len = static_cast<quint32>(body.size());
     frame.append(static_cast<char>((len >> 24) & 0xff));

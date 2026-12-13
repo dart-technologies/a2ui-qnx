@@ -1,0 +1,7 @@
+type hv_random_t;
+type hv_random_ch_t;
+type hv_unrelated_t;
+
+allow hv_random_t self:ability { public_channel io mem_phys mem_lock interrupt };
+allow_attach hv_random_t { /dev/random /dev/urandom } hv_random_ch_t;
+allow hv_unrelated_t self:channel connect;

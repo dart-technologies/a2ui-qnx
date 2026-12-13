@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+import os
+import sys
+
+items = sys.argv[1:]
+index = items.index("-serial")
+serial = items[index + 1]
+assert serial.startswith("unix:") and serial.endswith(",server,nowait")
+socket = serial[5:].removesuffix(",server,nowait")
+log = os.environ["HV_SERIAL_LOG"]
+items[index:index + 2] = [
+    "-chardev", f"socket,id=hv,path={socket},server=on,wait=off,logfile={log}",
+    "-serial", "chardev:hv",
+]
+items += ["-nic", "none", "-object", "rng-random,filename=/dev/urandom,id=rng0",
+          "-device", "virtio-rng-pci,rng=rng0"]
+os.execv("/usr/bin/qemu-system-x86_64", ["/usr/bin/qemu-system-x86_64", *items])

@@ -271,7 +271,7 @@ DriveRequest parseAdmitRequest(const Json& wire, DriveRequest request) {
     return request;
 }
 
-DriveRequest parseExecuteRequest(const Json& wire, DriveRequest request) {
+void parseExecuteRequest(const Json& wire, DriveRequest& request) {
     for (auto it = wire.begin(); it != wire.end(); ++it) {
         const std::string& key = it.key();
         if (key != "op" && key != "display" && key != "action" && key != "actionToken") {
@@ -297,7 +297,6 @@ DriveRequest parseExecuteRequest(const Json& wire, DriveRequest request) {
                                 "execute needs an actionToken object");
     }
     request.actionToken = parseActionTokenV2(*tokenIt);
-    return request;
 }
 
 // Renders a reply; the fallback is a static ASCII literal (never dumped),
@@ -454,7 +453,8 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
         return parseAdmitRequest(wire, request);
     }
     if (request.op == "execute") {
-        return parseExecuteRequest(wire, request);
+        parseExecuteRequest(wire, request);
+        return request;
     }
     if (wire.contains("token") || wire.contains("projection")) {
         throw ProtocolException(ProtocolCategory::Malformed,
@@ -788,7 +788,9 @@ bool isTrustedVoiceSignal(const Json& signal) {
 std::string trustedVoiceTransaction(const Json& signal, const EndpointContext& ctx) {
     return transactionReply([&] {
         if (signal.is_object() && signal.contains("op") && signal["op"] == "voice-execute") {
-            return processExecuteRequest(parseExecuteRequest(signal, DriveRequest{}), ctx,
+            DriveRequest request;
+            parseExecuteRequest(signal, request);
+            return processExecuteRequest(request, ctx,
                                          ProjectionRegistry::ActionExecutor::TrustedVoice);
         }
         if (!signal.is_object() || signal.size() != 3 || !signal.contains("op") ||

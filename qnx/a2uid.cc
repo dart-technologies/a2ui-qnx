@@ -18,8 +18,8 @@
 #include <unordered_map>
 
 #include "endpoint.h"
-#if defined(A2UI_SECPOL) && defined(A2UI_LEGACY_QNX_DEMO_SALT)
-#error "The secpol profile requires a trusted runtime key"
+#if defined(A2UI_LEGACY_QNX_DEMO_SALT) && (defined(A2UI_HARDENED_PROFILE) || defined(A2UI_SECPOL))
+#error "The hardened profile requires a trusted runtime key"
 #endif
 #ifdef A2UI_LEGACY_QNX_DEMO_SALT
 #include "monocypher.h"
@@ -207,7 +207,11 @@ int main(int argc, char** argv) {
                 return 2;
             }
             (displays ? projectionDisplays : maxTransactions) = static_cast<size_t>(value);
-#ifdef A2UI_LEGACY_QNX_DEMO_SALT
+#if defined(A2UI_HARDENED_PROFILE) || defined(A2UI_SECPOL)
+        } else if (strcmp(argv[i], "--salt") == 0) {
+            fprintf(stderr, "a2uid: hardened profile refuses %s\n", argv[i]);
+            return 2;
+#elif defined(A2UI_LEGACY_QNX_DEMO_SALT)
         } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
             saltHex = argv[++i];
 #endif

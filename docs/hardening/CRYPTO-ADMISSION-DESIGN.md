@@ -76,7 +76,7 @@ BLAKE2b-128(key = AdmissionKey, msg =
 - Enabled via `-DA2UI_HARDENED=ON` (CMake), `A2UI_HARDENED=1` (`qnx/Makefile.qnx`), or the combined QNX `a2uid-hardened` target (`-DA2UI_SECPOL -DA2UI_HARDENED_PROFILE=1`).
 - Under `A2UI_HARDENED_PROFILE`:
   - `EndpointContext::enforceAdmitBinding` defaults to `true`, and `effectiveBindAdmit()` unconditionally returns `true` (cannot be disabled at runtime).
-  - Production daemons (`a2uid-linux` and QNX `a2uid-hardened`) obtain their 256-bit key exclusively via `RuntimeKey::generate()` (`ports/trusted_random.cc`: Linux `getrandom`, macOS `getentropy`, QNX `/dev/random`), with no CLI key/salt flags.
+  - Hardened daemons obtain their 256-bit key exclusively via `RuntimeKey::generate()` (`ports/trusted_random.cc`: Linux `getrandom`, macOS `getentropy`, QNX `/dev/random`), with no CLI key override. Both QNX hardened builds refuse `--salt` during argument parsing and exclude legacy demo salt derivation.
 - Optional `"display"` field on `admit` lets a renderer assert the target display; cross-display substitution fails as `projection-tampered`.
 
 ## 6. Expiry, Restart, Eviction & Replay Semantics

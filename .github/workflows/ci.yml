@@ -28,6 +28,39 @@ jobs:
       - name: Run ctest
         run: ctest --test-dir build --output-on-failure
 
+  hardening:
+    name: Release binary hardening and SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build Release binaries
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+
+      - name: Check ELF hardening
+        shell: bash
+        run: |
+          mapfile -d '' binaries < <(find build/ports build/tests -type f -executable -print0 | sort -z)
+          python3 scripts/check-binary-hardening.py --strict "${binaries[@]}" | tee build/binary-hardening.md
+
+      - name: Generate CycloneDX SBOM
+        run: python3 scripts/generate-sbom.py --build-dir build --output build/a2ui-qnx-sbom.cdx.json
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-hardening-evidence
+          path: |
+            build/binary-hardening.md
+            build/a2ui-qnx-sbom.cdx.json
+          if-no-files-found: error
+
   sanitizers:
     name: ASan and UBSan unit tests
     runs-on: ubuntu-latest

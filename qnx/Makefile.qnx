@@ -11,6 +11,9 @@ QCC ?= qcc
 QFLAGS ?= -Vgcc_ntox86_64
 # gnu++17 (not strict c++17): the QNX binaries need POSIX-visible headers.
 CXXFLAGS ?= -O2 -Wall -Wextra -Werror -std=gnu++17
+HARDEN_CXXFLAGS ?= -fstack-protector-strong -fPIE -Wformat=2 -Wformat-security \
+	$(if $(filter-out -O0,$(lastword $(filter -O%,$(CXXFLAGS)))),-D_FORTIFY_SOURCE=2)
+HARDEN_LDFLAGS ?= -pie -Wl,-z,relro,-z,now -Wl,-z,noexecstack
 INCLUDES = -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party
 
 CORE_SRCS = \
@@ -67,30 +70,30 @@ libcore_qnx.a: $(CORE_OBJS) $(PORTS_OBJS)
 A2UID_SRCS = a2uid.cc channel_server.cc resmgr_frontend.cc
 
 a2uid: $(A2UID_SRCS) libcore_qnx.a
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -DA2UI_LEGACY_QNX_DEMO_SALT -o $@ $^
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) $(HARDEN_LDFLAGS) -DA2UI_LEGACY_QNX_DEMO_SALT -o $@ $^
 
 a2uid-hardened: $(A2UID_SRCS) libcore_qnx.a request_permission.h public_channel.h
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -UA2UI_LEGACY_QNX_DEMO_SALT -DA2UI_SECPOL \
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) $(HARDEN_LDFLAGS) -UA2UI_LEGACY_QNX_DEMO_SALT -DA2UI_SECPOL \
 	    -o $@ $(filter-out %.h,$^) -lsecpol
 
 secpol_probe: secpol_probe.cc public_channel.h request_permission.h
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $< -lsecpol
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) $(HARDEN_LDFLAGS) -o $@ $< -lsecpol
 
 a2ui-drive: drive.cc
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) $(HARDEN_LDFLAGS) -o $@ $^
 
 jitter_probe: jitter_probe.cc libcore_qnx.a
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) $(HARDEN_LDFLAGS) -o $@ $^
 
 fault_probe: fault_probe.cc
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) $(HARDEN_LDFLAGS) -o $@ $^
 
 botopia_equiv_probe: botopia_equiv_probe.cc
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) $(HARDEN_LDFLAGS) -o $@ $^
 
 # test_verdict_log needs the ports include for verdict_log.h (now in libcore).
 test_verdict_log: ../tests/test_verdict_log.cc libcore_qnx.a
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I. -I../tests -o $@ $^
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) -I. -I../tests $(HARDEN_LDFLAGS) -o $@ $^
 
 # Same test files as the host build, cross-compiled for QEMU.
 # (filter-out keeps the generic pattern from also matching test_verdict_log.)
@@ -100,13 +103,13 @@ tests: libcore_qnx.a $(TEST_BINS)
 # and linking it image-wide would make every test binary depend on
 # libsocket.so at load time. The UDS loopback tests are the only users.
 test_uds_drive test_signal_intake: %: ../tests/%.cc libcore_qnx.a
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I../tests -I../ports/linux -I../ports/adapters -o $@ $^ -lsocket
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) -I../tests -I../ports/linux -I../ports/adapters $(HARDEN_LDFLAGS) -o $@ $^ -lsocket
 
 $(filter-out test_verdict_log test_uds_drive test_signal_intake,$(TEST_BINS)): %: ../tests/%.cc libcore_qnx.a
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -I../tests -I../ports/linux -I../ports/adapters -o $@ $^
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) -I../tests -I../ports/linux -I../ports/adapters $(HARDEN_LDFLAGS) -o $@ $^
 
 %.o: %.cc
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(HARDEN_CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
 	rm -f *.o ../core/*.o ../ports/*.o ../ports/adapters/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2uid-hardened a2ui-drive jitter_probe fault_probe botopia_equiv_probe secpol_probe $(TEST_BINS)

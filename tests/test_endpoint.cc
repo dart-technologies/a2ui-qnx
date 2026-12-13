@@ -254,14 +254,15 @@ TEST(invokeAnswersPolicyWithoutASurface) {
     CHECK_EQ(rolling["decision"].get<std::string>(), "REFUSE");
 }
 
-TEST(drivingStripsDiceTouchTargetsButAllowsVoiceInvoke) {
+TEST(drivingStripsDiceTouchTargetsButAllowsTrustedVoiceInvoke) {
     const Json drive = Json::parse(R"({
         "op":"drive","surfaceId":"dice","version":"1.0","display":"driver","root":"root",
         "components":[
             {"id":"root","component":"Column","children":["route"]},
-            {"id":"route","component":"Row","children":["route-next","open","route-hero"]},
+            {"id":"route","component":"Row","children":["route-next","open","details","route-hero"]},
             {"id":"route-next","component":"Text","title":"Next step"},
             {"id":"open","component":"Button","action":"open"},
+            {"id":"details","component":"Text","action":"select","title":"Route detail"},
             {"id":"route-hero","component":"Text","title":"Route overview"}
         ]
     })");
@@ -273,30 +274,37 @@ TEST(drivingStripsDiceTouchTargetsButAllowsVoiceInvoke) {
     signals.update("driver", kBaseline, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
     const Json parked = project();
     const auto& parkedRoute = parked.at("projection").at("children").at(0).at("children");
-    CHECK_EQ(parkedRoute.size(), 3u);
+    CHECK_EQ(parkedRoute.size(), 4u);
     CHECK_EQ(parkedRoute.at(0).at("id").get<std::string>(), "route-next");
     CHECK_EQ(parkedRoute.at(1).at("id").get<std::string>(), "open");
     CHECK_EQ(parked.at("decisions").at("open").get<std::string>(), "ALLOW");
     CHECK(parked.at("removed").empty());
 
-    signals.update("driver", kFullyRestricted, RestrictionsSource::Delivered, 0, 1, 3, nowNs());
-    const Json moving = project();
-    CHECK_EQ(moving.at("mask").get<int>(), kFullyRestricted);
-    CHECK(moving.at("trustworthy").get<bool>());
-    const auto& movingRoute = moving.at("projection").at("children").at(0).at("children");
-    CHECK_EQ(movingRoute.size(), 1u);
-    CHECK_EQ(movingRoute.at(0).at("id").get<std::string>(), "route-hero");
-    CHECK(moving.at("decisions").empty());
-    CHECK(moving.at("classes").empty());
-    const Json removed = {{{"id", "open"}, {"type", "Button"}},
+    const Json removed = {{{"id", "details"}, {"type", "Text"}},
+                          {{"id", "open"}, {"type", "Button"}},
                           {{"id", "route-next"}, {"type", "Text"}}};
-    CHECK(moving.at("removed") == removed);
-
-    for (const char* action : {"navigate", "open", "select"}) {
-        const Json invoke = {{"op", "invoke"}, {"action", action}, {"display", "driver"}};
-        const Json reply = Json::parse(driveTransaction(invoke.dump(), ctx));
-        CHECK_EQ(reply.at("mask").get<int>(), kFullyRestricted);
-        CHECK_EQ(reply.at("decision").get<std::string>(), "ALLOW");
+    for (int mask : {kNoSetup, kFullyRestricted}) {
+        signals.update("driver", mask, RestrictionsSource::Delivered, 0, 1, 3, nowNs());
+        const Json moving = project();
+        CHECK_EQ(moving.at("mask").get<int>(), mask);
+        CHECK(moving.at("trustworthy").get<bool>());
+        const auto& movingRoute = moving.at("projection").at("children").at(0).at("children");
+        CHECK_EQ(movingRoute.size(), 1u);
+        CHECK_EQ(movingRoute.at(0).at("id").get<std::string>(), "route-hero");
+        CHECK(moving.at("decisions").empty());
+        CHECK(moving.at("classes").empty());
+        CHECK(moving.at("removed") == removed);
+        for (const char* action : {"navigate", "open", "select"}) {
+            Json invoke = {{"op", "invoke"}, {"action", action}, {"display", "driver"}};
+            const Json guest = Json::parse(driveTransaction(invoke.dump(), ctx));
+            CHECK_EQ(guest.at("decision").get<std::string>(), "REFUSE");
+            CHECK(!guest.contains("actionToken"));
+            invoke["op"] = "voice-invoke";
+            CHECK(Json::parse(driveTransaction(invoke.dump(), ctx)).contains("error"));
+            const Json voice = Json::parse(trustedVoiceInvoke(invoke, ctx));
+            CHECK_EQ(voice.at("mask").get<int>(), mask);
+            CHECK_EQ(voice.at("decision").get<std::string>(), "ALLOW");
+        }
     }
 }
 
@@ -449,6 +457,8 @@ TEST(invokeRefusesOversizedDisplayOnDirectEndpoint) {
     request.op = "invoke";
     request.invokeAction = "dismiss";
     request.snapshot.display = std::string(4097, 'd');
+    request.snapshot.mask = kBaseline;
+    request.snapshot.trustworthy = true;
     CHECK_THROWS_CATEGORY(processDriveRequest(request, registryCtx(registry)),
                           ProtocolException, ProtocolCategory::Integrity);
 }

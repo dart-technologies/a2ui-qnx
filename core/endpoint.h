@@ -135,4 +135,7 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
 std::string driveTransaction(const std::string& requestText);
 std::string driveTransaction(const std::string& requestText, const EndpointContext& ctx);
 
+// Privileged signal intake only. Never dispatch this operation on a guest transport.
+std::string trustedVoiceInvoke(const Json& signal, const EndpointContext& ctx);
+
 }  // namespace a2ui

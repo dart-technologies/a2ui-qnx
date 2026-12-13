@@ -34,13 +34,20 @@ SignalRegistry* registry() {
     return &registry;
 }
 
+EndpointContext intakeCtx(SignalRegistry* signals) {
+    EndpointContext ctx;
+    ctx.signals = signals;
+    return ctx;
+}
+
 void startIntake(const std::string& path) {
     static bool started = false;
     if (!started) {
         started = true;
         // std::thread does not apply default args through the function
         // pointer, so the readiness promise passes explicitly.
-        std::thread(ports::runSignalIntake, registry(), path, std::promise<bool>()).detach();
+        std::thread(ports::runSignalIntake, intakeCtx(registry()), path,
+                    std::promise<bool>()).detach();
         usleep(100000);  // let bind complete
     }
 }
@@ -99,7 +106,7 @@ TEST(oversizeNeverHitsTheWire) {
 
 TEST(handlerRefusesOversizeDirectly) {
     SignalRegistry local;
-    CHECK_EQ(ports::handleSignalDatagram(&local, std::string(5000, 'x')),
+    CHECK_EQ(ports::handleSignalDatagram(intakeCtx(&local), std::string(5000, 'x')),
              "error: update exceeds 4KiB\n");
     CHECK(local.resolve("driver", 9000000000LL, false).source ==
           RestrictionsSource::NeverDelivered);
@@ -107,11 +114,12 @@ TEST(handlerRefusesOversizeDirectly) {
 
 TEST(handlerAckShapes) {
     SignalRegistry local;
-    CHECK_EQ(ports::handleSignalDatagram(&local, "not json"), "error: malformed JSON\n");
-    CHECK_EQ(ports::handleSignalDatagram(&local, R"({"display":"d"})"),
+    const auto ctx = intakeCtx(&local);
+    CHECK_EQ(ports::handleSignalDatagram(ctx, "not json"), "error: malformed JSON\n");
+    CHECK_EQ(ports::handleSignalDatagram(ctx, R"({"display":"d"})"),
              "error: malformed update\n");
     CHECK_EQ(ports::handleSignalDatagram(
-                 &local, R"({"display":"driver","mask":0,"source":"delivered"})"),
+                 ctx, R"({"display":"driver","mask":0,"source":"delivered"})"),
              "ok\n");
     ResolvedSignals resolved = local.resolve("driver", 9000000000LL, false);
     CHECK_EQ(resolved.mask, 0);

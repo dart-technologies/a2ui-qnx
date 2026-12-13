@@ -126,7 +126,7 @@ class DriveClient:
 
 
 def post_signal(socket_path: str, update: dict, timeout: float = 5.0) -> str:
-    """Post one signal update datagram; returns the ack text."""
+    """Send one owner-only signal datagram and return its reply text."""
     payload = json.dumps(update).encode()
     if len(payload) > SIGNAL_CAP:
         raise ValueError(f"update {len(payload)} exceeds {SIGNAL_CAP}")
@@ -138,7 +138,7 @@ def post_signal(socket_path: str, update: dict, timeout: float = 5.0) -> str:
     try:
         sock.bind(os.path.join(own_dir, "sock"))
         sock.sendto(payload, socket_path)
-        ack, _ = sock.recvfrom(512)
+        ack, _ = sock.recvfrom(REPLY_CAP)
         return ack.decode()
     finally:
         sock.close()

@@ -6,8 +6,8 @@
 // re-parenting a pruned Modal's children would show content meant to stay
 // behind an interaction.
 
+#include <functional>
 #include <optional>
-#include <string_view>
 
 #include "component.h"
 #include "component_type.h"
@@ -15,10 +15,10 @@
 
 namespace a2ui {
 
-// Returns a copy containing only allowed types, omitting the excluded id if
-// supplied. Returns nullopt if the root itself is pruned.
+// Returns a copy containing only allowed types and omitting rejected nodes.
+// Returns nullopt if the root itself is pruned.
 std::optional<Component> pruneTree(const Component& component, const ComponentSet& allowed,
-                                   std::optional<std::string_view> excludedId = std::nullopt);
+                                   const std::function<bool(const Component&)>& reject = {});
 
 // Applies ValueLimits to an already-pruned tree (prune first, or the budget is
 // spent on components about to be dropped). Returns the limited tree, or

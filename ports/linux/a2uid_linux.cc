@@ -316,7 +316,7 @@ int main(int argc, char** argv) {
     };
     std::promise<bool> intakeReady;
     std::future<bool> intakeFuture = intakeReady.get_future();
-    std::thread intake(a2ui::ports::runSignalIntake, &registry, signalPath, std::move(intakeReady));
+    std::thread intake(a2ui::ports::runSignalIntake, ctx, signalPath, std::move(intakeReady));
     intake.detach();
     if (!awaitReady(intakeFuture, "signal intake")) {
         _Exit(1);

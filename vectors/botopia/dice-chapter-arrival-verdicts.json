@@ -16,11 +16,10 @@
     {
       "step": "drive",
       "mask": 511,
-      "children": ["route-hero", "hero-icon"],
-      "decisions": {},
-      "classes": {},
+      "children": ["route-hero", "hero-icon", "action-checkout"],
+      "decisions": {"action-checkout": "REFUSE"},
+      "classes": {"action-checkout": "CONSEQUENTIAL"},
       "removed": [
-        {"id": "action-checkout", "type": "Button"},
         {"id": "appointment-name", "type": "TextField"},
         {"id": "appointment-option", "type": "ChoicePicker"},
         {"id": "appointment-slot", "type": "DateTimeInput"},

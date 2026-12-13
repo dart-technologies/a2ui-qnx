@@ -17,9 +17,10 @@ sys.path.insert(0, str(ROOT / "ports/guest/python"))
 from a2ui_client import DriveClient, extract_verbatim_projection, post_signal  # noqa: E402
 
 FIXTURES = ROOT / "vectors/botopia"
+HARDENING_FIXTURES = ROOT / "vectors/hardening"
 DICE_CHAPTERS = ("dice-chapter-route", "dice-chapter-arrival", "dice-chapter-charge")
 FIELDS = ("projection", "removed", "decisions", "classes", "admit",
-          "decision", "class", "action", "mask", "display", "source", "trustworthy")
+          "decision", "class", "action", "mask", "display", "source", "trustworthy", "execute")
 
 
 def expect(case, actual, wanted):
@@ -106,8 +107,9 @@ def exercise(transact, fixture, verdicts, *, chapter=False):
             signal("park/heartbeat")
             admit("park/admit-after-heartbeat", pair)
             admit("forged-id", (dict(token, id="4242"), projection), "unsigned-projection")
-            admit("wrong-tag", (dict(token, tag=str(int(token["tag"]) ^ 1)), projection),
-                  "projection-tampered")
+            tag = token["tag"]
+            changed = f"{int(tag, 16) ^ 1:064x}" if token.get("v") == 2 else str(int(tag) ^ 1)
+            admit("wrong-tag", (dict(token, tag=changed), projection), "projection-tampered")
             admit("changed-projection-byte", (token, projection[:-1] + " "),
                   "projection-tampered")
 
@@ -186,40 +188,106 @@ def wait_for_socket(path, proc):
         time.sleep(0.02)
 
 
-def load_fixture(name):
-    return tuple(json.loads((FIXTURES / f"{name}{suffix}.json").read_text(encoding="utf-8"))
-                 for suffix in ("", "-verdicts"))
+def load_fixture(name, profile):
+    drive = FIXTURES / f"{name}.json"
+    verdict = f"{name}-verdicts.json"
+    expected = HARDENING_FIXTURES / verdict
+    if profile == "botopia" or not expected.is_file():
+        expected = FIXTURES / verdict
+    return tuple(json.loads(path.read_text(encoding="utf-8")) for path in (drive, expected))
 
 
-def exercise_fixture(transact, name):
+def exercise_touch_voice(transact):
+    fixture = json.loads((HARDENING_FIXTURES / "touch-voice.json").read_text(encoding="utf-8"))
+    drive = fixture["drive"]
+    display = drive["display"]
+    invoke = {"op": "invoke", "display": display, "action": "open"}
+    voice = dict(invoke, op="voice-invoke")
+    records = {}
+
+    def request(case, payload, signal=False):
+        reply = json.loads(transact(case, payload, signal))
+        records[case] = semantic(reply)
+        return reply
+
+    def signal(mask, source="delivered"):
+        update = {"display": display, "mask": mask, "source": source}
+        expect(f"{mask}/{source}", transact(f"{mask}/{source}", update, True), b"ok\n")
+
+    def execute(case, token):
+        return request(case, dict(invoke, op="execute", actionToken=token))["execute"]
+
+    signal(0)
+    parked = request("park/drive", drive)
+    expect("park/children", [n["id"] for n in parked["projection"]["children"]],
+           fixture["parkedChildren"])
+    expect("park/decisions", parked["decisions"], {"button": "ALLOW", "action-text": "ALLOW"})
+    parked_invoke = request("park/invoke", invoke)
+    expect("park/invoke", parked_invoke["decision"], "ALLOW")
+    for mask in (64, 511):
+        signal(mask)
+        moving = request(f"{mask}/drive", drive)
+        expect(f"{mask}/mask", moving["mask"], mask)
+        expect(f"{mask}/children", [n["id"] for n in moving["projection"]["children"]],
+               fixture["movingChildren"])
+        expect(f"{mask}/removed", moving["removed"], fixture["movingRemoved"])
+        expect(f"{mask}/decisions", moving["decisions"], {})
+        expect(f"{mask}/classes", moving["classes"], {})
+        expect(f"{mask}/parked-token", execute(f"{mask}/old-token", parked_invoke["actionToken"]),
+               "superseded-state")
+        denied = request(f"{mask}/guest-invoke", invoke)
+        expect(f"{mask}/guest-invoke", (denied["decision"], "actionToken" in denied),
+               ("REFUSE", False))
+        for name, claim in (("fake-op", voice), ("fake-origin", dict(invoke, origin="voice"))):
+            reply = request(f"{mask}/{name}", claim)
+            expect(f"{mask}/{name}", reply["error"]["category"], "malformed")
+        allowed = request(f"{mask}/trusted-invoke", voice, True)
+        expect(f"{mask}/trusted-invoke", (allowed["mask"], allowed["decision"]), (mask, "ALLOW"))
+        expect(f"{mask}/execute", execute(f"{mask}/execute", allowed["actionToken"]), "allow")
+        expect(f"{mask}/replay", execute(f"{mask}/replay", allowed["actionToken"]),
+               "duplicate-action")
+        expect(f"{mask}/not-latched", request(f"{mask}/guest-retry", invoke)["decision"], "REFUSE")
+    signal(511, "disconnected")
+    expect("lost/voice", request("lost/voice", voice, True)["decision"], "REFUSE")
+    return records
+
+
+def exercise_fixture(transact, name, profile):
+    if name == "touch-voice":
+        return exercise_touch_voice(transact)
     if name != "dice-chapters":
-        return exercise(transact, *load_fixture(name))
+        return exercise(transact, *load_fixture(name, profile))
     rows = {}
     for fixture in DICE_CHAPTERS:
         def transact_chapter(case, payload, signal):
             return transact(f"{fixture}/{case}", payload, signal)
 
-        chapter = exercise(transact_chapter, *load_fixture(fixture), chapter=True)
+        chapter = exercise(transact_chapter, *load_fixture(fixture, profile), chapter=True)
         rows.update((f"{fixture}/{case}", verdict) for case, verdict in chapter.items())
     return rows
 
 
-def linux_records(binary, tmp, name):
+def linux_records(binary, tmp, name, profile):
     with socket.socket() as reservation:
         reservation.bind(("127.0.0.1", 0))
         port = reservation.getsockname()[1]
     drive_sock, sig_sock = tmp / "drive.sock", tmp / "signals.sock"
-    command = [str(binary), "--socket", str(drive_sock), "--signal-dev", str(sig_sock),
-               "--demo-tcp", str(port), "--admit-bind-state"]
+    command = [str(binary), "--socket", str(drive_sock), "--signal-dev", str(sig_sock)]
+    use_tcp = name != "touch-voice"
+    if use_tcp:
+        command.extend(("--demo-tcp", str(port), "--admit-bind-state"))
     with run_process(command, tmp / "linux.log") as proc:
         wait_for_socket(drive_sock, proc)
-        with DriveClient.tcp("127.0.0.1", port) as client:
+        wait_for_socket(sig_sock, proc)
+        connection = (DriveClient.tcp("127.0.0.1", port) if use_tcp
+                      else DriveClient.unix(str(drive_sock)))
+        with connection as client:
             def transact(_case, payload, signal):
                 if signal:
                     return post_signal(str(sig_sock), payload).encode()
                 return client.transact_raw(payload)
 
-            return exercise_fixture(transact, name)
+            return exercise_fixture(transact, name, profile)
 
 
 def serial_line(reader, prefix):
@@ -232,7 +300,7 @@ def serial_line(reader, prefix):
     raise ConnectionError(f"QEMU serial disconnected before {prefix.decode()}")
 
 
-def qnx_records(ifs, tmp, name):
+def qnx_records(ifs, tmp, name, profile):
     serial_path = tmp / "serial.sock"
     command = ["qemu-system-x86_64", "-cpu", "max", "-smp", "1", "-display", "none",
                "-nic", "none", "-kernel", str(ifs), "-chardev",
@@ -258,7 +326,7 @@ def qnx_records(ifs, tmp, name):
                         expect("QNX record identity", (record["seam"], record["case"]), (seam, case))
                         return record["reply"].encode()
 
-                    records["qnx-" + seam] = exercise_fixture(transact, name)
+                    records["qnx-" + seam] = exercise_fixture(transact, name, profile)
     return records
 
 
@@ -278,17 +346,22 @@ def main():
     mode.add_argument("--qnx-ifs", type=Path)
     mode.add_argument("--linux-only", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--fixture", choices=("winter-commute", "dice-errand", "dice-chapters"),
+    parser.add_argument("--fixture",
+                        choices=("winter-commute", "dice-errand", "dice-chapters", "touch-voice"),
                         default="winter-commute")
+    parser.add_argument("--policy-profile", choices=("hardening", "botopia"), default="hardening",
+                        help="use botopia only with a daemon built from the frozen release")
     args = parser.parse_args()
     report = {"fixture": args.fixture, "result": "FAIL", "paths": {}}
     try:
         with tempfile.TemporaryDirectory(prefix="botopia-equiv-", dir="/tmp") as temp:
             tmp = Path(temp)
-            linux = linux_records(args.linux_bin.resolve(strict=True), tmp, args.fixture)
+            linux = linux_records(args.linux_bin.resolve(strict=True), tmp,
+                                  args.fixture, args.policy_profile)
             report["paths"]["linux-framed"] = linux
             if not args.linux_only:
-                qnx = qnx_records(args.qnx_ifs.resolve(strict=True), tmp, args.fixture)
+                qnx = qnx_records(args.qnx_ifs.resolve(strict=True), tmp,
+                                  args.fixture, args.policy_profile)
                 report["paths"].update(qnx)
                 compare(linux, qnx)
         report.update(result="PASS", cases_per_path=len(linux))
@@ -302,7 +375,10 @@ def main():
         print(f"BOTOPIA Linux policy vectors: PASS ({len(linux)} cases)")
     else:
         print(f"BOTOPIA QNX equivalence: PASS ({len(linux)} cases × 3 paths)")
-    print("Fixture: park -> drive -> repark PASS; bound admission and action reauthorization PASS")
+    if args.fixture == "touch-voice":
+        print("Fixture: touch stripped at 64/511; only trusted voice invoke allowed")
+    else:
+        print("Fixture: park -> drive -> repark PASS; bound admission and action reauthorization PASS")
     print(f"Record: {args.out}")
     return 0
 

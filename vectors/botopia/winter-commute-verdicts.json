@@ -19,10 +19,10 @@
     {
       "step": "drive",
       "mask": 511,
-      "children": ["summary"],
-      "decisions": {},
-      "classes": {},
-      "removed": [{"id": "apply", "type": "Button"}, {"id": "option", "type": "CheckBox"}],
+      "children": ["summary", "apply"],
+      "decisions": {"apply": "REFUSE"},
+      "classes": {"apply": "DESTRUCTIVE"},
+      "removed": [{"id": "option", "type": "CheckBox"}],
       "admit": "allow",
       "applyEnabled": false
     },

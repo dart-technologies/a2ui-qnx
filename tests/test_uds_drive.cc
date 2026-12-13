@@ -57,7 +57,7 @@ void startServers() {
         started = true;
         // std::thread does not apply default args through the function
         // pointer, so the readiness promises pass explicitly.
-        std::thread(ports::runSignalIntake, registry(), signalSock(), std::promise<bool>())
+        std::thread(ports::runSignalIntake, serverCtx(), signalSock(), std::promise<bool>())
             .detach();
         std::thread(ports::runUdsServer, serverCtx(), driveSock(), ports::AuditSink(),
                     std::promise<bool>(), ports::ConnectionLimits{32, 8, 2000},

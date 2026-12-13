@@ -1,0 +1,61 @@
+[image=0x401000]
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D 8250
+    PATH=/proc/boot:/bin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib:/lib/dll procnto-smp-instr
+}
+[+script] startup-script = {
+    devc-ser8250 -e &
+    waitfor /dev/ser1 4
+    [+session] on -d -t /dev/ser1 /proc/boot/sh /proc/boot/hv-guest.sh &
+}
+[type=link] /bin/sh = /proc/boot/sh
+[type=link] /dev/console = /dev/ser1
+[type=dir] /tmp
+libc.so
+libm.so
+libgcc_s.so.1
+libc++.so.2
+libsecpol.so.1
+/usr/lib/ldqnx-64.so.2=ldqnx-64.so.2
+devc-ser8250
+waitfor
+on
+sh
+pipe
+devf-ram
+flashctl
+pidin
+a2uid-hardened=qnx/a2uid-hardened
+hv-guest.sh=./hv-entry.sh
+hv-case.sh=./hv-lifecycle.sh
+test_runtime_key=qnx/test_runtime_key
+hv-token=./hv-token
+secpol_probe=qnx/secpol_probe
+a2ui-drive=qnx/a2ui-drive
+hv-matrix=./hv-matrix
+hv-random.sh=./hv-random.sh
+hv-public-baseline.sh=./hv-public-baseline.sh
+secpolpush
+secpolmonitor
+secpol
+libsecpolev.so.1
+chown
+chmod
+libslog2.so.1
+libslog2parse.so.1
+libsocket.so.4
+slogger2
+slog2info
+random
+qcrypto
+libqcrypto.so.1.0
+libqh.so.1
+libcrypto.so.3
+libpci.so.3.0
+pci-server
+/etc/qcrypto.conf=./hv-qcrypto.conf
+/lib/dll/devr-virtio.so=devr-virtio.so
+/lib/dll/qcrypto-openssl-3.so=qcrypto-openssl-3.so
+/lib/dll/pci/pci_hw-Intel_x86.so.3.1=pci/pci_hw-Intel_x86.so.3.1
+/lib/dll/pci/pci_server-buscfg-generic.so.3.0=pci/pci_server-buscfg-generic.so.3.0
+secpol.bin=./hv-lifecycle.bin

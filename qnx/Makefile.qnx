@@ -80,8 +80,10 @@ libcore_qnx.a: $(CORE_OBJS) $(PORTS_OBJS) $(MONOCYPHER_OBJ)
 
 A2UID_SRCS = a2uid.cc channel_server.cc resmgr_frontend.cc
 
-a2uid: $(A2UID_SRCS) libcore_qnx.a
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -DA2UI_LEGACY_QNX_DEMO_SALT -o $@ $^
+a2uid: $(A2UID_SRCS) libcore_qnx.a FORCE
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) $(if $(filter 1,$(A2UI_HARDENED)),,-DA2UI_LEGACY_QNX_DEMO_SALT) -o $@ $(filter-out FORCE,$^)
+
+FORCE:
 
 a2uid-hardened: $(A2UID_SRCS) libcore_qnx.a request_permission.h public_channel.h
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -UA2UI_LEGACY_QNX_DEMO_SALT -DA2UI_SECPOL -DA2UI_HARDENED_PROFILE=1 \
@@ -148,4 +150,4 @@ image-botopia: a2uid botopia_equiv_probe
 	    '@DEMO_SALT@', secrets.token_hex(8)))"
 	cd .. && mkifs images/x86_64-qemu-botopia.bld images/x86_64-qemu-botopia.ifs
 
-.PHONY: all tests image image-botopia clean
+.PHONY: all tests image image-botopia clean FORCE

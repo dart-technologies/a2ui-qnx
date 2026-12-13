@@ -28,6 +28,13 @@ jobs:
       - name: Run ctest
         run: ctest --test-dir build --output-on-failure
 
+      - name: Build and test the hardened daemon profile
+        run: |
+          cmake -S . -B build-hardened -DA2UI_HARDENED=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_CXX_FLAGS="-Wall -Wextra -Wpedantic -Werror"
+          cmake --build build-hardened -j
+          ctest --test-dir build-hardened --output-on-failure
+
   hardening:
     name: Release binary hardening and SBOM
     runs-on: ubuntu-latest
@@ -154,6 +161,7 @@ jobs:
         run: >
           python3 -m pip install --quiet ruff &&
           python3 -m ruff check demo scripts ports/guest/python tests/export_conformance.py
+          tests/test_daemon_hardened_flags.py
 
       - name: shellcheck (shell scripts)
         run: |

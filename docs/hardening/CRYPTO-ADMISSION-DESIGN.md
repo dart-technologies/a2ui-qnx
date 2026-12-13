@@ -76,7 +76,7 @@ BLAKE2b-128(key = AdmissionKey, msg =
 - Enabled via `-DA2UI_HARDENED=ON` (CMake), `A2UI_HARDENED=1` (`qnx/Makefile.qnx`), or the combined QNX `a2uid-hardened` target (`-DA2UI_SECPOL -DA2UI_HARDENED_PROFILE=1`).
 - Under `A2UI_HARDENED_PROFILE`:
   - `EndpointContext::enforceAdmitBinding` defaults to `true`, and `effectiveBindAdmit()` unconditionally returns `true` (cannot be disabled at runtime).
-  - Production daemons (`a2uid-linux` and QNX `a2uid-hardened`) obtain their 256-bit key exclusively via `RuntimeKey::generate()` (`ports/trusted_random.cc`: Linux `getrandom`, macOS `getentropy`, QNX `/dev/random`), with no CLI key/salt flags.
+  - Hardened daemons obtain their 256-bit key exclusively via `RuntimeKey::generate()` (`ports/trusted_random.cc`: Linux `getrandom`, macOS `getentropy`, QNX `/dev/random`), with no CLI key override. Both QNX hardened builds refuse `--salt` during argument parsing and exclude legacy demo salt derivation.
 - Optional `"display"` field on `admit` lets a renderer assert the target display; cross-display substitution fails as `projection-tampered`.
 
 ## 6. Expiry, Restart, Eviction & Replay Semantics
@@ -90,6 +90,11 @@ BLAKE2b-128(key = AdmissionKey, msg =
 | **Daemon restart** | All pre-restart tokens fail closed (`unsigned-projection` or `projection-tampered` under fresh 256-bit `RuntimeKey`). | All pre-restart action tokens fail closed (`unsigned-action` or `action-tampered`); cross-restart operation deduplication belongs in the trusted executor. |
 | **Ring eviction** | Per-display FIFO cap (default 64); evicted token fails closed (`unsigned-projection`). | **Global O(1)-indexed FIFO cap** across all displays (default 64); distinct guest display names cannot grow action state unboundedly; evicted token fails closed (`unsigned-action`). |
 | **Tampered bytes / tag / nonce / display / action / version** | **Rejected (`projection-tampered`)**. | **Rejected (`action-tampered`)** without consuming the token. |
+
+Renderers whose repaint is delayed can hit `superseded-state` at the 2 s
+bound-token deadline (`kBoundTokenLifetimeNs`). Request a fresh `drive`
+projection and token, then admit that pair before rendering; retrying the stale
+token cannot renew it.
 
 ## 7. Cross-Platform & Interface Compatibility
 

@@ -97,8 +97,16 @@ add_test(NAME rule_examples
 # over loopback sockets (framing codec + parked/driving arc + audit lines).
 add_test(NAME guest_python_interop
          COMMAND ${CMAKE_COMMAND} -E env A2UI_DAEMON=$<TARGET_FILE:a2uid-linux>
+                 A2UI_DEMO_TCP=$<NOT:$<BOOL:${A2UI_HARDENED}>>
                  ${Python3_EXECUTABLE}
                  ${CMAKE_SOURCE_DIR}/ports/guest/python/test_interop.py)
+
+if(A2UI_HARDENED)
+    add_test(NAME daemon_hardened_flags
+             COMMAND ${Python3_EXECUTABLE}
+                     ${CMAKE_CURRENT_SOURCE_DIR}/test_daemon_hardened_flags.py
+                     $<TARGET_FILE:a2uid-linux>)
+endif()
 
 if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_executable(a2uid-entropy-test ../ports/linux/a2uid_linux.cc runtime_entropy_stub.cc)
@@ -116,6 +124,7 @@ endif()
 # bound admission (0 -> 511 -> 0, heartbeat loss, guest-channel refusals).
 add_test(NAME safety_signal_sim_timeline
          COMMAND ${CMAKE_COMMAND} -E env A2UI_DAEMON=$<TARGET_FILE:a2uid-linux>
+                 A2UI_DEMO_TCP=$<NOT:$<BOOL:${A2UI_HARDENED}>>
                  ${Python3_EXECUTABLE}
                  ${CMAKE_SOURCE_DIR}/scripts/test_safety_signal_sim.py)
 

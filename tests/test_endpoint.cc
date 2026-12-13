@@ -383,6 +383,27 @@ TEST(driveIssuesTokenOnlyWithRegistry) {
     CHECK(!bare.contains("token"));
 }
 
+TEST(driveRefusesProjectionTooLargeToAdmit) {
+    ProjectionRegistry registry(testKey());
+    Json wire = driveRequest(0x0, true);
+    wire["components"][0]["title"] = std::string(4096, 'x');
+    Json reply = Json::parse(driveTransaction(wire.dump(), registryCtx(registry)));
+    CHECK(!reply.contains("token"));
+    CHECK(!reply.contains("projection"));
+    CHECK_EQ(reply["error"]["category"].get<std::string>(), "integrity");
+    CHECK_EQ(reply["error"]["message"].get<std::string>(), "could not issue projection token");
+}
+
+TEST(invokeRefusesOversizedDisplayOnDirectEndpoint) {
+    ProjectionRegistry registry(testKey());
+    DriveRequest request;
+    request.op = "invoke";
+    request.invokeAction = "dismiss";
+    request.snapshot.display = std::string(4097, 'd');
+    CHECK_THROWS_CATEGORY(processDriveRequest(request, registryCtx(registry)),
+                          ProtocolException, ProtocolCategory::Integrity);
+}
+
 TEST(admitRoundtripOverVerbatimBytes) {
     SignalRegistry signals;
     signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());

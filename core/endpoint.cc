@@ -363,6 +363,9 @@ Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ct
         }
         ActionToken tok = ctx.registry->issueAction(request.snapshot.display, request.invokeAction,
                                                     clsStr, decStr, binding);
+        if (tok.id == 0) {
+            throw ProtocolException(ProtocolCategory::Integrity, "could not issue action token");
+        }
         response["actionToken"] = Json::object({{"v", kTokenVersion},
                                                 {"id", std::to_string(tok.id)},
                                                 {"nonce", nonceToHex(tok.nonce)},
@@ -700,6 +703,9 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
                                     request.snapshot.source == RestrictionsSource::Delivered;
         ProjectionToken token = ctx.registry->issue(request.snapshot.display, bytes, binding,
                                                     trustedDisplay, protectedDisplay);
+        if (token.id == 0) {
+            throw ProtocolException(ProtocolCategory::Integrity, "could not issue projection token");
+        }
         response["token"] = Json::object({{"v", kTokenVersion},
                                           {"id", std::to_string(token.id)},
                                           {"tag", tagToHex(token.tag)}});

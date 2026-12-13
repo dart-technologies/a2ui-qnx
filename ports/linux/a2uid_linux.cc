@@ -93,10 +93,11 @@ int main(int argc, char** argv) {
     // daemon: writes to dead sockets fail EPIPE instead of raising SIGPIPE.
     signal(SIGPIPE, SIG_IGN);
     umask(0077);
-    bool demoSnapshot = false;
 #ifdef A2UI_HARDENED_PROFILE
     bool bindAdmit = true;
 #else
+    bool demoSnapshot = false;
+    int demoTcpPort = 0;
     bool bindAdmit = false;
 #endif
     size_t projectionDisplays = a2ui::kProjectionRegistryDisplays;
@@ -111,11 +112,20 @@ int main(int argc, char** argv) {
     int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
     size_t verdictPending = a2ui_qnx::VerdictLog::kDefaultPending;
     std::string actionsPath;
-    int demoTcpPort = 0;
     for (int i = 1; i < argc; ++i) {
+#ifdef A2UI_HARDENED_PROFILE
+        if (strcmp(argv[i], "--demo-allow-client-snapshot") == 0 ||
+            strcmp(argv[i], "--demo-tcp") == 0) {
+            fprintf(stderr, "a2uid: hardened profile refuses %s\n", argv[i]);
+            return 2;
+        }
+#else
         if (strcmp(argv[i], "--demo-allow-client-snapshot") == 0) {
             demoSnapshot = true;
-        } else if (strcmp(argv[i], "--socket") == 0 && i + 1 < argc) {
+            continue;
+        }
+#endif
+        if (strcmp(argv[i], "--socket") == 0 && i + 1 < argc) {
             socketPath = argv[++i];
         } else if (strcmp(argv[i], "--guest-socket") == 0 && i + 1 < argc) {
             guestSocket = argv[++i];
@@ -159,6 +169,7 @@ int main(int argc, char** argv) {
                 return 2;
             }
             verdictKeep = static_cast<int>(keep);
+#ifndef A2UI_HARDENED_PROFILE
         } else if (strcmp(argv[i], "--demo-tcp") == 0 && i + 1 < argc) {
             // Strict: atoi("abc") == 0 would silently disable the seam.
             char* end = nullptr;
@@ -168,6 +179,7 @@ int main(int argc, char** argv) {
                 return 2;
             }
             demoTcpPort = static_cast<int>(port);
+#endif
         } else if (i + 1 < argc &&
                    (strcmp(argv[i], "--projection-displays") == 0 ||
                     strcmp(argv[i], "--connections") == 0 ||
@@ -205,7 +217,10 @@ int main(int argc, char** argv) {
     connections.reservePriority = !guestSocket.empty();
     if (connections.reservePriority != guestGroup.has_value() ||
         (connections.reservePriority &&
-         (connections.total < 4 || demoTcpPort != 0 || demoSnapshot ||
+         (connections.total < 4 ||
+#ifndef A2UI_HARDENED_PROFILE
+          demoTcpPort != 0 || demoSnapshot ||
+#endif
           guestSocket == socketPath || guestSocket == signalPath || socketPath == signalPath ||
           protectedDisplay.empty() ||
           protectedDisplay.size() > a2ui::JsonLimits{}.maxStringBytes))) {
@@ -219,19 +234,23 @@ int main(int argc, char** argv) {
         return 2;
     }
 #endif
+#ifndef A2UI_HARDENED_PROFILE
     if (demoTcpPort != 0 && connections.total < 4) {
         fprintf(stderr, "a2uid: --demo-tcp requires at least four connection slots\n");
         return 2;
     }
+#endif
     const auto key = a2ui::RuntimeKey::generate();
     if (!key) {
         fprintf(stderr, "a2uid: trusted runtime key unavailable; refusing to start\n");
         return 1;
     }
+#ifndef A2UI_HARDENED_PROFILE
     if (demoSnapshot) {
         printf("a2uid: DEMO MODE: trusting client snapshots (--demo-allow-client-snapshot)\n");
         fflush(stdout);
     }
+#endif
     std::unique_ptr<a2ui_qnx::VerdictLog> log;
     if (!verdictPath.empty()) {
         try {
@@ -263,7 +282,9 @@ int main(int argc, char** argv) {
         fflush(stdout);
     }
     a2ui::EndpointContext ctx;
+#ifndef A2UI_HARDENED_PROFILE
     ctx.allowClientSnapshot = demoSnapshot;
+#endif
     ctx.signals = &registry;
     ctx.registry = &projections;
     ctx.enforceAdmitBinding = bindAdmit;
@@ -315,6 +336,7 @@ int main(int argc, char** argv) {
             _Exit(1);
         }
     }
+#ifndef A2UI_HARDENED_PROFILE
     if (demoTcpPort != 0) {
         printf("a2uid: DEMO MODE: TCP seam on 127.0.0.1:%d (--demo-tcp)\n", demoTcpPort);
         fflush(stdout);
@@ -327,6 +349,7 @@ int main(int argc, char** argv) {
             _Exit(1);
         }
     }
+#endif
     _Exit(a2ui::ports::runUdsServer(ctx, socketPath, audit, {}, connections,
                                    {std::nullopt, connections.reservePriority}));
 }

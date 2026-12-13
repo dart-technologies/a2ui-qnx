@@ -155,6 +155,13 @@ def check_kat_vectors():
 
     for vec in data["vectors"]:
         key = bytes.fromhex(vec["keyHex"])
+        if vec["kind"] == "nonce":
+            msg = (lp(vec["domain"]) + struct.pack("<Q", vec["id"]) +
+                   lp(vec["display"]) + lp(vec["action"]))
+            got = hashlib.blake2b(msg, digest_size=data["nonceBytes"], key=key).hexdigest()
+            check("kat-" + vec["name"], got == vec["expectedNonceHex"],
+                  f"got {got} != {vec['expectedNonceHex']}")
+            continue
         binding = vec["binding"]
         if vec["kind"] == "projection":
             msg = (lp(vec["domain"]) + struct.pack("<IQ", vec["version"], vec["id"]) +
@@ -416,6 +423,36 @@ def check_projection_extraction():
             check("projection-refuse-" + name, False, "no raise")
 
 
+def check_tcp_framing(tcp_port):
+    # TCP fault paths: refused port + oversize prefix, no hangs.
+    try:
+        DriveClient.tcp("127.0.0.1", 1, timeout=1.0)
+        check("tcp-refused", False, "connected to nothing")
+    except (ConnectionError, OSError):
+        check("tcp-refused", True)
+    def read_exact(sock, count):
+        out = b""
+        while len(out) < count:
+            chunk = sock.recv(count - len(out))
+            if not chunk:
+                raise ConnectionError("EOF mid-frame")
+            out += chunk
+        return out
+
+    raw_sock = socket.create_connection(("127.0.0.1", tcp_port), timeout=5)
+    raw_sock.settimeout(5)
+    try:
+        raw_sock.sendall(struct.pack(">I", 300 * 1024))
+        prefix = read_exact(raw_sock, 4)
+        (error_len,) = struct.unpack(">I", prefix)
+        body = read_exact(raw_sock, error_len)
+        check("tcp-oversize-shape", b'"error"' in body and b'malformed' in body,
+              body[:80])
+        check("tcp-oversize-closed", raw_sock.recv(1) == b"")
+    finally:
+        raw_sock.close()
+
+
 def main():
     check_bad_replies()
     check_transport()
@@ -450,9 +487,16 @@ def main():
         except FileNotFoundError:
             pass
     tcp_port = 20000 + (os.getpid() % 10000)
-    proc = subprocess.Popen([daemon, "--socket", drive_sock, "--signal-dev", sig_sock,
-                             "--verdict-log", log, "--demo-tcp", str(tcp_port),
-                             "--admit-bind-state"],
+    demo_tcp = os.environ.get("A2UI_DEMO_TCP", "1") == "1"
+    args = [daemon, "--socket", drive_sock, "--signal-dev", sig_sock,
+            "--verdict-log", log, "--admit-bind-state"]
+    if demo_tcp:
+        args += ["--demo-tcp", str(tcp_port)]
+
+    def connect():
+        return DriveClient.tcp("127.0.0.1", tcp_port) if demo_tcp else DriveClient.unix(drive_sock)
+
+    proc = subprocess.Popen(args,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         if not wait_for_daemon(proc, drive_sock):
@@ -503,58 +547,31 @@ def main():
             asked = client.invoke("purchase")
             check("invoke-refuse", asked.get("decision") == "REFUSE"
                   and asked.get("mask") == 511, json.dumps(asked))
-        with DriveClient.tcp("127.0.0.1", tcp_port) as tcp:
+        with connect() as tcp:
             ping = tcp.drive(drive_vector())
             check("tcp-drive", ping["decisions"]["store"] == "REFUSE"
                   and "token" in ping, json.dumps(ping)[:120])
             check_tcp_binding(tcp, sig_sock)
-            # TCP fault paths: refused port + oversize prefix, no hangs.
-            try:
-                DriveClient.tcp("127.0.0.1", 1, timeout=1.0)
-                check("tcp-refused", False, "connected to nothing")
-            except (ConnectionError, OSError):
-                check("tcp-refused", True)
-            import socket as _socket
-            import struct as _struct
-
-            def read_exact(sock, count):
-                out = b""
-                while len(out) < count:
-                    chunk = sock.recv(count - len(out))
-                    if not chunk:
-                        raise ConnectionError("EOF mid-frame")
-                    out += chunk
-                return out
-
-            raw_sock = _socket.create_connection(("127.0.0.1", tcp_port), timeout=5)
-            raw_sock.settimeout(5)
-            try:
-                raw_sock.sendall(_struct.pack(">I", 300 * 1024))
-                prefix = read_exact(raw_sock, 4)
-                (error_len,) = _struct.unpack(">I", prefix)
-                body = read_exact(raw_sock, error_len)
-                check("tcp-oversize-shape", b'"error"' in body and b'malformed' in body,
-                      body[:80])
-                check("tcp-oversize-closed", raw_sock.recv(1) == b"")
-            finally:
-                raw_sock.close()
+        if demo_tcp:
+            check_tcp_framing(tcp_port)
         with open(log, encoding="utf-8") as handle:
             lines = [line for line in handle if line.strip()]
         deadline = time.monotonic() + 2
-        while len(lines) < 16 and time.monotonic() < deadline:
+        expected_lines = 16 if demo_tcp else 15
+        while len(lines) < expected_lines and time.monotonic() < deadline:
             time.sleep(0.01)
             with open(log, encoding="utf-8") as handle:
                 lines = [line for line in handle if line.strip()]
-        check("audit-lines", len(lines) == 16, f"{len(lines)} lines")
+        check("audit-lines", len(lines) == expected_lines, f"{len(lines)} lines")
         malformed = sum(1 for line in lines if '"error":"malformed"' in line)
-        check("audit-oversize", malformed == 2, f"{malformed} malformed lines")
+        check("audit-oversize", malformed == (2 if demo_tcp else 1), f"{malformed} malformed lines")
         admits = [json.loads(line) for line in lines
                   if json.loads(line).get("op") == "admit"]
         check("audit-admits", [line["admit"] for line in admits] ==
               ["allow", "unsigned-projection", "allow", "superseded-state",
                "allow", "superseded-state"], json.dumps(admits))
 
-        with DriveClient.tcp("127.0.0.1", tcp_port) as tcp:
+        with connect() as tcp:
             check_tcp_hardening(tcp, sig_sock)
             proc.terminate()
             proc.wait(timeout=10)
@@ -569,7 +586,7 @@ def main():
         if not wait_for_daemon(proc, drive_sock):
             check("daemon-restart-bind", False, "no socket in 10s")
             return 1
-        with DriveClient.tcp("127.0.0.1", tcp_port) as tcp:
+        with connect() as tcp:
             expect_reply("tcp-bind-restart-empty", tcp.admit(*old_boot), "admit",
                          "unsigned-projection")
             new_boot = issue(tcp, drive_vector())

@@ -95,6 +95,33 @@ TEST(katVectorsMatchIndependentBlake2b) {
         key, kTokenVersion, 1, testNonce(), "driver", "purchase", "PAYMENT", "CONFIRM", binding);
     CHECK_EQ(tagToHex(kat4),
              "27e2361604f1fee940c8416478c6297a82e40eecd28643d29fed0a360ac6aa31");
+
+    CHECK_EQ(tagToHex(ProjectionRegistry::computeProjectionTag(
+                 key, kTokenVersion, 3, u8"驾驶席 🚗", std::nullopt, "{\"root\":\"card\"}")),
+             "e2182a735b8c0d8e62be884b0628b3ec3281707db8c44e67f58aed439f2596c6");
+    CHECK_EQ(tagToHex(ProjectionRegistry::computeProjectionTag(
+                 key, kTokenVersion, 4, "driver", std::nullopt, std::string(4096, 'x'))),
+             "b3f0bb92986d948ffb386ecbd4d4bfd67a160177aca406e1a053e882c027231d");
+    ActionToken action = registry.issueAction("driver", "purchase", "PAYMENT", "CONFIRM", binding);
+    CHECK_EQ(action.id, 1ULL);
+    CHECK_EQ(nonceToHex(action.nonce), "9d57ecb976fb422c5658a1ae8918eed5");
+}
+
+TEST(projectionIssuanceEnforcesWireStringLimit) {
+    ProjectionRegistry registry(testKey());
+    CHECK_EQ(registry.issue("driver", std::string(4097, 'x')).id, 0ULL);
+    const std::string bytes(4096, 'x');
+    const ProjectionToken token = registry.issue("driver", bytes);
+    CHECK_EQ(token.id, 1ULL);
+    CHECK(registry.admit(token, bytes) == ProjectionRegistry::Admit::Allow);
+}
+
+TEST(actionIssuanceEnforcesDisplayStringLimit) {
+    ProjectionRegistry registry(testKey());
+    CHECK_EQ(registry.issueAction(std::string(4097, 'd'), "dismiss", "SAFE_NAVIGATION", "ALLOW").id,
+             0ULL);
+    CHECK_EQ(registry.issueAction(std::string(4096, 'd'), "dismiss", "SAFE_NAVIGATION", "ALLOW").id,
+             1ULL);
 }
 
 TEST(domainSeparationAndLengthPrefixUnambiguity) {

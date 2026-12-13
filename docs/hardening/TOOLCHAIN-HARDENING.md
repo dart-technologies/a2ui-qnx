@@ -17,7 +17,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j8
 ctest --test-dir build --output-on-failure
 mapfile -d '' binaries < <(find build/ports build/tests -type f -executable -print0 | sort -z)
-python3 scripts/check-binary-hardening.py --strict "${binaries[@]}"
+python3 scripts/check-binary-hardening.py --strict \
+  --require-fortify a2uid-linux --require-fortify can_bridge "${binaries[@]}"
 cmake -S . -B build-default
 cmake --build build-default -j8
 ctest --test-dir build-default --output-on-failure
@@ -29,8 +30,20 @@ configuration flags enable optimization, and omitted for address/thread
 sanitizer and fuzz builds. Strict checks require PIE, both RELRO and BIND_NOW,
 a non-executable read/write stack and a stack-check failure symbol. The last
 check is binary-level evidence, not a guarantee that every function gets a
-canary. Fortify is informational: eligible libc calls vary by binary and may
-be optimized away. For machine-readable output use `--format json`.
+canary. Strict Release CI additionally passes `--require-fortify NAME` for
+the deployment binaries: `a2uid-linux`, `can_bridge`, and `someip_bridge` if
+built. Each named binary must be present and have a fortify `*_chk` symbol.
+Fortify remains informational for tests and the SOME/IP stub: eligible libc
+calls vary and may be optimized away. If a deployment binary needs an
+exception, document a reviewed reason with
+`--fortify-exception NAME:REASON`; it is shown in the report and does not waive
+other checks. CI uses no exceptions. For machine-readable output use
+`--format json`.
+
+`python3 scripts/test_hardening_gates.py` runs in CI. It compiles the same
+optimized fixture twice and checks that the strict deployment gate rejects
+the build without fortify while accepting the fortified build. It also checks
+that SBOM verification rejects missing or tampered artifacts.
 
 The Linux build produces no `a2ui-drive-linux` target; the Linux/guest tests
 exercise `a2uid-linux`, and `a2ui-drive` is a separate QNX target.
@@ -72,9 +85,13 @@ Qt 6.2.4 was present.
 
 ## QNX SDP 8.0 (qcc 12.2.0): not verified
 
-This Linux VM has no SDP. A Make dry run verified flag placement, not qcc
-support or emitted mitigations. On `dart-qnx-linode`, run this from the root
-of a **hardening** checkout, not a frozen checkout:
+This Linux VM has no SDP. A Make dry run on the combined #31/#32 source
+verified flag placement for legacy and hardened recipes, not qcc support or
+emitted mitigations. Native QNX SDP 8.0 inspection is being produced on
+`dart-qnx-linode`. Run this from the root of the combined **hardening**
+candidate, not a frozen checkout. The `image-botopia` recipe on `hardening`
+uses the hardening checkout's artifacts and is **not** a substitute for the
+frozen `botopia` build:
 
 ```bash
 set -eo pipefail
@@ -84,10 +101,13 @@ command -v qcc
 qcc -Vgcc_ntox86_64 --version
 readelf --version
 make -C qnx -f Makefile.qnx clean
-make -C qnx -f Makefile.qnx -j8 all tests 2>&1 | tee qnx-build-hardening.log
+make -C qnx -f Makefile.qnx -j8 all tests secpol_probe 2>&1 | tee qnx-build-hardening.log
 mapfile -d '' binaries < <(find qnx -maxdepth 1 -type f -executable \
-  \( -name a2uid -o -name a2ui-drive -o -name jitter_probe -o -name fault_probe -o -name 'test_*' \) -print0 | sort -z)
-python3 scripts/check-binary-hardening.py --strict "${binaries[@]}" | tee qnx-binary-hardening.md
+  \( -name a2uid -o -name a2uid-hardened -o -name a2ui-drive -o -name secpol_probe \
+     -o -name jitter_probe -o -name fault_probe -o -name 'test_*' \) -print0 | sort -z)
+sha256sum -- "${binaries[@]}" > qnx-SHA256SUMS
+python3 scripts/check-binary-hardening.py --strict --require-fortify a2uid-hardened \
+  "${binaries[@]}" | tee qnx-binary-hardening.md
 ```
 
 Retain the commit and SDP/compiler versions with the build and ELF reports.
@@ -159,16 +179,24 @@ cmake --build build-no-exceptions -j4 --target a2ui_core
 | aaos-car-libs fixture/schema data | `8c6b4c2336d2c7235ecec9d59706f8419c899b6b`; file hashes in [UPSTREAM.md](../../UPSTREAM.md) | Apache-2.0 |
 
 ```bash
-python3 scripts/generate-sbom.py --build-dir build --output build/a2ui-qnx-sbom.cdx.json
-python3 -m json.tool build/a2ui-qnx-sbom.cdx.json >/dev/null
+python3 scripts/generate-sbom.py --build-dir build --output build/a2ui-qnx-sbom.cdx.json \
+  --artifact build/ports/a2uid-linux --artifact build/ports/can_bridge
+python3 scripts/generate-sbom.py --verify build/a2ui-qnx-sbom.cdx.json
 ```
 
 Use a clean checkout and the same CMake build directory used for the artifacts.
 The generator verifies the nlohmann/json pin against the header and records
-the Git SHA and compiler/CMake versions selected by the CMake cache. CI
-publishes the CycloneDX 1.5 JSON with the ELF report in
-`release-hardening-evidence`. This inventories vendored inputs and CMake build
-provenance, not system libc/C++ runtime packages, optional system Qt/vsomeip,
+the Git SHA and compiler/CMake versions selected by the CMake cache.
+Repeat `--artifact` for each deployment binary; the BOM records its name,
+path relative to the BOM, exact SHA-256, and byte size. `--verify` refuses
+an empty artifact inventory, missing files, and hash or size mismatches.
+CI publishes the exact deployment binaries, artifact-bound CycloneDX 1.5
+SBOM, ELF report and `SHA256SUMS` together in `release-hardening-evidence`,
+so integrity can be checked after download. A hash check is not a signature;
+obtain the evidence bundle from a trusted build.
+
+This inventories vendored inputs, CMake build provenance, and explicitly
+listed deployment binaries, not system libc/C++ runtime packages, optional system Qt/vsomeip,
 the Python conformance-tool environment (see
 [`requirements-conformance-py312-linux.txt`](../../scripts/requirements-conformance-py312-linux.txt)),
 or QNX SDP/image contents. Record those separately for any deployment that

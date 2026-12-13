@@ -44,21 +44,52 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j
 
-      - name: Check ELF hardening
+      - name: Check hardening and artifact verification gates
+        run: python3 scripts/test_hardening_gates.py
+
+      - name: Inspect and bind deployment artifacts
         shell: bash
         run: |
+          deployment=(build/ports/a2uid-linux build/ports/can_bridge)
+          if [[ -f build/ports/someip_bridge ]]; then
+            deployment+=(build/ports/someip_bridge)
+          fi
+          evidence=build/release-evidence
+          mkdir -p "$evidence"
+          fortify_args=()
+          artifact_args=()
+          names=()
+          for binary in "${deployment[@]}"; do
+            name=${binary##*/}
+            fortify_args+=(--require-fortify "$name")
+            artifact_args+=(--artifact "$evidence/$name")
+            names+=("$name")
+          done
+          cp -t "$evidence" -- "${deployment[@]}"
           mapfile -d '' binaries < <(find build/ports build/tests -type f -executable -print0 | sort -z)
-          python3 scripts/check-binary-hardening.py --strict "${binaries[@]}" | tee build/binary-hardening.md
-
-      - name: Generate CycloneDX SBOM
-        run: python3 scripts/generate-sbom.py --build-dir build --output build/a2ui-qnx-sbom.cdx.json
+          for i in "${!binaries[@]}"; do
+            for binary in "${deployment[@]}"; do
+              if [[ ${binaries[i]} == "$binary" ]]; then
+                binaries[i]="$evidence/${binary##*/}"
+                break
+              fi
+            done
+          done
+          python3 scripts/check-binary-hardening.py --strict "${fortify_args[@]}" "${binaries[@]}" \
+            | tee "$evidence/binary-hardening.md"
+          sbom="$evidence/a2ui-qnx-sbom.cdx.json"
+          python3 scripts/generate-sbom.py --build-dir build --output "$sbom" "${artifact_args[@]}"
+          python3 scripts/generate-sbom.py --verify "$sbom"
+          (
+            cd "$evidence"
+            sha256sum -- "${names[@]}" a2ui-qnx-sbom.cdx.json binary-hardening.md > SHA256SUMS
+            sha256sum --check SHA256SUMS
+          )
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-hardening-evidence
-          path: |
-            build/binary-hardening.md
-            build/a2ui-qnx-sbom.cdx.json
+          path: build/release-evidence/
           if-no-files-found: error
 
   sanitizers:

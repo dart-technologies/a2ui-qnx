@@ -1,8 +1,10 @@
 # QNX secpol privilege separation (W3 / R-09)
 
-**Status:** draft SDP 8.0 integration profile. The run-type unlock below
-needs a native rerun. FD/coid handoff and OEM supervisor checks also remain
-unverified. Portable tests do not exercise this profile.
+**Status:** The [native QNX SDP 8.0 run at `db1368a`](https://github.com/dart-technologies/a2ui-qnx/pull/32#issuecomment-7665269606)
+passed the requested checks on x86-64 QEMU, not on an OEM bench.
+FD/coid handoff, OEM supervisor behavior, boot trust, persistent audit,
+and W2 entropy readiness remain unverified. Portable tests do not
+exercise this profile.
 
 At `3df9a95`, [compiled policy inspection][inspect] showed
 `PUBLIC_CHANNEL allow root non-root no-inherit` (unlocked) for

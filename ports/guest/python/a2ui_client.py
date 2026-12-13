@@ -90,15 +90,24 @@ class DriveClient:
         """Send one drive request, return the reply object."""
         return self.transact(request)
 
-    def admit(self, token: dict, projection_bytes: str) -> dict:
-        """Ask the daemon to admit a (token, verbatim-bytes) pair."""
-        return self.transact({"op": "admit", "token": token,
-                              "projection": projection_bytes})
+    def admit(self, token: dict, projection_bytes: str,
+              display: str = None) -> dict:
+        """Ask the daemon to admit a (v2 token, verbatim-bytes) pair."""
+        req = {"op": "admit", "token": token, "projection": projection_bytes}
+        if display is not None:
+            req["display"] = display
+        return self.transact(req)
 
     def invoke(self, action: str, display: str = "driver") -> dict:
         """Ask the daemon what an action would decide, without a surface."""
         return self.transact({"op": "invoke", "action": action,
                               "display": display})
+
+    def execute(self, action: str, action_token: dict,
+                display: str = "driver") -> dict:
+        """Consume a single-use v2 actionToken for consequential action execution."""
+        return self.transact({"op": "execute", "display": display,
+                              "action": action, "actionToken": action_token})
 
     def close(self):
         self._sock.close()

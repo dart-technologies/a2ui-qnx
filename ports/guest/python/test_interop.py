@@ -73,6 +73,49 @@ def expect_reply(name, response, key, expected):
     check(name, response.get(key) == expected, json.dumps(response))
 
 
+def flip_hex_char(hex_str: str) -> str:
+    return hex_str[:-1] + ("1" if hex_str[-1] == "0" else "0")
+
+
+def check_kat_vectors():
+    """Verify docs/hardening/vectors/admission-mac-v2.json using Python hashlib.blake2b."""
+    import hashlib
+    import struct
+
+    kat_path = os.path.join(HERE, "..", "..", "..", "docs", "hardening",
+                            "vectors", "admission-mac-v2.json")
+    with open(kat_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+
+    def lp(val):
+        raw = val.encode("utf-8") if isinstance(val, str) else val
+        return struct.pack("<I", len(raw)) + raw
+
+    for vec in data["vectors"]:
+        key = bytes.fromhex(vec["keyHex"])
+        binding = vec["binding"]
+        if vec["kind"] == "projection":
+            msg = (lp(vec["domain"]) + struct.pack("<IQ", vec["version"], vec["id"]) +
+                   lp(vec["display"]))
+            if binding is not None:
+                msg += b"\x01" + struct.pack("<Qq", binding["revision"], binding["timeNs"])
+            else:
+                msg += b"\x00"
+            msg += lp(vec["projection"])
+        else:
+            nonce = bytes.fromhex(vec["nonceHex"])
+            msg = (lp(vec["domain"]) + struct.pack("<IQ", vec["version"], vec["id"]) +
+                   nonce + lp(vec["display"]) + lp(vec["action"]) +
+                   lp(vec["actionClass"]) + lp(vec["decision"]))
+            if binding is not None:
+                msg += b"\x01" + struct.pack("<Qq", binding["revision"], binding["timeNs"])
+            else:
+                msg += b"\x00"
+        got = hashlib.blake2b(msg, digest_size=32, key=key).hexdigest()
+        check("kat-" + vec["name"], got == vec["expectedTagHex"],
+              f"got {got} != {vec['expectedTagHex']}")
+
+
 def check_tcp_hardening(client, sig_sock):
     def post(mask=0, source="delivered", **limits):
         ack = post_signal(sig_sock, {"display": "driver", "mask": mask,
@@ -98,10 +141,43 @@ def check_tcp_hardening(client, sig_sock):
     admit("passenger", passenger)
     admit("driver-after-passenger", parked)
     token, projection = parked
+    check("tcp-token-v2", token.get("v") == 2 and len(token.get("tag", "")) == 64,
+          json.dumps(token))
     admit("wrong-id", (dict(token, id="4242"), projection), "unsigned-projection")
-    admit("wrong-tag", (dict(token, tag=str(int(token["tag"]) ^ 1)), projection),
+    admit("wrong-tag", (dict(token, tag=flip_hex_char(token["tag"])), projection),
           "projection-tampered")
     admit("changed-byte", (token, projection[:-1] + " "), "projection-tampered")
+    # Cross-display admission must be refused; matching display allowed.
+    expect_reply("tcp-bind-display-match",
+                 client.admit(token, projection, display="driver"), "admit", "allow")
+    expect_reply("tcp-bind-display-mismatch",
+                 client.admit(token, projection, display="passenger"), "admit",
+                 "projection-tampered")
+    # Legacy v1 tokens (no v field) must be rejected as malformed (no downgrade).
+    v1_resp = client.admit({"id": token["id"], "tag": "12345"}, projection)
+    check("tcp-reject-legacy-v1", "error" in v1_resp
+          and v1_resp["error"]["category"] == "malformed", json.dumps(v1_resp))
+
+    # Action execution is distinct from repeated projection admission:
+    # CONFIRM requires verified confirmation evidence (never executes to allow on guest seam);
+    # ALLOW executes once and rejects duplicate execution.
+    inv = client.invoke("purchase", "driver")
+    check("tcp-action-token-issued",
+          inv.get("decision") == "CONFIRM" and "actionToken" in inv
+          and inv["actionToken"].get("v") == 2, json.dumps(inv))
+    expect_reply("tcp-execute-confirm-required",
+                 client.execute("purchase", inv["actionToken"], "driver"),
+                 "execute", "confirmation-required")
+    inv_allow = client.invoke("dismiss", "driver")
+    check("tcp-allow-action-token-issued",
+          inv_allow.get("decision") == "ALLOW" and "actionToken" in inv_allow
+          and inv_allow["actionToken"].get("v") == 2, json.dumps(inv_allow))
+    expect_reply("tcp-execute-allow",
+                 client.execute("dismiss", inv_allow["actionToken"], "driver"),
+                 "execute", "allow")
+    expect_reply("tcp-execute-duplicate",
+                 client.execute("dismiss", inv_allow["actionToken"], "driver"),
+                 "execute", "duplicate-action")
 
     post(mask=511)
     admit("at-speed", parked, "superseded-state")
@@ -184,7 +260,8 @@ def check_projection_extraction():
 def main():
     daemon = os.environ.get("A2UI_DAEMON") or os.path.join(HERE, "..", "..", "..",
                                                             "ports", "a2uid-linux")
-    # Unit: framing codec matches the C++ contract exactly.
+    # Unit: framing codec and cross-language BLAKE2b KAT vectors.
+    check_kat_vectors()
     check("encode-shape", encode_frame(b'{"a":1}') == b"\x00\x00\x00\x07{\"a\":1}")
     check("decode-order", decode_length(b"\x01\x02\x03\x04") == 0x01020304)
     try:
@@ -250,13 +327,15 @@ def main():
             raw = client.transact_raw(drive_vector())
             parsed = json.loads(raw)
             check("token-issued", "token" in parsed
-                  and parsed["token"]["id"] == "4", json.dumps(parsed)[:120])
+                  and parsed["token"].get("v") == 2
+                  and parsed["token"]["id"] == "4"
+                  and len(parsed["token"]["tag"]) == 64, json.dumps(parsed)[:160])
             token = parsed["token"]
             projection = extract_verbatim_projection(raw)
             check("verbatim-extract", bool(projection))
             admitted = client.admit(token, projection)
             check("admit-allow", admitted.get("admit") == "allow", json.dumps(admitted))
-            forged = client.admit({"id": "4242", "tag": token["tag"]}, projection)
+            forged = client.admit({"v": 2, "id": "4242", "tag": token["tag"]}, projection)
             check("admit-forged", forged.get("admit") == "unsigned-projection",
                   json.dumps(forged))
             asked = client.invoke("purchase")

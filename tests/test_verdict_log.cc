@@ -130,18 +130,43 @@ TEST(invokeLineCarriesDecision) {
 }
 
 TEST(admitLineCarriesVerdict) {
-    ProjectionRegistry registry(7);
+    AdmissionKey key{};
+    key.fill(0x07);
+    ProjectionRegistry registry(key);
     EndpointContext ctx;
     ctx.registry = &registry;
     Json wire = Json::object();
     wire["op"] = "admit";
-    wire["token"] = Json::object({{"id", "4242"}, {"tag", "1"}});
+    wire["token"] = Json::object({{"v", 2},
+                                  {"id", "4242"},
+                                  {"tag", std::string(64, '0')}});
     wire["projection"] = "{}";
     std::string request = wire.dump();
     std::string reply = driveTransaction(request, ctx);
     Json line = Json::parse(a2ui_qnx::VerdictLog::formatLine(request, reply));
     CHECK_EQ(line["op"].get<std::string>(), "admit");
     CHECK_EQ(line["admit"].get<std::string>(), "unsigned-projection");
+}
+
+TEST(executeLineCarriesVerdict) {
+    AdmissionKey key{};
+    key.fill(0x07);
+    ProjectionRegistry registry(key);
+    EndpointContext ctx;
+    ctx.registry = &registry;
+    Json wire = Json::object();
+    wire["op"] = "execute";
+    wire["display"] = "driver";
+    wire["action"] = "purchase";
+    wire["actionToken"] = Json::object({{"v", 2},
+                                        {"id", "4242"},
+                                        {"nonce", std::string(32, '0')},
+                                        {"tag", std::string(64, '0')}});
+    std::string request = wire.dump();
+    std::string reply = driveTransaction(request, ctx);
+    Json line = Json::parse(a2ui_qnx::VerdictLog::formatLine(request, reply));
+    CHECK_EQ(line["op"].get<std::string>(), "execute");
+    CHECK_EQ(line["execute"].get<std::string>(), "unsigned-action");
 }
 
 TEST(errorLineCarriesCategory) {

@@ -1,46 +1,68 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
-//
-// ProjectionRegistry: the mechanism behind the "red-team takeover" demo beat.
-// The daemon issues one token per projection it computes; the display path
-// admits only issued, unmodified projections. A guest-side attacker can kill
-// the agent and forge surface bytes, but forged bytes were never issued, so
-// they admit as "unsigned-projection" and never render.
-//
-// What this proves (and does not): the token binds *bytes the daemon
-// computed*, not the agent's intent. An attacker who drives a forged surface
-// through the daemon gets a token for the *governed* projection of it —
-// verdicts applied, purchase refused — never for their raw bytes. FNV-1a is a
-// checksum, not a MAC: forgery resistance comes from the registry and the
-// per-boot salt living in daemon memory across the trust boundary, where the
-// guest cannot read or mint entries. The hardened daemon passes a runtime key.
-//
-// Demo vector (locked by test_projection_registry.cc, shown in the sizzle):
-//   salt 421, id 1, "transfer $50,000 - CONFIRMED" -> tag 0x61be502410c2fdd2.
-#ifndef A2UI_PROJECTION_REGISTRY_H_
-#define A2UI_PROJECTION_REGISTRY_H_
+// Cryptographic projection-admission & action-authorization registry (v2).
+// Replaces FNV-1a with keyed BLAKE2b-256 (Monocypher 4.0.2):
+//   - 256-bit key (RuntimeKey::generate() in production daemons, wiped on teardown)
+//   - 256-bit authentication tag (32 bytes, 64 lowercase hex chars on wire)
+//   - Constant-time verification via crypto_verify32 / crypto_verify16
+//   - Explicit protocol version (v = 2), domain separation, length-prefixed encoding
+//   - Bounded per-display projection partitions with trusted/reserved eviction isolation
+//   - Separate single-use action tokens with globally bounded O(1) action state
+#pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <list>
 #include <map>
 #include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
-#include <utility>
+#include <unordered_map>
+
+#include "runtime_key.h"
 
 namespace a2ui {
 
-class RuntimeKey;
-// Cap on live entries: oldest evicted first, fail-closed on eviction.
+inline constexpr uint32_t kTokenVersion = 2;
+inline constexpr size_t kAdmissionKeyBytes = 32;
+inline constexpr size_t kAdmissionTagBytes = 32;
+inline constexpr size_t kActionNonceBytes = 16;
+
+// Cap on live entries per display, max live displays, and global live action tokens:
+// oldest evicted first, fail-closed on eviction.
 inline constexpr size_t kProjectionRegistryCapacity = 64;
 inline constexpr size_t kProjectionRegistryDisplays = 128;
+inline constexpr size_t kActionRegistryCapacity = 64;
 inline constexpr int64_t kBoundTokenLifetimeNs = 2LL * 1000 * 1000 * 1000;
 
+using AdmissionKey = std::array<uint8_t, kAdmissionKeyBytes>;
+using AdmissionTag = std::array<uint8_t, kAdmissionTagBytes>;
+using ActionNonce = std::array<uint8_t, kActionNonceBytes>;
+
+static_assert(kAdmissionKeyBytes == RuntimeKey::kSize,
+              "AdmissionKey and RuntimeKey must share 256-bit size");
+
 struct ProjectionToken {
-    uint64_t id = 0;   // Monotonic per registry, 0 never issued.
-    uint64_t tag = 0;  // FNV-1a over salt || id || projection bytes.
+    uint32_t version = kTokenVersion;
+    uint64_t id = 0;
+    AdmissionTag tag{};
 };
+
+struct ActionToken {
+    uint32_t version = kTokenVersion;
+    uint64_t id = 0;
+    ActionNonce nonce{};
+    AdmissionTag tag{};
+};
+
+// Lowercase hex codecs. Parsers accept exact length lowercase hex only.
+std::string tagToHex(const AdmissionTag& tag);
+bool parseTagHex(std::string_view hex, AdmissionTag& out);
+std::string nonceToHex(const ActionNonce& nonce);
+bool parseNonceHex(std::string_view hex, ActionNonce& out);
+void wipeKey(AdmissionKey& key);
 
 class ProjectionRegistry {
   public:
@@ -49,37 +71,87 @@ class ProjectionRegistry {
         int64_t timeNs;
     };
 
-    explicit ProjectionRegistry(uint64_t salt, size_t capacity = kProjectionRegistryCapacity,
-                                size_t displays = kProjectionRegistryDisplays);
-    // key must outlive the registry.
-    explicit ProjectionRegistry(const RuntimeKey& key, size_t capacity = kProjectionRegistryCapacity,
+    // Trusted runtime-entropy key constructor (production daemons).
+    // `key` must outlive the registry; key bytes are never copied.
+    explicit ProjectionRegistry(const RuntimeKey& key,
+                                size_t capacity = kProjectionRegistryCapacity,
                                 size_t displays = kProjectionRegistryDisplays);
 
-    // Issue a token for projection bytes the daemon just computed, filed
-    // under display with its state revision and issuance time. Entries live in
-    // bounded per-display partitions. On saturation, evict the least
-    // recently issued eligible partition; a drive with no eligible victim
-    // returns an unsigned token. Untrusted displays can't evict trusted ones.
+    // Explicit 256-bit key constructor (deterministic KAT/unit tests).
+    // Copied key material is wiped in ~ProjectionRegistry().
+    explicit ProjectionRegistry(const AdmissionKey& key,
+                                size_t capacity = kProjectionRegistryCapacity,
+                                size_t displays = kProjectionRegistryDisplays);
+
+    ~ProjectionRegistry();
+
+    ProjectionRegistry(const ProjectionRegistry&) = delete;
+    ProjectionRegistry& operator=(const ProjectionRegistry&) = delete;
+
+    // Issue a v2 projection token filed under display with its optional state
+    // binding. Entries live in bounded per-display partitions. On saturation,
+    // evicts the least recently issued eligible partition; a drive with no
+    // eligible victim returns an unsigned token (id == 0). Untrusted displays
+    // cannot evict trusted ones, and reserved displays are never evicted.
     ProjectionToken issue(const std::string& display, std::string_view projection,
                           std::optional<Binding> binding = std::nullopt,
                           bool trustedDisplay = false, bool protectedDisplay = false);
 
     enum class Admit { Allow, Unsigned, Tampered, Superseded };
-    // Admit a (token, bytes) pair on the display path: pure
-    // byte-authenticity (was this exact pair daemon-issued?).
-    Admit admit(ProjectionToken token, std::string_view projection) const;
 
-    // The display a token was issued for (nullopt when never issued).
-    std::optional<std::string> displayFor(ProjectionToken token) const;
+    // Pure byte-authenticity admission (unbound mode; disabled under A2UI_HARDENED_PROFILE).
+    Admit admit(const ProjectionToken& token, std::string_view projection,
+                std::optional<std::string_view> expectedDisplay = std::nullopt) const;
 
-    // Bound admission additionally checks same-display supersession, the
-    // current state revision, and the monotonic lifetime.
-    Admit admitBound(ProjectionToken token, std::string_view projection, Binding current) const;
+    // State-bound admission (mandatory in A2UI_HARDENED_PROFILE): checks v2 MAC,
+    // display match, latest-issued per display, revision match, and 2s lifetime.
+    Admit admitBound(const ProjectionToken& token, std::string_view projection, Binding current,
+                     std::optional<std::string_view> expectedDisplay = std::nullopt) const;
+
+    // Display under which token.id was issued, or nullopt if unknown/evicted.
+    std::optional<std::string> displayFor(const ProjectionToken& token) const;
 
     static const char* reason(Admit admit);
 
-    // Exposed for the demo tooling: the tag function, nothing else.
-    static uint64_t tagFor(uint64_t salt, uint64_t id, std::string_view projection);
+    // Separate single-use authorization for consequential actions (`invoke` -> `execute`).
+    enum class ActionAuth {
+        Allow,
+        Unsigned,
+        Tampered,
+        Superseded,
+        Duplicate,
+        ConfirmationRequired,
+    };
+
+    ActionToken issueAction(const std::string& display, std::string_view action,
+                            std::string_view actionClass, std::string_view decision,
+                            std::optional<Binding> binding = std::nullopt);
+
+    // Verify and consume a single-use action token. `confirmed` must be supplied
+    // only by a trusted confirmer path with confirmation evidence; untrusted
+    // guest `execute` requests always pass false, so `CONFIRM` actions return
+    // ConfirmationRequired rather than Allow.
+    ActionAuth consumeAction(const ActionToken& token, std::string_view display,
+                             std::string_view action,
+                             std::optional<Binding> current = std::nullopt,
+                             bool confirmed = false);
+
+    // Current number of live action entries across all displays (bounded by global cap).
+    size_t actionEntryCount() const;
+
+    static const char* actionReason(ActionAuth auth);
+
+    // Pure MAC computation helpers exposed for independent KAT verification.
+    static AdmissionTag computeProjectionTag(const AdmissionKey& key, uint32_t version, uint64_t id,
+                                             std::string_view display,
+                                             const std::optional<Binding>& binding,
+                                             std::string_view projection);
+
+    static AdmissionTag computeActionTag(const AdmissionKey& key, uint32_t version, uint64_t id,
+                                         const ActionNonce& nonce, std::string_view display,
+                                         std::string_view action, std::string_view actionClass,
+                                         std::string_view decision,
+                                         const std::optional<Binding>& binding);
 
   private:
     struct Partition {
@@ -88,24 +160,40 @@ class ProjectionRegistry {
         bool reserved = false;
     };
     using Partitions = std::map<std::string, Partition>;
+
     struct Entry {
-        uint64_t tag;
+        AdmissionTag tag{};
         std::optional<Binding> binding;
         Partitions::iterator partition;
     };
 
-    uint64_t tagFor(uint64_t id, std::string_view projection) const;
+    struct ActionEntry {
+        uint64_t id = 0;
+        std::string display;
+        std::string action;
+        std::string actionClass;
+        std::string decision;
+        ActionNonce nonce{};
+        AdmissionTag tag{};
+        std::optional<Binding> binding;
+        bool consumed = false;
+    };
 
-    const RuntimeKey* key_ = nullptr;
-    uint64_t salt_ = 0;
+    const AdmissionKey& activeKey() const noexcept;
+
+    const RuntimeKey* runtimeKey_ = nullptr;
+    AdmissionKey ownedKey_{};
     size_t capacity_;
     size_t displays_;
     mutable std::mutex mutex_;
     uint64_t nextId_ = 0;
+    uint64_t nextActionId_ = 0;
     Partitions partitions_;
     std::map<uint64_t, Entry> entries_;
+    // Globally bounded FIFO + O(1) ID index for action tokens (prevents
+    // unbounded state growth across attacker-chosen display names).
+    std::list<ActionEntry> actionEntries_;
+    std::unordered_map<uint64_t, std::list<ActionEntry>::iterator> actionIndex_;
 };
 
 }  // namespace a2ui
-
-#endif  // A2UI_PROJECTION_REGISTRY_H_

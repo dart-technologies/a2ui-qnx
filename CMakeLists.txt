@@ -1,14 +1,25 @@
 # Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 cmake_minimum_required(VERSION 3.28)
-project(a2ui_qnx CXX)
+project(a2ui_qnx C CXX)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Hardened deployment profile: mandatory state-bound admission (cannot be
+# disabled at runtime), no CLI key/salt override.
+option(A2UI_HARDENED "Build hardened deployment profile" OFF)
+if(A2UI_HARDENED)
+  add_compile_definitions(A2UI_HARDENED_PROFILE=1)
+endif()
+
 # Same warnings-as-errors on every compiler (GCC, Clang, qcc). Third-party
 # headers enter as SYSTEM so their warnings never fail this build.
-add_compile_options(-Wall -Wextra -Werror)
+add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wall> $<$<COMPILE_LANGUAGE:CXX>:-Wextra> $<$<COMPILE_LANGUAGE:CXX>:-Werror>)
 
 # libFuzzer harnesses for the untrusted-input parsers (Clang only).
 option(A2UI_FUZZ "Build libFuzzer parser harnesses (requires Clang)" OFF)
@@ -43,6 +54,12 @@ if(A2UI_HARDENING AND CMAKE_SYSTEM_NAME STREQUAL "Linux"
     a2ui_enable_fortify("${CMAKE_BUILD_TYPE}")
   endif()
 endif()
+
+# Vendored Monocypher 4.0.2 (CC0-1.0 OR BSD-2-Clause, see THIRD-PARTY.md).
+# Declared after A2UI_HARDENING so monocypher.o inherits -fPIE and stack protection.
+add_library(monocypher STATIC third-party/monocypher/monocypher.c)
+target_include_directories(monocypher SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/third-party/monocypher)
+target_compile_options(monocypher PRIVATE -w)
 
 include(CTest)
 

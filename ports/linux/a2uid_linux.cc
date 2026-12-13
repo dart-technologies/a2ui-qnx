@@ -94,7 +94,11 @@ int main(int argc, char** argv) {
     signal(SIGPIPE, SIG_IGN);
     umask(0077);
     bool demoSnapshot = false;
+#ifdef A2UI_HARDENED_PROFILE
+    bool bindAdmit = true;
+#else
     bool bindAdmit = false;
+#endif
     size_t projectionDisplays = a2ui::kProjectionRegistryDisplays;
     a2ui::ports::ConnectionLimits connections;
     std::string socketPath = "/tmp/a2ui.sock";

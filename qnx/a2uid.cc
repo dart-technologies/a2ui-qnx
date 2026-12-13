@@ -22,6 +22,7 @@
 #error "The secpol profile requires a trusted runtime key"
 #endif
 #ifdef A2UI_LEGACY_QNX_DEMO_SALT
+#include "monocypher.h"
 #include "random_salt.h"
 #else
 #include "runtime_key.h"
@@ -135,7 +136,11 @@ void usage(const char* prog) {
 
 int main(int argc, char** argv) {
     bool demoSnapshot = false;
+#if defined(A2UI_HARDENED_PROFILE) || defined(A2UI_SECPOL)
+    bool bindAdmit = true;
+#else
     bool bindAdmit = false;
+#endif
     size_t projectionDisplays = a2ui::kProjectionRegistryDisplays;
     size_t maxTransactions = a2ui::kMaxPendingTransactions;
     std::string signalPath = "/dev/a2ui_signals";
@@ -253,8 +258,27 @@ int main(int argc, char** argv) {
     // context copy, so main's frame must not own them (see serverArgs).
     static a2ui::SignalRegistry registry;
 #ifdef A2UI_LEGACY_QNX_DEMO_SALT
-    static a2ui::ProjectionRegistry projections(salt, a2ui::kProjectionRegistryCapacity,
+    // Legacy QNX demo target only: derive a 256-bit key from the 64-bit
+    // demo salt so it links the same libcore_qnx.a as a2uid-hardened.
+    auto deriveLegacyDemoKey = [](uint64_t s) -> a2ui::AdmissionKey {
+        constexpr char kDomain[] = "a2ui.demo-salt.v2";
+        uint8_t saltLe[8];
+        for (size_t i = 0; i < 8; ++i) {
+            saltLe[i] = static_cast<uint8_t>((s >> (i * 8)) & 0xffu);
+        }
+        crypto_blake2b_ctx ctx;
+        crypto_blake2b_init(&ctx, a2ui::kAdmissionKeyBytes);
+        crypto_blake2b_update(&ctx, reinterpret_cast<const uint8_t*>(kDomain), sizeof(kDomain) - 1);
+        crypto_blake2b_update(&ctx, saltLe, sizeof(saltLe));
+        a2ui::AdmissionKey derived{};
+        crypto_blake2b_final(&ctx, derived.data());
+        crypto_wipe(&ctx, sizeof(ctx));
+        return derived;
+    };
+    a2ui::AdmissionKey legacyKey = deriveLegacyDemoKey(salt);
+    static a2ui::ProjectionRegistry projections(legacyKey, a2ui::kProjectionRegistryCapacity,
                                                 projectionDisplays);
+    a2ui::wipeKey(legacyKey);
 #else
     static a2ui::ProjectionRegistry projections(*key, a2ui::kProjectionRegistryCapacity,
                                                 projectionDisplays);

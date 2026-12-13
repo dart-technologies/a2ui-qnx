@@ -17,7 +17,7 @@ Reply (or `{"error": {"category", "message"}}`):
 
     {"display": ..., "mask": ..., "trustworthy": ..., "source": ...,
      "projection": {...}, "decisions": {id: "ALLOW"|"CONFIRM"|"REFUSE"},
-     "classes": {...}, "removed": [...], "token": {"id", "tag"}}
+     "classes": {...}, "removed": [...], "token": {"v": 2, "id": "<u64>", "tag": "<64-hex>"}}
 
 (`token` only when the daemon holds a projection registry; see Projection
 admission below.)
@@ -42,40 +42,66 @@ the 30 s default expiry — there is no never-expires reading, so a dead
 signal source fails closed within seconds. Cap: 4 KiB each side. UDS
 senders get "ok\n" or "error: <reason>\n". Guests never hold this path.
 
-## Projection admission (shipped; renderer enforcement is phase-2)
+## Projection admission & action authorization (v2 keyed MAC)
 
-The display path admits only projections the daemon computed:
+The display path admits only projections the daemon computed, using a 256-bit
+keyed BLAKE2b-256 MAC (Monocypher 4.0.2; see
+`docs/hardening/CRYPTO-ADMISSION-DESIGN.md` and `core/projection_registry.h`):
 
 - Issue: every `drive` reply from a registry-holding daemon carries
-  `"token": {"id": "<u64>", "tag": "<u64>"}` (tag = FNV-1a over salt ||
-  id || projection bytes; see `core/projection_registry.h`). Ids/tags ride
-  as decimal strings: the bounded parser caps wire integers at int32, and
-  JSON numbers lose u64 precision in several renderer languages. The daemon
-  holds the salt (per-boot urandom, or operator-fed `--salt` where no
-  CSPRNG exists); guests never see it.
-- Admit check: the renderer sends `{"op": "admit", "token": {...},
-  "projection": "<verbatim bytes>"}` and gets `{"admit": "allow"}` or
-  `{"admit": "unsigned-projection" | "projection-tampered"}`. The bytes
-  must be forwarded verbatim (substring, never re-encoded); any
-  re-serialization or mismatch with the issued tag fails as tampered.
-- Replay binding (`--admit-bind-state`, off by default): tokens file per
-  display. Admission also refuses `superseded-state` when a newer token
-  exists for that display, its effective state revision has changed, or the token is
-  at least two seconds old by the daemon's monotonic clock. The revision
-  tracks mask, trust and effective value limits, including state lost to
-  expiry or disconnect; an identical fresh heartbeat does not change it.
-  Park → drive → park requires a new token even if nothing was issued
-  while driving. Neither revision nor issuance time is sent on the wire.
-  When supplying `--salt` manually, use a fresh value on every daemon start.
-- Renderer rule: render only `allow` projections. A renderer that cannot
-  reach the daemon fails closed (renders nothing new).
+  `"token": {"v": 2, "id": "<u64>", "tag": "<64-lowercase-hex>"}`. The MAC
+  authenticates the domain (`a2ui.admit.v2`), protocol version (`2`), token
+  id, display name, state-binding metadata (when bound), and verbatim
+  projection bytes using little-endian integers and `uint32le` length-prefixed
+  fields. Ids ride as decimal strings (the bounded parser caps wire integers
+  at int32); tags ride as 64-character lowercase hex strings. The daemon holds
+  the 256-bit key per boot; guests never see it. Legacy v1 tokens (missing
+  `"v"` or `"v" != 2`) are rejected as `malformed` with no downgrade path.
+- Admit check: the renderer sends `{"op": "admit", "token": {"v": 2,
+  "id": "<u64>", "tag": "<64-hex>"}, "projection": "<verbatim bytes>",
+  "display": "<optional>"}` and gets `{"admit": "allow"}` or
+  `{"admit": "unsigned-projection" | "projection-tampered" | "superseded-state"}`.
+  The bytes must be forwarded verbatim (substring, never re-encoded); any
+  re-serialization, tag mismatch, version mismatch, or display mismatch fails
+  as `projection-tampered`. Verification uses constant-time comparison.
+- Replay binding (`--admit-bind-state`, mandatory and non-disableable in
+  hardened builds via `-DA2UI_HARDENED=ON`): tokens file per display.
+  Admission also refuses `superseded-state` when a newer token exists for that
+  display, its effective state revision has changed, or the token is at least
+  two seconds old by the daemon's monotonic clock. The revision tracks mask,
+  trust and effective value limits, including state lost to expiry or
+  disconnect; an identical fresh heartbeat does not change it. Park → drive →
+  park requires a new token even if nothing was issued while driving. Neither
+  revision nor issuance time is sent on the wire.
+- Consequential action authorization (`invoke` / `execute`): repeated
+  projection admission is idempotent within a token's valid state and 2 s
+  window so renderers can repaint without re-driving. Consequential action
+  authorization is a separate, globally bounded, strictly single-use policy
+  capability: `invoke` on an `ALLOW` or `CONFIRM` decision returns
+  `"actionToken": {"v": 2, "id": "<u64>", "nonce": "<32-lowercase-hex>",
+  "tag": "<64-lowercase-hex>"}` (refused actions receive no token). The
+  executor presents it via
+  `{"op": "execute", "display": "...", "action": "...", "actionToken": {...}}`
+  and receives `{"execute": "allow" | "confirmation-required" |
+  "unsigned-action" | "action-tampered" | "duplicate-action" |
+  "superseded-state"}`.
+- Confirmation vs policy capability: `actionToken` is a single-use policy
+  capability, not proof of driver confirmation and not cross-restart operation
+  deduplication. `ALLOW` tokens resolve to `execute: "allow"` once and then
+  `duplicate-action`. `CONFIRM` tokens NEVER resolve to `execute: "allow"` over
+  the untrusted guest drive seam — `execute` returns `"confirmation-required"`,
+  requiring a trusted confirmer/executor to obtain verified driver confirmation
+  and enforce operation-level idempotency/deduplication before side effects.
+- Renderer rule: render only `allow` projections and execute side effects only
+  through a trusted executor after `execute: "allow"` (and verified driver
+  confirmation for `CONFIRM` actions). A client that cannot reach the daemon
+  fails closed.
 
-Status: daemon-side issuance + `admit` verb shipped, unit-tested, and
-fault-probed on both QNX seams; the AAOS renderer check is phase-2 work.
-Until it lands, forgery refusal is daemon-side only (see PILOT-RUNBOOK §6).
-Bound-mode admission is not single-use: a duplicate of the latest pair
-can still admit within its lifetime at the same revision. The tag is
-not a MAC and does not authenticate the daemon or the outer reply.
+Status: daemon-side v2 keyed MAC issuance, `admit`, and single-use `execute`
+shipped and tested on Linux/Python/Qt clients; AAOS client upgrade to v2 is
+tracked under W5 (R-12). The MAC authenticates projections and action
+authorizations to the daemon; transport/daemon authentication is a separate
+concern.
 
 ## Backend parity rule
 

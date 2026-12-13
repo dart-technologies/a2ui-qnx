@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Floor = the registry's size, so deleting a mutation is a visible edit.
-MINIMUM_MUTATIONS = 42
+MINIMUM_MUTATIONS = 47
 
 # (name, relpath, old source (must match exactly once), new source, test binary)
 MUTATIONS = [
@@ -145,7 +145,7 @@ MUTATIONS = [
     (
         "admit allows forged projections",
         "core/endpoint.cc",
-        "            admit = ctx.registry->admit(request.token, request.projectionBytes);",
+        "            admit = ctx.registry->admit(request.token, request.projectionBytes, expectedDisplay);",
         "            admit = ProjectionRegistry::Admit::Allow;",
         "test_endpoint",
     ),
@@ -362,6 +362,77 @@ MUTATIONS = [
         "sendto(fd, ack.data(), ack.size(), MSG_DONTWAIT,",
         "sendto(fd, ack.data(), ack.size(), 0,",
         "test_signal_intake",
+    ),
+    (
+        "projection MAC tag verification bypassed",
+        "core/projection_registry.cc",
+        "               crypto_verify32(token.tag.data(), entry.tag.data()) |\n"
+        "               crypto_verify32(entry.tag.data(), expected.data());\n"
+        "    return diff == 0 ? Admit::Allow : Admit::Tampered;",
+        "               crypto_verify32(token.tag.data(), entry.tag.data()) |\n"
+        "               crypto_verify32(entry.tag.data(), expected.data());\n"
+        "    (void)diff;\n"
+        "    return Admit::Allow;",
+        "test_projection_registry",
+    ),
+    (
+        "legacy token version downgrade accepted",
+        "core/endpoint.cc",
+        "    if (v != static_cast<int64_t>(kTokenVersion)) {\n"
+        "        throw ProtocolException(ProtocolCategory::Malformed,\n"
+        '                                std::string(label) + ".v unsupported version (v2 required)");\n'
+        "    }",
+        "    (void)v;",
+        "test_endpoint",
+    ),
+    (
+        "cross-display bound admission allowed",
+        "core/projection_registry.cc",
+        "    std::string_view authDisplay = expectedDisplay.value_or(display);\n"
+        "    AdmissionTag expected = computeProjectionTag(activeKey(), token.version, token.id, authDisplay,\n"
+        "                                                 entry.binding, projection);\n"
+        "    int diff = (token.version != kTokenVersion ? 1 : 0) |\n"
+        "               (expectedDisplay.has_value() && *expectedDisplay != display ? 1 : 0) |\n"
+        "               crypto_verify32(token.tag.data(), entry.tag.data()) |\n"
+        "               crypto_verify32(entry.tag.data(), expected.data());\n"
+        "    if (diff != 0) {\n"
+        "        return Admit::Tampered;\n"
+        "    }\n"
+        "    if (!entry.binding || token.id != entry.partition->second.ids.back() ||",
+        "    (void)expectedDisplay;\n"
+        "    std::string_view authDisplay = display;\n"
+        "    AdmissionTag expected = computeProjectionTag(activeKey(), token.version, token.id, authDisplay,\n"
+        "                                                 entry.binding, projection);\n"
+        "    int diff = (token.version != kTokenVersion ? 1 : 0) |\n"
+        "               crypto_verify32(token.tag.data(), entry.tag.data()) |\n"
+        "               crypto_verify32(entry.tag.data(), expected.data());\n"
+        "    if (diff != 0) {\n"
+        "        return Admit::Tampered;\n"
+        "    }\n"
+        "    if (!entry.binding || token.id != entry.partition->second.ids.back() ||",
+        "test_projection_registry",
+    ),
+    (
+        "duplicate consequential action execution allowed",
+        "core/projection_registry.cc",
+        "    if (entry.consumed) {\n"
+        "        return ActionAuth::Duplicate;\n"
+        "    }",
+        "    if (false && entry.consumed) {\n"
+        "        return ActionAuth::Duplicate;\n"
+        "    }",
+        "test_projection_registry",
+    ),
+    (
+        "CONFIRM action executes without confirmation evidence",
+        "core/projection_registry.cc",
+        '    if (entry.decision == "CONFIRM" && !confirmed) {\n'
+        "        return ActionAuth::ConfirmationRequired;\n"
+        "    }",
+        '    if (false && entry.decision == "CONFIRM" && !confirmed) {\n'
+        "        return ActionAuth::ConfirmationRequired;\n"
+        "    }",
+        "test_projection_registry",
     ),
 ]
 

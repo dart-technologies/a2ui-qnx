@@ -9,10 +9,12 @@ drives a live a2uid-linux over loopback.
 """
 import json
 import os
+import re
 import shutil
 import socket
 import struct
 import tempfile
+from json.decoder import scanstring
 
 FRAME_CAP = 64 * 1024
 REPLY_CAP = 256 * 1024
@@ -129,31 +131,94 @@ def post_signal(socket_path: str, update: dict, timeout: float = 5.0) -> str:
 
 
 def extract_verbatim_projection(reply: bytes) -> str:
-    """Extract the projection SUBSTRING from raw reply bytes verbatim (never
-    re-encode: any re-serialization fails admission as tampered)."""
-    text = reply.decode()
-    start = text.index('"projection":') + len('"projection":')
-    while text[start] == " ":
-        start += 1
-    if text[start] not in "{[":
-        raise ValueError("no projection value in reply")
-    depth, in_string, escaped, i = 0, False, False, start
-    while i < len(text):
-        char = text[i]
-        if in_string:
-            if escaped:
-                escaped = False
-            elif char == "\\":
-                escaped = True
-            elif char == '"':
-                in_string = False
-        elif char == '"':
-            in_string = True
-        elif char in "{[":
-            depth += 1
-        elif char in "}]":
-            depth -= 1
-            if depth == 0:
-                return text[start:i + 1]
-        i += 1
-    raise ValueError("unterminated projection value in reply")
+    """Return the unique top-level projection object or array verbatim.
+
+    Raise ValueError if the reply is malformed or the projection is missing,
+    ambiguous, or not an object or array.
+    """
+    return _ProjectionReader(reply.decode("utf-8")).read()
+
+
+class _ProjectionReader:
+    _SPACE = re.compile(r"[ \t\r\n]*")
+    _SCALAR = re.compile(r"true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+
+    def __init__(self, text: str):
+        self.text = text
+        self.pos = 0
+
+    def read(self) -> str:
+        self._require("{")
+        projection = None
+        if not self._take("}"):
+            while True:
+                name = self._read_name()
+                value = self._peek()
+                start = self.pos
+                self._skip_value()
+                if name == "projection":
+                    if projection is not None:
+                        raise ValueError("duplicate projection in reply")
+                    if value not in ("{", "["):
+                        raise ValueError("projection is not an object or array")
+                    projection = self.text[start:self.pos]
+                if not self._take(","):
+                    break
+            self._require("}")
+        if self._peek():
+            raise ValueError("trailing data after reply object")
+        if projection is None:
+            raise ValueError("no projection value in reply")
+        return projection
+
+    def _skip_value(self):
+        containers = []
+        while True:
+            token = self._peek()
+            if token in ("{", "["):
+                self.pos += 1
+                end = "}" if token == "{" else "]"
+                if not self._take(end):
+                    containers.append(end)
+                    if end == "}":
+                        self._read_name()
+                    continue
+            elif token == '"':
+                self._read_string()
+            else:
+                scalar = self._SCALAR.match(self.text, self.pos)
+                if not scalar:
+                    raise ValueError("expected JSON value")
+                self.pos = scalar.end()
+
+            while containers and self._take(containers[-1]):
+                containers.pop()
+            if not containers:
+                return
+            self._require(",")
+            if containers[-1] == "}":
+                self._read_name()
+
+    def _read_name(self) -> str:
+        name = self._read_string()
+        self._require(":")
+        return name
+
+    def _read_string(self) -> str:
+        self._require('"')
+        value, self.pos = scanstring(self.text, self.pos)
+        return value
+
+    def _peek(self) -> str:
+        self.pos = self._SPACE.match(self.text, self.pos).end()
+        return self.text[self.pos:self.pos + 1]
+
+    def _take(self, token: str) -> bool:
+        if self._peek() != token:
+            return False
+        self.pos += 1
+        return True
+
+    def _require(self, token: str):
+        if not self._take(token):
+            raise ValueError(f"expected {token!r} in JSON reply")

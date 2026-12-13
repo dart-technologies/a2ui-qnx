@@ -111,6 +111,7 @@ def assert_phase(name, reply, mask, trusted, setup_present, decision):
     check(f"{name}-removed", ("setup" in removed) is (not setup_present), str(removed))
     check(f"{name}-apply", reply.get("decisions", {}).get("apply") == decision,
           json.dumps(reply.get("decisions")))
+    check(f"{name}-apply-projected", ("apply" in ids) is (decision is not None), str(ids))
 
 
 def run_timeline(daemon, tmp):
@@ -129,7 +130,7 @@ def run_timeline(daemon, tmp):
         guest = Guest(port)
 
         before = guest.drive()
-        assert_phase("unset", before, 0x1FF, False, False, "REFUSE")
+        assert_phase("unset", before, 0x1FF, False, False, None)
 
         sim = Sim(sig_sock, "park,drive,park,silence")
         event = sim.advance()
@@ -147,7 +148,7 @@ def run_timeline(daemon, tmp):
         # Before any new issue: the parked pair cannot first admit at speed.
         check("drive-old-park-token", guest.admit(park_pair) == "superseded-state")
         driving = guest.drive()
-        assert_phase("drive", driving, 511, True, False, "REFUSE")
+        assert_phase("drive", driving, 511, True, False, None)
         drive_pair = driving["_pair"]
         check("drive-admit-fresh", guest.admit(drive_pair) == "allow")
         check("drive-invoke", guest.client.invoke(ACTION).get("decision") == "REFUSE")
@@ -174,7 +175,7 @@ def run_timeline(daemon, tmp):
         check("lost-old-park-token", guest.admit(live_pair) == "superseded-state")
         check("lost-invoke", guest.client.invoke(ACTION).get("decision") == "REFUSE")
         lost = guest.drive()
-        assert_phase("heartbeat-lost", lost, 0x1FF, False, False, "REFUSE")
+        assert_phase("heartbeat-lost", lost, 0x1FF, False, False, None)
         check("heartbeat-lost-source", lost.get("source") == "never-delivered",
               str(lost.get("source")))
 
@@ -190,7 +191,7 @@ def run_timeline(daemon, tmp):
             reply = guest.client.transact(request)
             check(f"{name}-refused", "error" in reply, json.dumps(reply))
         after = guest.drive()
-        assert_phase("still-lost", after, 0x1FF, False, False, "REFUSE")
+        assert_phase("still-lost", after, 0x1FF, False, False, None)
         guest.client.close()
 
         events = sim.finish()

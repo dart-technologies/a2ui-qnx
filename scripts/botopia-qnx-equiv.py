@@ -95,7 +95,7 @@ def exercise(transact, fixture, verdicts, *, chapter=False):
         for key in ("removed", "decisions", "classes"):
             expect(case + "/" + key, row[key], step[key])
         if "applyEnabled" in step:
-            expect(case + "/apply-available", row["decisions"]["apply"] != "REFUSE",
+            expect(case + "/apply-available", row["decisions"].get("apply", "REFUSE") != "REFUSE",
                    step["applyEnabled"])
         admit(f"{name}/admit", pair, step["admit"])
         if invoke_id is not None:

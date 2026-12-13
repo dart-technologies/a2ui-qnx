@@ -642,7 +642,15 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         allowed = failClosedComponents();
         limits = ValueLimits::failClosed();
     }
-    std::optional<Component> pruned = pruneTree(projected, allowed);
+    const bool fullyRestricted = !request.snapshot.trustworthy ||
+        (request.snapshot.mask & kFullyRestricted) == kFullyRestricted;
+    std::optional<std::string_view> excludedId;
+    if (fullyRestricted) {
+        allowed.reset(indexOf(ComponentType::Button));
+        // The DICE catalog reserves route-next for parked-only detail.
+        excludedId = "route-next";
+    }
+    std::optional<Component> pruned = pruneTree(projected, allowed, excludedId);
     std::optional<Component> finalTree;
     if (pruned.has_value()) {
         finalTree = applyLimits(*pruned, limits);

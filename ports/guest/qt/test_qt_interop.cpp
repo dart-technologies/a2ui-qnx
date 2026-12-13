@@ -58,13 +58,17 @@ class QtInterop : public QObject {
         QCOMPARE(reply["decisions"].toObject()["store"].toString(), QString("CONFIRM"));
     }
 
-    void driveRestrictedRefusesPurchase() {
+    void driveRestrictedStripsPurchaseButton() {
         QVERIFY(postSignal(0x1ff));
         bool ok = false;
         std::unique_ptr<QA2uiClient> client(QA2uiClient::connectUnix(driveSock_, 5000, &ok));
         QVERIFY(ok);
         QJsonObject reply = client->drive(driveRequest());
-        QCOMPARE(reply["decisions"].toObject()["store"].toString(), QString("REFUSE"));
+        QVERIFY(reply["decisions"].isObject());
+        QVERIFY(reply["decisions"].toObject().isEmpty());
+        const QJsonValue children = reply["projection"].toObject()["children"];
+        QVERIFY(children.isArray());
+        QVERIFY(children.toArray().isEmpty());
     }
 
     void admitRoundtrip() {
@@ -256,7 +260,12 @@ class QtInterop : public QObject {
                 QVERIFY(!projection.isEmpty());
                 QVERIFY(!token.isEmpty());
                 QCOMPARE(token["v"].toInt(), 2);
-                QCOMPARE(reply["decisions"].toObject()["store"], step["decision"]);
+                const auto decisions = reply["decisions"].toObject();
+                if (step["decision"].isNull()) {
+                    QVERIFY(!decisions.contains("store"));
+                } else {
+                    QCOMPARE(decisions["store"], step["decision"]);
+                }
                 pairs.insert(step["issue"].toString(), {token, projection});
             } else if (step.contains("admit")) {
                 auto [token, projection] = pairs.value(step["admit"].toString());

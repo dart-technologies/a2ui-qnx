@@ -12,6 +12,7 @@
 #include "json.h"
 #include "message.h"
 #include "protocol_exception.h"
+#include "restriction_policy.h"
 
 using namespace a2ui;
 
@@ -71,18 +72,19 @@ TEST(parkedProjectsWholeAndConfirmsPurchase) {
     CHECK(response["removed"].empty());
 }
 
-TEST(drivingPrunesVideoAndRefusesPurchase) {
+TEST(drivingPrunesVideoAndPurchaseButton) {
     Json response = processDriveRequest(driveRequestFromJson(driveRequest(0x1ff, true), demoCtx()));
-    CHECK_EQ(response["decisions"]["store"].get<std::string>(), "REFUSE");
-    CHECK_EQ(response["projection"]["children"].size(), 1u);
-    CHECK_EQ(response["projection"]["children"][0]["id"].get<std::string>(), "store");
-    CHECK_EQ(response["removed"].size(), 1u);
+    CHECK(response["decisions"].empty());
+    CHECK(response["projection"]["children"].empty());
+    CHECK_EQ(response["removed"].size(), 2u);
     CHECK_EQ(response["removed"][0]["type"].get<std::string>(), "Video");
+    CHECK_EQ(response["removed"][1]["type"].get<std::string>(), "Button");
 }
 
-TEST(untrustedDecidesAsFullyRestricted) {
+TEST(untrustedProjectsAsFullyRestricted) {
     Json response = processDriveRequest(driveRequestFromJson(driveRequest(0x0, false), demoCtx()));
-    CHECK_EQ(response["decisions"]["store"].get<std::string>(), "REFUSE");
+    CHECK(response["decisions"].empty());
+    CHECK(response["projection"]["children"].empty());
     CHECK_EQ(response["trustworthy"].get<bool>(), false);
 }
 
@@ -204,7 +206,8 @@ TEST(surfaceOnlyRequestResolvesFromRegistry) {
 
 TEST(unknownDisplayFailsClosedWithoutRegistry) {
     Json response = Json::parse(driveTransaction(surfaceOnlyRequest().dump()));
-    CHECK_EQ(response["decisions"]["store"].get<std::string>(), "REFUSE");
+    CHECK(response["decisions"].empty());
+    CHECK(response["projection"]["children"].empty());
     CHECK_EQ(response["mask"].get<int>(), 0x1ff);
     CHECK(!response["trustworthy"].get<bool>());
     CHECK_EQ(response["source"].get<std::string>(), "never-delivered");
@@ -249,6 +252,52 @@ TEST(invokeAnswersPolicyWithoutASurface) {
     signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
     Json rolling = Json::parse(driveTransaction(wire.dump(), ctx));
     CHECK_EQ(rolling["decision"].get<std::string>(), "REFUSE");
+}
+
+TEST(drivingStripsDiceTouchTargetsButAllowsVoiceInvoke) {
+    const Json drive = Json::parse(R"({
+        "op":"drive","surfaceId":"dice","version":"1.0","display":"driver","root":"root",
+        "components":[
+            {"id":"root","component":"Column","children":["route"]},
+            {"id":"route","component":"Row","children":["route-next","open","route-hero"]},
+            {"id":"route-next","component":"Text","title":"Next step"},
+            {"id":"open","component":"Button","action":"open"},
+            {"id":"route-hero","component":"Text","title":"Route overview"}
+        ]
+    })");
+    SignalRegistry signals;
+    EndpointContext ctx;
+    ctx.signals = &signals;
+    auto project = [&] { return Json::parse(driveTransaction(drive.dump(), ctx)); };
+
+    signals.update("driver", kBaseline, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    const Json parked = project();
+    const auto& parkedRoute = parked.at("projection").at("children").at(0).at("children");
+    CHECK_EQ(parkedRoute.size(), 3u);
+    CHECK_EQ(parkedRoute.at(0).at("id").get<std::string>(), "route-next");
+    CHECK_EQ(parkedRoute.at(1).at("id").get<std::string>(), "open");
+    CHECK_EQ(parked.at("decisions").at("open").get<std::string>(), "ALLOW");
+    CHECK(parked.at("removed").empty());
+
+    signals.update("driver", kFullyRestricted, RestrictionsSource::Delivered, 0, 1, 3, nowNs());
+    const Json moving = project();
+    CHECK_EQ(moving.at("mask").get<int>(), kFullyRestricted);
+    CHECK(moving.at("trustworthy").get<bool>());
+    const auto& movingRoute = moving.at("projection").at("children").at(0).at("children");
+    CHECK_EQ(movingRoute.size(), 1u);
+    CHECK_EQ(movingRoute.at(0).at("id").get<std::string>(), "route-hero");
+    CHECK(moving.at("decisions").empty());
+    CHECK(moving.at("classes").empty());
+    const Json removed = {{{"id", "open"}, {"type", "Button"}},
+                          {{"id", "route-next"}, {"type", "Text"}}};
+    CHECK(moving.at("removed") == removed);
+
+    for (const char* action : {"navigate", "open", "select"}) {
+        const Json invoke = {{"op", "invoke"}, {"action", action}, {"display", "driver"}};
+        const Json reply = Json::parse(driveTransaction(invoke.dump(), ctx));
+        CHECK_EQ(reply.at("mask").get<int>(), kFullyRestricted);
+        CHECK_EQ(reply.at("decision").get<std::string>(), "ALLOW");
+    }
 }
 
 TEST(invokeUnknownActionIsDestructive) {

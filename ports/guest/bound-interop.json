@@ -27,7 +27,7 @@
     {"admit": "parked", "tamper": "projection", "expect": "projection-tampered"},
     {"signal": "drive"},
     {"admit": "parked", "expect": "superseded-state"},
-    {"issue": "moving", "decision": "REFUSE"},
+    {"issue": "moving", "decision": null},
     {"admit": "moving", "expect": "allow"},
     {"signal": "park"},
     {"admit": "moving", "expect": "superseded-state"},

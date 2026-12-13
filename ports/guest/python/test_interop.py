@@ -149,6 +149,38 @@ def wait_for_daemon(proc, drive_sock):
     return True
 
 
+def check_projection_extraction():
+    projection = '[ {"label": "café [ }", "items": [true, null]}, -1.25e+3 ]'
+    for name, decoy in (
+        ("escaped-value", r'"message":"literal \"projection\":{}"'),
+        ("escaped-name", r'"other\"projection":{"decoy":1}'),
+        ("nested-name", '"nested":[{"projection":{"decoy":2}}]'),
+    ):
+        reply = '{' + decoy + ',\n "projection" \t:\r\n ' + projection + ' }'
+        check("projection-ignore-" + name,
+              extract_verbatim_projection(reply.encode()) == projection)
+    check("projection-escaped-key",
+          extract_verbatim_projection(br'{"project\u0069on":{ }}') == "{ }")
+
+    for name, reply in (
+        ("nested-only", b'{"nested":{"projection":{}}}'),
+        ("root-array", b'[{"projection":{}}]'),
+        ("scalar", b'{"projection":true}'),
+        ("duplicate", br'{"projection":{},"project\u0069on":[]}'),
+        ("wrong-end", b'{"projection":[1}}'),
+        ("trailing-comma", b'{"projection":[1,]}'),
+        ("trailing-data", b'{"projection":{}} extra'),
+        ("malformed-sibling", b'{"projection":{},"other":NaN}'),
+        ("invalid-utf8", b'{"projection":{"text":"\xff"}}'),
+    ):
+        try:
+            extract_verbatim_projection(reply)
+        except ValueError:
+            check("projection-refuse-" + name, True)
+        else:
+            check("projection-refuse-" + name, False, "no raise")
+
+
 def main():
     daemon = os.environ.get("A2UI_DAEMON") or os.path.join(HERE, "..", "..", "..",
                                                             "ports", "a2uid-linux")
@@ -167,6 +199,7 @@ def main():
         check("signal-cap", False, "no raise")
     except ValueError:
         check("signal-cap", True)
+    check_projection_extraction()
 
     # Live: spawn the daemon this tree built.
     tag = str(os.getpid())

@@ -18,6 +18,9 @@
 #include "endpoint.h"
 #include "signal_parse.h"
 #include "transaction_server.h"
+#ifdef A2UI_SECPOL
+#include "request_permission.h"
+#endif
 
 namespace a2ui_qnx {
 namespace {
@@ -26,6 +29,28 @@ const a2ui::EndpointContext* g_ctx = nullptr;
 a2ui::SignalRegistry* g_registry = nullptr;
 VerdictLog* g_log = nullptr;
 std::string g_lastSignal;
+#ifdef A2UI_SECPOL
+RequestPermission proposalPermission;
+RequestPermission signalPermission;
+
+int attachDevice(dispatch_t* dpp, const char* path, const resmgr_connect_funcs_t* connectFuncs,
+                 const resmgr_io_funcs_t* ioFuncs, iofunc_attr_t* attr) {
+    bool permsSet = false;
+    int id = secpol_resmgr_attach(nullptr, dpp, nullptr, path, _FTYPE_ANY, 0, connectFuncs,
+                                  ioFuncs, attr, &permsSet);
+    if (id != -1 && (!permsSet || attr->uid != 0 || attr->gid == 0 ||
+                     (attr->mode & 07777) != 0660)) {
+        errno = EPERM;
+        return -1;
+    }
+    return id;
+}
+#else
+int attachDevice(dispatch_t* dpp, const char* path, const resmgr_connect_funcs_t* connectFuncs,
+                 const resmgr_io_funcs_t* ioFuncs, iofunc_attr_t* attr) {
+    return resmgr_attach(dpp, nullptr, path, _FTYPE_ANY, 0, connectFuncs, ioFuncs, attr);
+}
+#endif
 
 // One transaction per open: the request accumulates across writes; the first
 // read computes the reply once and serves it with offset semantics. Keyed by
@@ -50,6 +75,11 @@ std::map<void*, Transaction>& transactions() {
 
 // Limits resolve as a2ui:: constants from ports/transaction_server.h.
 int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
+#ifdef A2UI_SECPOL
+    if (!proposalPermission.allows(ctp->info)) {
+        return EPERM;
+    }
+#endif
     auto* o = reinterpret_cast<iofunc_ocb_t*>(ocb);
     Transaction& txn = transactions()[ocb];
     if (txn.poisoned) {
@@ -92,6 +122,11 @@ int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
 }
 
 int ioWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
+#ifdef A2UI_SECPOL
+    if (!proposalPermission.allows(ctp->info)) {
+        return EPERM;
+    }
+#endif
     auto* o = reinterpret_cast<iofunc_ocb_t*>(ocb);
     // Take the byte count from the wire, not from verify: iofunc_write_verify
     // reports EOK but zeroes nbytes for this char device (observed). The
@@ -145,6 +180,11 @@ int64_t steadyNs() {
 }
 
 int ioSignalWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
+#ifdef A2UI_SECPOL
+    if (!signalPermission.allows(ctp->info)) {
+        return EPERM;
+    }
+#endif
     auto* o = reinterpret_cast<iofunc_ocb_t*>(ocb);
     std::size_t nbytes = msg->i.nbytes;
     if (nbytes > a2ui::kMaxSignalBytes) {
@@ -184,6 +224,11 @@ int ioSignalWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
 }
 
 int ioSignalRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
+#ifdef A2UI_SECPOL
+    if (!signalPermission.allows(ctp->info)) {
+        return EPERM;
+    }
+#endif
     auto* o = reinterpret_cast<iofunc_ocb_t*>(ocb);
     int ignored = 0;
     if (iofunc_read_verify(ctp, msg, o, &ignored) != EOK) {
@@ -203,7 +248,13 @@ int ioSignalRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
 }  // namespace
 
 int runResmgrFrontend(const a2ui::EndpointContext& ctx, const std::string& signalPath,
-                      VerdictLog* log) {
+                      VerdictLog* log, const std::function<bool()>& beforeDispatch) {
+#ifdef A2UI_SECPOL
+    if (!proposalPermission.load("propose") || !signalPermission.load("signal")) {
+        fprintf(stderr, "a2uid: missing secpol device permissions\n");
+        return 1;
+    }
+#endif
     g_ctx = &ctx;
     g_registry = ctx.signals;
     g_log = log;
@@ -217,13 +268,16 @@ int runResmgrFrontend(const a2ui::EndpointContext& ctx, const std::string& signa
     resmgr_io_funcs_t ioFuncs;
     iofunc_attr_t attr;
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connectFuncs, _RESMGR_IO_NFUNCS, &ioFuncs);
+#ifdef A2UI_SECPOL
+    iofunc_attr_init(&attr, S_IFCHR, nullptr, nullptr);
+#else
     iofunc_attr_init(&attr, S_IFCHR | 0660, nullptr, nullptr);
+#endif
     ioFuncs.read = ioRead;
     ioFuncs.write = ioWrite;
     ioFuncs.close_ocb = closeOcb;
 
-    int id = resmgr_attach(dpp, nullptr, "/dev/a2ui", _FTYPE_ANY, 0, &connectFuncs, &ioFuncs,
-                           &attr);
+    int id = attachDevice(dpp, "/dev/a2ui", &connectFuncs, &ioFuncs, &attr);
     if (id == -1) {
         fprintf(stderr, "a2uid: resmgr_attach(/dev/a2ui) failed: %s\n", strerror(errno));
         return 1;
@@ -235,12 +289,15 @@ int runResmgrFrontend(const a2ui::EndpointContext& ctx, const std::string& signa
     iofunc_attr_t signalAttr;
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &signalConnectFuncs, _RESMGR_IO_NFUNCS,
                      &signalIoFuncs);
+#ifdef A2UI_SECPOL
+    iofunc_attr_init(&signalAttr, S_IFCHR, nullptr, nullptr);
+#else
     iofunc_attr_init(&signalAttr, S_IFCHR | 0600, nullptr, nullptr);
+#endif
     signalIoFuncs.read = ioSignalRead;
     signalIoFuncs.write = ioSignalWrite;
-    int signalId =
-        resmgr_attach(dpp, nullptr, signalPath.c_str(), _FTYPE_ANY, 0, &signalConnectFuncs,
-                      &signalIoFuncs, &signalAttr);
+    int signalId = attachDevice(dpp, signalPath.c_str(), &signalConnectFuncs, &signalIoFuncs,
+                                &signalAttr);
     if (signalId == -1) {
         fprintf(stderr, "a2uid: resmgr_attach(%s) failed: %s\n", signalPath.c_str(),
                 strerror(errno));
@@ -252,6 +309,9 @@ int runResmgrFrontend(const a2ui::EndpointContext& ctx, const std::string& signa
     dispatch_context_t* ctp = dispatch_context_alloc(dpp);
     if (ctp == nullptr) {
         fprintf(stderr, "a2uid: dispatch_context_alloc failed\n");
+        return 1;
+    }
+    if (beforeDispatch && !beforeDispatch()) {
         return 1;
     }
     for (;;) {

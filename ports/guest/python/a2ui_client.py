@@ -70,21 +70,27 @@ class DriveClient:
     def transact_raw(self, request: dict) -> bytes:
         """Send one framed request, return the raw reply bytes (needed to
         forward the projection substring verbatim for admission)."""
-        self._sock.sendall(encode_frame(json.dumps(request).encode()))
-        length = decode_length(_read_exact(self._sock, 4))
-        if length > REPLY_CAP:
-            raise ConnectionError(f"reply prefix {length} exceeds {REPLY_CAP}")
-        out = b""
-        while len(out) < length:
-            chunk = self._sock.recv(length - len(out))
-            if not chunk:
-                raise ConnectionError("EOF mid-frame")
-            out += chunk
-        return out
+        return self._exchange(request)[0]
+
+    def _exchange(self, request: dict) -> tuple[bytes, dict]:
+        frame = encode_frame(json.dumps(request).encode())
+        try:
+            self._sock.sendall(frame)
+            length = decode_length(_read_exact(self._sock, 4))
+            if length > REPLY_CAP:
+                raise ConnectionError(f"reply prefix {length} exceeds {REPLY_CAP}")
+            raw = _read_exact(self._sock, length)
+            parsed = json.loads(raw.decode("utf-8"), parse_constant=_invalid_constant)
+            if not isinstance(parsed, dict):
+                raise ValueError("reply is not a JSON object")
+            return raw, parsed
+        except (OSError, ValueError, RecursionError):
+            self.close()
+            raise
 
     def transact(self, request: dict) -> dict:
         """Send one framed request, return the reply object."""
-        return json.loads(self.transact_raw(request))
+        return self._exchange(request)[1]
 
     def drive(self, request: dict) -> dict:
         """Send one drive request, return the reply object."""
@@ -136,7 +142,13 @@ def extract_verbatim_projection(reply: bytes) -> str:
     Raise ValueError if the reply is malformed or the projection is missing,
     ambiguous, or not an object or array.
     """
+    if len(reply) > REPLY_CAP:
+        raise ValueError("projection reply exceeds reply cap")
     return _ProjectionReader(reply.decode("utf-8")).read()
+
+
+def _invalid_constant(value: str):
+    raise ValueError(f"invalid JSON constant: {value}")
 
 
 class _ProjectionReader:

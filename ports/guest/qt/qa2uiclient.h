@@ -36,6 +36,8 @@ class QA2uiClient : public QObject {
 
   private:
     explicit QA2uiClient(QIODevice* device, int timeoutMs);
+    QByteArray exchange(const QJsonObject& request, QJsonObject* parsed);
+    QByteArray invalidate();
     bool readExact(char* out, qint64 len);
 
     static constexpr int kRequestCapBytes = 64 * 1024;

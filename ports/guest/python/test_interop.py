@@ -11,8 +11,10 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -124,6 +126,7 @@ def check_transport():
                 check("oversize-reply", False)
             except ConnectionError as error:
                 check("oversize-reply", "exceeds" in str(error), str(error))
+            check("oversize-reply-closes", guest.fileno() == -1)
         server.result()
 
 
@@ -203,6 +206,85 @@ def wait_for_daemon(proc, drive_sock):
     return True
 
 
+def check_bound_uds(daemon):
+    fixture = json.loads((Path(HERE).parent / "bound-interop.json").read_text())
+    pairs = {}
+    with tempfile.TemporaryDirectory(prefix="a2ui-bound-") as directory:
+        drive_sock = os.path.join(directory, "drive")
+        sig_sock = os.path.join(directory, "signal")
+        proc = None
+        client = None
+
+        def start():
+            nonlocal proc, client
+            proc = subprocess.Popen([daemon, "--socket", drive_sock, "--signal-dev",
+                                     sig_sock, "--admit-bind-state", "--verdict-log",
+                                     os.path.join(directory, "verdicts.jsonl")])
+            if not wait_for_daemon(proc, drive_sock) or not wait_for_daemon(proc, sig_sock):
+                raise RuntimeError("bound UDS daemon did not start")
+            client = DriveClient.unix(drive_sock)
+
+        try:
+            start()
+            for step in fixture["steps"]:
+                if "signal" in step:
+                    name = step["signal"]
+                    check("uds-signal-" + name,
+                          post_signal(sig_sock, fixture["signals"][name]) == "ok\n")
+                elif "issue" in step:
+                    raw = client.transact_raw(fixture["drive"])
+                    parsed = json.loads(raw)
+                    pairs[step["issue"]] = parsed["token"], extract_verbatim_projection(raw)
+                    expect_reply("uds-drive-" + step["issue"], parsed["decisions"],
+                                 "store", step["decision"])
+                elif "admit" in step:
+                    token, projection = pairs[step["admit"]]
+                    if step.get("tamper") == "tag":
+                        token = dict(token, tag="1" if token["tag"] == "0" else "0")
+                    if step.get("tamper") == "projection":
+                        projection += " "
+                    expect_reply("uds-admit-" + step["admit"], client.admit(token, projection),
+                                 "admit", step["expect"])
+                elif step["restart"]:
+                    proc.terminate()
+                    proc.wait(timeout=10)
+                    try:
+                        client.admit(*pairs["reparked"])
+                        check("uds-loss-no-admission", False)
+                    except OSError:
+                        check("uds-loss-no-admission", client._sock.fileno() == -1)
+                    for path in (drive_sock, sig_sock):
+                        Path(path).unlink(missing_ok=True)
+                    start()
+        finally:
+            if client is not None:
+                client.close()
+            if proc is not None and proc.poll() is None:
+                proc.terminate()
+                proc.wait(timeout=10)
+
+
+def check_bad_replies():
+    for name, wire in [("truncated", b"\x00\x00\x00\x08{"),
+                       ("malformed", encode_frame(b'{"admit":"allow"'))]:
+        guest, peer = socket.socketpair()
+        guest.settimeout(5)
+        peer.settimeout(5)
+        with DriveClient(guest) as client, peer:
+            peer.sendall(wire)
+            peer.shutdown(socket.SHUT_WR)
+            try:
+                client.admit({}, "{}")
+                check(name + "-no-admission", False)
+            except (OSError, ValueError):
+                check(name + "-no-admission", guest.fileno() == -1)
+            try:
+                client.drive({"op": "drive"})
+                check(name + "-no-reuse", False)
+            except OSError:
+                check(name + "-no-reuse", True)
+
+
 def check_projection_extraction():
     projection = '[ {"label": "café [ }", "items": [true, null]}, -1.25e+3 ]'
     for name, decoy in (
@@ -215,6 +297,9 @@ def check_projection_extraction():
               extract_verbatim_projection(reply.encode()) == projection)
     check("projection-escaped-key",
           extract_verbatim_projection(br'{"project\u0069on":{ }}') == "{ }")
+    check("projection-after-token", extract_verbatim_projection(
+        br'{"token":{"projection":{}},"project\u0069on" : [ ], "other":{"projection":[]}}'
+    ) == "[ ]")
 
     for name, reply in (
         ("nested-only", b'{"nested":{"projection":{}}}'),
@@ -236,9 +321,11 @@ def check_projection_extraction():
 
 
 def main():
+    check_bad_replies()
     check_transport()
     daemon = os.environ.get("A2UI_DAEMON") or os.path.join(HERE, "..", "..", "..",
                                                             "ports", "a2uid-linux")
+    check_bound_uds(daemon)
     # Unit: framing codec matches the C++ contract exactly.
     check("encode-shape", encode_frame(b'{"a":1}') == b"\x00\x00\x00\x07{\"a\":1}")
     check("decode-order", decode_length(b"\x01\x02\x03\x04") == 0x01020304)

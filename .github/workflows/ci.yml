@@ -79,7 +79,7 @@ jobs:
             | tee "$evidence/binary-hardening.md"
           sbom="$evidence/a2ui-qnx-sbom.cdx.json"
           python3 scripts/generate-sbom.py --build-dir build --output "$sbom" "${artifact_args[@]}"
-          python3 scripts/generate-sbom.py --verify "$sbom"
+          python3 scripts/generate-sbom.py --verify "$sbom" "${artifact_args[@]}"
           (
             cd "$evidence"
             sha256sum -- "${names[@]}" a2ui-qnx-sbom.cdx.json binary-hardening.md > SHA256SUMS

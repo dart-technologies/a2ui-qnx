@@ -24,6 +24,11 @@ class HardeningGates(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.temp = Path(temp.name)
+        (self.temp / "CMakeCache.txt").write_text(
+            f"CMAKE_COMMAND:INTERNAL={shutil.which('cmake')}\n"
+            f"CMAKE_CXX_COMPILER:FILEPATH={shutil.which('c++')}\n",
+            encoding="utf-8",
+        )
 
     def expect_exit(self, expected, script, *args):
         result = subprocess.run(
@@ -56,11 +61,6 @@ class HardeningGates(unittest.TestCase):
         self.expect_exit(2, script, *args, "--fortify-exception", "fixture:", bad)
 
     def test_artifact_verification_rejects_missing_and_tampered_files(self):
-        (self.temp / "CMakeCache.txt").write_text(
-            f"CMAKE_COMMAND:INTERNAL={shutil.which('cmake')}\n"
-            f"CMAKE_CXX_COMPILER:FILEPATH={shutil.which('c++')}\n",
-            encoding="utf-8",
-        )
         script = "generate-sbom.py"
         sbom = self.temp / "release.cdx.json"
         artifact = self.temp / "daemon"
@@ -76,6 +76,22 @@ class HardeningGates(unittest.TestCase):
         self.expect_exit(0, script, "--build-dir", self.temp, "--output", sbom)
         empty = self.expect_exit(1, script, "--verify", sbom)
         self.assertIn("SBOM contains no built artifacts", empty.stderr)
+
+    def test_artifact_verification_requires_each_expected_path(self):
+        script = "generate-sbom.py"
+        sbom = self.temp / "release.cdx.json"
+        first = self.temp / "daemon"
+        second = self.temp / "alternate" / "daemon"
+        second.parent.mkdir()
+        first.write_bytes(b"first build")
+        second.write_bytes(b"second build")
+        output = ("--build-dir", self.temp, "--output", sbom)
+        artifacts = ("--artifact", first, "--artifact", second)
+        self.expect_exit(0, script, *output, "--artifact", first)
+        missing = self.expect_exit(1, script, "--verify", sbom, *artifacts)
+        self.assertIn("missing required artifact(s) from SBOM: alternate/daemon", missing.stderr)
+        self.expect_exit(0, script, *output, *artifacts)
+        self.expect_exit(0, script, "--verify", sbom, *artifacts)
 
 
 if __name__ == "__main__":

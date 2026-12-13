@@ -106,7 +106,7 @@ def artifact_components(paths, output):
         }
 
 
-def verify(sbom):
+def verify(sbom, required_artifacts):
     bom = json.loads(sbom.read_text(encoding="utf-8"))
     if not isinstance(bom, dict) or bom.get("bomFormat") != "CycloneDX" or bom.get("specVersion") != "1.5":
         raise ValueError("expected a CycloneDX 1.5 SBOM")
@@ -129,14 +129,17 @@ def verify(sbom):
                 or not re.fullmatch(r"[0-9a-f]{64}", hashes[0])):
             raise ValueError(f"invalid artifact record: {item.get('name')}")
         path = sbom.parent / relative
-        if path in verified:
+        if relative in verified:
             raise ValueError(f"{path}: duplicate artifact")
         actual_hash, actual_size = artifact_digest(path)
         if actual_hash != hashes[0] or actual_size != size:
             raise ValueError(f"{path}: SHA-256 or size mismatch")
-        verified.add(path)
+        verified.add(relative)
     if not verified:
         raise ValueError("SBOM contains no built artifacts")
+    required = {Path(os.path.relpath(path, sbom.parent)) for path in required_artifacts}
+    if missing := required - verified:
+        raise ValueError(f"missing required artifact(s) from SBOM: {', '.join(map(str, sorted(missing)))}")
     print(f"Verified SHA-256 and size for {len(verified)} artifact(s)")
 
 
@@ -164,13 +167,11 @@ def main():
     mode.add_argument("--output", type=Path, help="output CycloneDX JSON file")
     mode.add_argument("--verify", type=Path, metavar="SBOM", help="verify artifacts relative to an existing SBOM")
     parser.add_argument("--artifact", type=Path, action="append", default=[], metavar="PATH",
-                        help="record the name, SHA-256 and size of a built binary")
+                        help="record a built binary with --output or require its recorded path with --verify")
     args = parser.parse_args()
-    if args.verify and args.artifact:
-        parser.error("--artifact is only used with --output")
     try:
         if args.verify:
-            verify(args.verify)
+            verify(args.verify, args.artifact)
         else:
             bom = generate(args.build_dir, args.artifact, args.output)
             args.output.write_text(json.dumps(bom, indent=2) + "\n", encoding="utf-8")

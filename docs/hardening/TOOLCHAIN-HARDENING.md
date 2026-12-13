@@ -181,7 +181,8 @@ cmake --build build-no-exceptions -j4 --target a2ui_core
 ```bash
 python3 scripts/generate-sbom.py --build-dir build --output build/a2ui-qnx-sbom.cdx.json \
   --artifact build/ports/a2uid-linux --artifact build/ports/can_bridge
-python3 scripts/generate-sbom.py --verify build/a2ui-qnx-sbom.cdx.json
+python3 scripts/generate-sbom.py --verify build/a2ui-qnx-sbom.cdx.json \
+  --artifact build/ports/a2uid-linux --artifact build/ports/can_bridge
 ```
 
 Use a clean checkout and the same CMake build directory used for the artifacts.
@@ -190,6 +191,10 @@ the Git SHA and compiler/CMake versions selected by the CMake cache.
 Repeat `--artifact` for each deployment binary; the BOM records its name,
 path relative to the BOM, exact SHA-256, and byte size. `--verify` refuses
 an empty artifact inventory, missing files, and hash or size mismatches.
+Pass the expected deployment paths with `--verify --artifact` to also reject
+a BOM that omits any of them. Paths passed on the command line are relative
+to the working directory unless absolute; matching uses the full path, not
+just the filename. Release CI passes its deployment list explicitly.
 CI publishes the exact deployment binaries, artifact-bound CycloneDX 1.5
 SBOM, ELF report and `SHA256SUMS` together in `release-hardening-evidence`,
 so integrity can be checked after download. A hash check is not a signature;

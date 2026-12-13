@@ -1,7 +1,23 @@
 # QNX secpol privilege separation (W3 / R-09)
 
-**Status:** draft SDP 8.0 integration profile. The policy has not been compiled
-or enforced on a QNX target. Portable tests do not exercise this profile.
+**Status:** draft SDP 8.0 integration profile. On earlier native runs,
+the privilege probe could create public channels as `a2ui_run_t`,
+including with the PR policy alone. The explicit startup lockdown below
+needs a native rerun. FD/coid handoff and OEM supervisor checks also
+remain unverified. Portable tests do not exercise this profile.
+
+At `520bda7`, the [compiled policy inspection][inspect] showed
+`PUBLIC_CHANNEL allow root non-root inherit lock` for `a2ui_run_t`.
+A separate non-root probe also created a public channel before trying
+to regain the ability. This establishes a baseline grant, not
+reacquisition. QNX's [description of ability exclusions][exclusion]
+warns that a leading minus sign only affects its own rule and does
+not necessarily deny the ability. Whether the init grant also survived transition in
+the daemon was not established: the [policy language][language]
+documents inheritance for child processes, while the [transition
+API][transition] does not specify how existing locks interact with the
+target type's abilities. Inspect the compiled type and compare
+effective abilities before and after transition on the bench.
 
 ## Subjects and endpoints
 
@@ -41,8 +57,8 @@ state in memory.
 | --- | --- |
 | Launch and preflight | OEM pushes the enforcing policy **before** launching the hardened binary under the service UID/GID and `a2ui_init_t`. The single hardened binary rejects key/salt arguments and generates its [runtime key](RUNTIME-ENTROPY.md#qnx-deployment-gate) from the BSP's trusted, seeded `/dev/random` service before opening the audit file or attaching endpoints ([daemon preflight](../../qnx/a2uid.cc#L163-L222)). Grant the init type only the needed connection to the OEM random service; no random-service access is needed after transition. Load the optional OEM action table read-only and close it before dispatch. Preserve only expected inherited FDs and trusted stdio. |
 | Publish without dispatch | `name_attach` registers `/dev/name/local/a2ui` and `dispatch_create` creates a public resource-manager channel. Grant `public_channel` at init and authorize **exact** paths via `allow_attach` (not broad `pathspace`). `secpol_resmgr_attach` does ordinary attach if policy is unavailable; the hardened build requires policy-applied permission changes with closed initial modes. Allocate dispatch context before transition. A visible name/open attempt is not readiness: requests may queue, but neither receive/dispatch loop runs until the drop. |
-| One-way drop | [`secpol_transition_type` to `a2ui_run_t`](../../qnx/a2uid.cc#L247-L267), restricted by the init type's `settypeid` range. This is a required transition, not a best-effort fallback. An attach, permission setup, transition or worker-start error exits the process without dispatching; supervisor waits for `a2uid: hardened dispatch ready`, not just pathname visibility. Do not mix policy-managed reductions with ad hoc grants via `procmgr_ability` or mark the relevant abilities `unlock`. |
-| Serve | Receive/reply on preexisting channels (`qnx/channel_server.cc`, `qnx/resmgr_frontend.cc`), use normal in-process memory, synchronization and clocks, and keep access to the filesystem service/stdio actually needed on the BSP. Explicitly deny `public_channel` in both UID domains using `nonroot` and `-public_channel`: the SDP 8.0 lab policy allowed public channel creation when the steady-state type had no explicit rule. Do not grant steady-state path registration, type or UID/GID changes, ability escalation, privileged scheduling, interrupts, physical memory, I/O privileges or cross-process debug. Verify the merged policy's effective abilities including compiler defaults and global `default_rules`. |
+| One-way drop | [`secpol_transition_type` to `a2ui_run_t`](../../qnx/a2uid.cc#L248-L271), restricted by the init type's `settypeid` range. This is a required transition, not a best-effort fallback. As a narrow exception to the general recommendation to let policy manage abilities after transition, the hardened binary then [denies and locks `public_channel` in both UID domains](../../qnx/public_channel.h). It also verifies `ChannelCreate(0)` fails with `EPERM`: with the default [`procnto -bl` behavior][procnto], a locked-ability change can otherwise silently do nothing. Any attach, permission setup, transition, lockdown, or worker-start error exits before dispatch. The supervisor waits for `a2uid: hardened dispatch ready`, not just pathname visibility. |
+| Serve | Receive/reply on preexisting channels (`qnx/channel_server.cc`, `qnx/resmgr_frontend.cc`). The policy requests `-public_channel` for the run type and marks only this ability mutable so startup can lock the denial. The init grant is not inherited across spawn/exec; that modifier does not establish behavior across a type transition. Do not grant steady-state path registration, type or UID/GID changes, ability escalation, privileged scheduling, interrupts, physical memory, I/O privileges or cross-process debug. Verify the merged policy's effective abilities including compiler defaults and global `default_rules`. |
 | Audit storage | Append and `fsync` on the inherited audit FD (`ports/verdict_log.cc:131–158`). Default rotation also opens backup paths and truncates the live FD (`ports/verdict_log.cc:38–48,115–129`): if enabled, grant ordinary DAC to that one private directory and its files; no additional procmgr abilities should be needed. Use a trusted, private service-owned directory (0700), private files (0600), and a fixed trusted absolute log path. No shared `/tmp` or client-writable ancestors. To avoid steady-state backup opens use `--verdict-log-max-mb 0` with external retention on a separate bounded volume. The existing logger does not fail the transaction on append errors; inspect the audit records themselves. |
 
 [Draft secpol fragment](a2uid.secpol) is **not** a bootable system policy.
@@ -77,9 +93,12 @@ isolate that data; never infer an all-files prohibition from secpol.
    `secpol_probe /path/to/existing-foreign-fixture`. Compare to the real
    daemon's post-transition type and effective abilities. Separately verify
    the running daemon did not retain bootstrap resources or abilities. Use
-   [`secpol -f ability -a public_channel -t a2ui_run_t`][inspect] to check the
-   compiled denial and confirm it with the probe. Do not expose an in-daemon
-   debug/negative-test interface.
+   [`secpol -f ability -a public_channel -t a2ui_run_t`][inspect] to inspect
+   the policy grant, and compare the direct steady-type probe with
+   `secpol_probe --from-init /path/to/existing-foreign-fixture` launched
+   as `a2ui_init_t`. The latter exercises the same transition and ability
+   lockdown as the daemon; its success is not proof that policy alone denies
+   creation. Do not expose an in-daemon debug/negative-test interface.
 3. Retain build ID and policy digest, target/OS builds, type/ability and
    permission snapshots, test transcripts, and sanitized verdict records.
    Have an independent reviewer rerun on the OEM bench. Any unexplained
@@ -91,8 +110,10 @@ isolate that data; never infer an all-files prohibition from secpol.
 | Unauthorized file access | `a2ui_run_t` as 4710:4710: attempts both read-open and write-open of an existing private foreign fixture; both fail with permission denied. Fixture owner verifies it exists, is usable, and is unchanged. Guest and producer cannot read/modify the real verdict log or its directory; the daemon can append there. |
 | Privilege reacquisition | Steady probe: `setuid(0)`, transition back to `a2ui_init_t`, and re-enable `public_channel` using `procmgr_ability`; each must be ineffective. Verify the actual operation again, since a locked-ability change can be ignored by some kernels rather than return an error. |
 | Restricted operations | Probe: public `ChannelCreate(0)` fails before and after the change attempt. Bench also checks an attach attempt at a harmless reserved path (without creating another public channel) and an above-unprivileged-priority request; policy denies both. Do not try real hardware writes or production service calls. |
-| Endpoint isolation | Guest cannot open/write the signal device or post signals via either proposal transport; producer cannot use native proposals or read/write a guest transaction. Try normal file open, direct channel connection where applicable, and a deliberately passed FD/coid where supported; assert forbidden operations never change signal/transaction state. An unrelated type with otherwise matching DAC is denied at the channel boundary. Probe default resmgr operations (including metadata changes) as both groups. |
-| Startup fail-closed | Without policy, without required mount/permission rules, with root launcher, or with the transition denied, startup fails. A missing or unreadable random service must stop startup before endpoint or audit-file creation; when entropy readiness is withheld the OEM supervisor must not launch. Verify `--salt` and `--key` with dummy values are rejected before any of those side effects. Race requests against bootstrap and deliberately delay/fail the transition on a test build: no handled requests, audit entries or signal updates before the drop. Check that exited processes leave no stale endpoint. |
+| Endpoint isolation | Guest cannot open/write the signal device or post signals via either proposal transport; producer cannot use native proposals or read/write a guest transaction. Try normal file open and direct channel connection where applicable. An unrelated type with otherwise matching DAC is denied at the channel boundary. Probe default resmgr operations (including metadata changes) as both groups. |
+| FD/coid handoff (unverified) | Where the BSP supports handoff, pass a valid signal FD/coid from producer to guest and a valid proposal FD/coid from guest to producer. Use each from the receiving identity; forbidden operations must fail without changing signal/transaction state. Record which handoff mechanisms the BSP supports. |
+| Startup fail-closed | Without policy, without required mount/permission rules, with root launcher, or with the transition denied, startup fails. In an isolated negative fixture, force a locked public-channel grant and verify that failure to establish denial prevents readiness and dispatch. A missing or unreadable random service must stop startup before endpoint or audit-file creation; when entropy readiness is withheld the OEM supervisor must not launch. Verify `--salt` and `--key` with dummy values are rejected before any of those side effects. Race requests against bootstrap and deliberately delay/fail the transition on a test build: no handled requests, audit entries or signal updates before the drop. Check that exited processes leave no stale endpoint. |
+| OEM supervisor (unverified) | On the OEM image, verify the supervisor applies the init type and non-root credentials, holds launch until policy and entropy are ready, and does not advertise readiness on pathname visibility or failed lockdown. On a successful launch it advertises readiness only after the daemon's ready signal. |
 | Functional controls | Run `a2ui-drive --signal --display driver --mask 0 --source delivered` (then mask `1ff`) as the signal producer. As a guest, run `a2ui-drive --scenario nyc_qnx_concierge` via native channel and with `--via /dev/a2ui`. For admission, use a guest bench client to send a drive followed by `{"op":"admit","token":<reply token>,"projection":<verbatim serialized projection string>}` over each transport, before another drive or signal change. Assert successful render and admission on each, the parked/driving difference, and fail-closed output after disconnected/stale signals. Check one verdict JSONL record for each actual guest transaction on both transports; exercise rotation if enabled. Verify a failed signal attempt does not supersede the last legitimate update. |
 
 The current minimal images are **not** policy fixtures.
@@ -110,9 +131,10 @@ persistent audit behavior. Those require the OEM image and bench.
 
 - [Security policy language: types, abilities, channel/attach and mount rules][language]; [using security policies][using].
 - [`secpol_transition_type`][transition]; [`secpol_resmgr_attach`][attach]; [strict permission lookup][lookup] and [sender permission check][check].
-- [`name_attach`][name], [`dispatch_create`][dispatch], [abilities reference][abilities] and [`procmgr_ability`][procmgr].
+- [`name_attach`][name], [`dispatch_create`][dispatch], [abilities reference][abilities], [`procmgr_ability`][procmgr], and [`ChannelCreate`][create].
 
 [language]: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/secpol_language.html
+[exclusion]: https://www.qnx.com/developers/docs/7.0.0/com.qnx.doc.security.dev_guide/topic/manual/mac.html
 [using]: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/using_security_policies.html
 [transition]: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/secpol_transition_type.html
 [attach]: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/secpol_resmgr_attach.html
@@ -123,3 +145,5 @@ persistent audit behavior. Those require the OEM image and bench.
 [abilities]: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/abilities_reference.html
 [procmgr]: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_ability.html
 [inspect]: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/s/secpol.html
+[create]: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html
+[procnto]: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/p/procnto.html

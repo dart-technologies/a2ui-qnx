@@ -27,6 +27,7 @@
 #include "runtime_key.h"
 #endif
 #ifdef A2UI_SECPOL
+#include "public_channel.h"
 #include "request_permission.h"
 #endif
 #include "signal_registry.h"
@@ -252,6 +253,9 @@ int main(int argc, char** argv) {
     return a2ui_qnx::runResmgrFrontend(ctx, signalPath, log.get(), [&args] {
         if (secpol_transition_type(nullptr, a2ui_qnx::kRunType, SECPOL_TYPE_NAME) != 0) {
             perror("a2uid: secpol_transition_type");
+            return false;
+        }
+        if (!a2ui_qnx::dropPublicChannel()) {
             return false;
         }
         pthread_t channel;

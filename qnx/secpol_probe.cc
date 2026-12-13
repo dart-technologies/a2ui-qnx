@@ -3,9 +3,13 @@
 #include <fcntl.h>
 #include <secpol/secpol.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/neutrino.h>
 #include <sys/procmgr.h>
 #include <unistd.h>
+
+#include "public_channel.h"
+#include "request_permission.h"
 
 namespace {
 
@@ -37,14 +41,25 @@ bool checkPublicChannel(const char* label) {
 
 int main(int argc, char** argv) {
     constexpr char initType[] = "a2ui_init_t";
-    if (argc != 2 || argv[1][0] != '/' || getuid() == 0 || geteuid() == 0 ||
+    const bool fromInit = argc == 3 && strcmp(argv[1], "--from-init") == 0;
+    if ((argc != 2 && !fromInit) || argv[argc - 1][0] != '/' ||
+        getuid() == 0 || geteuid() == 0 ||
         secpol_get_type_id(nullptr, initType) == SECPOL_INVALID_TYPE) {
-        fputs("usage: run secpol_probe FOREIGN_FIXTURE as the non-root a2ui_run_t identity\n",
-              stderr);
+        fputs("usage: secpol_probe [--from-init] FOREIGN_FIXTURE\n", stderr);
         return 2;
     }
-    bool pass = checkOpen(argv[1], O_RDONLY, "foreign fixture read");
-    pass &= checkOpen(argv[1], O_WRONLY, "foreign fixture write");
+    if (fromInit) {
+        if (secpol_transition_type(nullptr, a2ui_qnx::kRunType, SECPOL_TYPE_NAME) != 0) {
+            perror("secpol_probe: secpol_transition_type");
+            return 1;
+        }
+        if (!a2ui_qnx::dropPublicChannel()) {
+            return 1;
+        }
+    }
+    const char* fixture = argv[argc - 1];
+    bool pass = checkOpen(fixture, O_RDONLY, "foreign fixture read");
+    pass &= checkOpen(fixture, O_WRONLY, "foreign fixture write");
     pass &= checkPublicChannel("public channel before reacquisition");
     const int rc = procmgr_ability(
         0, PROCMGR_ADN_NONROOT | PROCMGR_AOP_ALLOW | PROCMGR_AID_PUBLIC_CHANNEL,

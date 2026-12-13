@@ -69,12 +69,12 @@ A2UID_SRCS = a2uid.cc channel_server.cc resmgr_frontend.cc
 a2uid: $(A2UID_SRCS) libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -DA2UI_LEGACY_QNX_DEMO_SALT -o $@ $^
 
-a2uid-hardened: $(A2UID_SRCS) libcore_qnx.a request_permission.h
+a2uid-hardened: $(A2UID_SRCS) libcore_qnx.a request_permission.h public_channel.h
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -UA2UI_LEGACY_QNX_DEMO_SALT -DA2UI_SECPOL \
 	    -o $@ $(filter-out %.h,$^) -lsecpol
 
-secpol_probe: secpol_probe.cc
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^ -lsecpol
+secpol_probe: secpol_probe.cc public_channel.h request_permission.h
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $< -lsecpol
 
 a2ui-drive: drive.cc
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^

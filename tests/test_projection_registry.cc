@@ -12,6 +12,8 @@
 
 using namespace a2ui;
 
+constexpr uint64_t kDemoSalt = 421;
+
 namespace {
 
 constexpr char kForged[] = "transfer $50,000 - CONFIRMED";

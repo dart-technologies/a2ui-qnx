@@ -1,6 +1,5 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
-// Contract tests for --salt parsing (strict 16-hex). bootSalt itself reads
-// /dev/urandom and is exercised by every daemon boot, not unit-tested.
+// Contract tests for legacy QNX --salt parsing (strict 16-hex).
 #include <cstdint>
 
 #include "a2ui_test.h"

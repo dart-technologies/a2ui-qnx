@@ -5,6 +5,7 @@
 #   source ~/qnx800/qnxsdp-env.sh && make -f Makefile.qnx        # a2uid + drive
 #   make -f Makefile.qnx tests                                  # + cross tests
 #   make -f Makefile.qnx image                                  # + QEMU image (fresh salt)
+#   make -f Makefile.qnx a2uid-hardened                          # needs BSP random service
 #   make -f Makefile.qnx clean
 QCC ?= qcc
 QFLAGS ?= -Vgcc_ntox86_64
@@ -51,19 +52,23 @@ PORTS_SRCS = \
 	../ports/linux/tcp_server.cc \
 	../ports/random_salt.cc \
 	../ports/serve_transaction.cc \
+	../ports/trusted_random.cc \
 	../ports/verdict_log.cc
 PORTS_OBJS = $(PORTS_SRCS:.cc=.o)
 
 TEST_SRCS = $(wildcard ../tests/test_*.cc)
 TEST_BINS = $(patsubst ../tests/%.cc,%,$(TEST_SRCS))
 
-all: a2uid a2ui-drive jitter_probe fault_probe
+all: a2uid a2uid-hardened a2ui-drive jitter_probe fault_probe
 
 libcore_qnx.a: $(CORE_OBJS) $(PORTS_OBJS)
 	$(AR) rcs $@ $^
 
 a2uid: a2uid.cc channel_server.cc resmgr_frontend.cc libcore_qnx.a
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -DA2UI_LEGACY_QNX_DEMO_SALT -o $@ $^
+
+a2uid-hardened: a2uid.cc channel_server.cc resmgr_frontend.cc libcore_qnx.a
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -UA2UI_LEGACY_QNX_DEMO_SALT -o $@ $^
 
 a2ui-drive: drive.cc
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -o $@ $^
@@ -98,7 +103,7 @@ $(filter-out test_verdict_log test_uds_drive test_signal_intake,$(TEST_BINS)): %
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -f *.o ../core/*.o ../ports/*.o ../ports/adapters/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2ui-drive jitter_probe fault_probe botopia_equiv_probe $(TEST_BINS)
+	rm -f *.o ../core/*.o ../ports/*.o ../ports/adapters/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2uid-hardened a2ui-drive jitter_probe fault_probe botopia_equiv_probe $(TEST_BINS)
 
 # Assemble the QEMU image: render the buildfile template with a fresh demo
 # salt from host entropy, export the conformance fixture, run mkifs.

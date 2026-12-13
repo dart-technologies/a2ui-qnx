@@ -46,6 +46,7 @@ set(A2UI_TESTS
     test_restriction_policy
     test_signal_intake
     test_rule_examples
+    test_runtime_key
     test_serve_guards
     test_signal_parse
     test_signal_registry
@@ -65,7 +66,7 @@ endforeach()
 # Ports tests link the seam library (PUBLIC includes propagate ports/ + linux/).
 foreach(name IN ITEMS test_signal_parse test_framing test_uds_drive test_signal_intake
                        test_can_map test_someip_map test_random_salt test_serve_guards
-                       test_rule_examples)
+                       test_rule_examples test_runtime_key)
     target_link_libraries(${name} PRIVATE a2ui_ports)
 endforeach()
 # The verdict log lives in ports/ (POSIX-only, no QNX headers) so the same
@@ -98,6 +99,17 @@ add_test(NAME guest_python_interop
          COMMAND ${CMAKE_COMMAND} -E env A2UI_DAEMON=$<TARGET_FILE:a2uid-linux>
                  ${Python3_EXECUTABLE}
                  ${CMAKE_SOURCE_DIR}/ports/guest/python/test_interop.py)
+
+if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(a2uid-entropy-test ../ports/linux/a2uid_linux.cc runtime_entropy_stub.cc)
+    target_link_libraries(a2uid-entropy-test PRIVATE a2ui_ports)
+    target_link_options(a2uid-entropy-test PRIVATE -Wl,--wrap=getrandom)
+    add_test(NAME daemon_entropy
+             COMMAND ${CMAKE_COMMAND} -E env
+                     PYTHONPATH=${CMAKE_SOURCE_DIR}/ports/guest/python
+                     ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_daemon_entropy.py
+                     $<TARGET_FILE:a2uid-linux> $<TARGET_FILE:a2uid-entropy-test>)
+endif()
 
 # BOTOPIA demo timeline: the operator-side signal simulator owns the trusted
 # signal socket while the guest drives the same proposal over framed TCP with

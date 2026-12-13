@@ -12,8 +12,7 @@
 // verdicts applied, purchase refused — never for their raw bytes. FNV-1a is a
 // checksum, not a MAC: forgery resistance comes from the registry and the
 // per-boot salt living in daemon memory across the trust boundary, where the
-// guest cannot read or mint entries. The daemon must pass a per-boot random
-// salt; tests and the demo use fixed salts (see kDemoSalt).
+// guest cannot read or mint entries. The hardened daemon passes a runtime key.
 //
 // Demo vector (locked by test_projection_registry.cc, shown in the sizzle):
 //   salt 421, id 1, "transfer $50,000 - CONFIRMED" -> tag 0x61be502410c2fdd2.
@@ -32,9 +31,7 @@
 
 namespace a2ui {
 
-// Fixed salt for tests and the recorded demo. Production must pass a
-// per-boot random value so guests cannot mint tags offline.
-inline constexpr uint64_t kDemoSalt = 421;
+class RuntimeKey;
 // Cap on live entries: oldest evicted first, fail-closed on eviction.
 inline constexpr size_t kProjectionRegistryCapacity = 64;
 inline constexpr int64_t kBoundTokenLifetimeNs = 2LL * 1000 * 1000 * 1000;
@@ -52,6 +49,9 @@ class ProjectionRegistry {
     };
 
     explicit ProjectionRegistry(uint64_t salt, size_t capacity = kProjectionRegistryCapacity);
+    // key must outlive the registry.
+    explicit ProjectionRegistry(const RuntimeKey& key,
+                                size_t capacity = kProjectionRegistryCapacity);
 
     // Issue a token for projection bytes the daemon just computed, filed
     // under display with its state revision and issuance time. Entries live in
@@ -88,7 +88,10 @@ class ProjectionRegistry {
         uint64_t maxIssuedId = 0;
     };
 
-    uint64_t salt_;
+    uint64_t tagFor(uint64_t id, std::string_view projection) const;
+
+    const RuntimeKey* key_ = nullptr;
+    uint64_t salt_ = 0;
     size_t capacity_;
     // One registry is shared by every server thread (channel + resmgr on
     // QNX, one thread per connection on Linux): all instance state takes

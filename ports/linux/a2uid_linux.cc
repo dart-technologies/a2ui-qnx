@@ -35,10 +35,15 @@ void usage(const char* prog) {
             "  --socket PATH: drive seam (default /tmp/a2ui.sock)\n"
             "  --signal-dev PATH: trusted signal intake (default /tmp/a2ui_signals.sock)\n"
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
-            "  --verdict-log-max-mb N: rotate each N MiB (default 8, 0 disables)\n"
+            "  --verdict-log-max-mb N: rotate each N MiB (default 8)\n"
+            "  --verdict-log-pending N: queued summaries (1-256, default 64)\n"
             "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --demo-tcp PORT: also serve framed drive on 127.0.0.1:PORT (demo only)\n"
+            "  --projection-displays N: tracked displays (1-128, default 128)\n"
+            "  --connections N: live connections (1-32, default 32)\n"
+            "  --connections-per-process N: UDS connections per Linux PID (1-32, default 4)\n"
+            "  --frame-timeout-ms N: deadline per header/body/write (1-10000, default 2000)\n"
             "  --admit-bind-state: also refuse expired tokens or\n"
             "                      tokens superseded by a newer issue or state\n"
             "                      revision (default: pure byte-authenticity)\n"
@@ -85,11 +90,14 @@ int main(int argc, char** argv) {
     signal(SIGPIPE, SIG_IGN);
     bool demoSnapshot = false;
     bool bindAdmit = false;
+    size_t projectionDisplays = a2ui::kProjectionRegistryDisplays;
+    a2ui::ports::ConnectionLimits connections;
     std::string socketPath = "/tmp/a2ui.sock";
     std::string signalPath = "/tmp/a2ui_signals.sock";
     std::string verdictPath;
     int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
     int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
+    size_t verdictPending = a2ui_qnx::VerdictLog::kDefaultPending;
     std::string actionsPath;
     int demoTcpPort = 0;
     for (int i = 1; i < argc; ++i) {
@@ -104,11 +112,20 @@ int main(int argc, char** argv) {
         } else if (strcmp(argv[i], "--verdict-log-max-mb") == 0 && i + 1 < argc) {
             char* end = nullptr;
             long mb = strtol(argv[++i], &end, 10);
-            if (end == nullptr || *end != '\0' || mb < 0 || mb > kMaxMbFlag) {
-                fprintf(stderr, "a2uid: --verdict-log-max-mb needs 0-1048576\n");
+            if (end == nullptr || *end != '\0' || mb < 1 || mb > kMaxMbFlag) {
+                fprintf(stderr, "a2uid: --verdict-log-max-mb needs 1-1048576\n");
                 return 2;
             }
             verdictMaxBytes = static_cast<int64_t>(mb) * 1024 * 1024;
+        } else if (strcmp(argv[i], "--verdict-log-pending") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long pending = strtol(argv[++i], &end, 10);
+            if (*end != '\0' || pending < 1 ||
+                pending > static_cast<long>(a2ui_qnx::VerdictLog::kMaxPending)) {
+                fprintf(stderr, "a2uid: --verdict-log-pending needs 1-256\n");
+                return 2;
+            }
+            verdictPending = static_cast<size_t>(pending);
         } else if (strcmp(argv[i], "--verdict-log-keep") == 0 && i + 1 < argc) {
             char* end = nullptr;
             long keep = strtol(argv[++i], &end, 10);
@@ -126,6 +143,30 @@ int main(int argc, char** argv) {
                 return 2;
             }
             demoTcpPort = static_cast<int>(port);
+        } else if (i + 1 < argc &&
+                   (strcmp(argv[i], "--projection-displays") == 0 ||
+                    strcmp(argv[i], "--connections") == 0 ||
+                    strcmp(argv[i], "--connections-per-process") == 0 ||
+                    strcmp(argv[i], "--frame-timeout-ms") == 0)) {
+            const char* flag = argv[i];
+            char* end = nullptr;
+            const long value = strtol(argv[++i], &end, 10);
+            const bool displays = strcmp(flag, "--projection-displays") == 0;
+            const bool timeout = strcmp(flag, "--frame-timeout-ms") == 0;
+            const long max = displays ? a2ui::kProjectionRegistryDisplays : timeout ? 10000 : 32;
+            if (*end != '\0' || value < 1 || value > max) {
+                fprintf(stderr, "a2uid: %s needs 1-%ld\n", flag, max);
+                return 2;
+            }
+            if (displays) {
+                projectionDisplays = static_cast<size_t>(value);
+            } else if (timeout) {
+                connections.frameTimeoutMs = static_cast<int>(value);
+            } else if (strcmp(flag, "--connections") == 0) {
+                connections.total = static_cast<int>(value);
+            } else {
+                connections.perProcess = static_cast<int>(value);
+            }
         } else if (strcmp(argv[i], "--admit-bind-state") == 0) {
             bindAdmit = true;
         } else if (strcmp(argv[i], "--actions") == 0 && i + 1 < argc) {
@@ -134,6 +175,10 @@ int main(int argc, char** argv) {
             usage(argv[0]);
             return 2;
         }
+    }
+    if (demoTcpPort != 0 && connections.total < 4) {
+        fprintf(stderr, "a2uid: --demo-tcp requires at least four connection slots\n");
+        return 2;
     }
     const auto key = a2ui::RuntimeKey::generate();
     if (!key) {
@@ -148,7 +193,7 @@ int main(int argc, char** argv) {
     if (!verdictPath.empty()) {
         try {
             log = std::make_unique<a2ui_qnx::VerdictLog>(verdictPath, verdictMaxBytes,
-                                                         verdictKeep);
+                                                         verdictKeep, verdictPending);
         } catch (const std::exception& e) {
             fprintf(stderr, "a2uid: %s\n", e.what());
             return 1;
@@ -157,7 +202,8 @@ int main(int argc, char** argv) {
         fflush(stdout);
     }
     a2ui::SignalRegistry registry;
-    a2ui::ProjectionRegistry projections(*key);
+    a2ui::ProjectionRegistry projections(*key, a2ui::kProjectionRegistryCapacity,
+                                         projectionDisplays);
     std::shared_ptr<a2ui::OverlayActionClasses> overlay;
     if (!actionsPath.empty()) {
         bool ok = false;
@@ -209,18 +255,19 @@ int main(int argc, char** argv) {
     std::thread intake(a2ui::ports::runSignalIntake, &registry, signalPath, std::move(intakeReady));
     intake.detach();
     if (!awaitReady(intakeFuture, "signal intake")) {
-        return 1;
+        _Exit(1);
     }
     if (demoTcpPort != 0) {
         printf("a2uid: DEMO MODE: TCP seam on 127.0.0.1:%d (--demo-tcp)\n", demoTcpPort);
         fflush(stdout);
         std::promise<bool> tcpReady;
         std::future<bool> tcpFuture = tcpReady.get_future();
-        std::thread tcp(a2ui::ports::runTcpServer, ctx, demoTcpPort, audit, std::move(tcpReady));
+        std::thread tcp(a2ui::ports::runTcpServer, ctx, demoTcpPort, audit, std::move(tcpReady),
+                        connections);
         tcp.detach();
         if (!awaitReady(tcpFuture, "TCP seam")) {
-            return 1;
+            _Exit(1);
         }
     }
-    return a2ui::ports::runUdsServer(ctx, socketPath, audit);
+    _Exit(a2ui::ports::runUdsServer(ctx, socketPath, audit, {}, connections));
 }

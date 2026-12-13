@@ -67,11 +67,14 @@ int runChannelServer(int chid, const a2ui::EndpointContext& ctx, VerdictLog* log
         // exceeding the cap, so a truncated oversize request can never parse
         // as a shorter valid one. (A negative field would wrap huge and also
         // reject — the safe direction.)
-        if (static_cast<std::size_t>(info.srcmsglen) > receive.size() ||
-            static_cast<std::size_t>(info.msglen) > receive.size()) {
+        const bool oversize = static_cast<std::size_t>(info.srcmsglen) > receive.size() ||
+                              static_cast<std::size_t>(info.msglen) > receive.size();
+        std::string request;
+        if (oversize) {
             reply = a2ui::requestTooLargeError();
         } else {
-            reply = a2ui::driveTransaction(std::string(receive.data(), info.msglen), ctx);
+            request.assign(receive.data(), static_cast<std::size_t>(info.msglen));
+            reply = a2ui::driveTransaction(request, ctx);
         }
         // >= : the reply goes out with a trailing NUL, so size+1 must fit the
         // client's 256 KiB buffer; == without the fix overflows by one.
@@ -79,7 +82,7 @@ int runChannelServer(int chid, const a2ui::EndpointContext& ctx, VerdictLog* log
             reply = a2ui::replyTooLargeError();
         }
         if (log != nullptr) {
-            log->append(std::string(receive.data(), info.msglen), reply);
+            log->append(request, reply);
         }
         // NUL-terminated: MsgSend returns the status, not a byte count, so
         // the client finds the end via the terminator.

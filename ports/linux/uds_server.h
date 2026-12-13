@@ -22,7 +22,7 @@ namespace ports {
 // callers fail fast instead of running half-dead); never blocks on it.
 // Returns only on fatal error.
 int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, AuditSink audit = {},
-                 std::promise<bool> ready = std::promise<bool>());
+                 std::promise<bool> ready = std::promise<bool>(), ConnectionLimits limits = {});
 
 }  // namespace ports
 }  // namespace a2ui

@@ -11,8 +11,8 @@
 #include <sys/resmgr.h>
 
 #include <chrono>
-#include <map>
 #include <string>
+#include <utility>
 
 #include "bounded_json.h"
 #include "endpoint.h"
@@ -68,10 +68,7 @@ struct Transaction {
     bool poisoned = false;
 };
 
-std::map<void*, Transaction>& transactions() {
-    static std::map<void*, Transaction> txns;
-    return txns;
-}
+a2ui::TransactionSlots<void*, Transaction>* g_transactions = nullptr;
 
 // Limits resolve as a2ui:: constants from ports/transaction_server.h.
 int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
@@ -81,15 +78,18 @@ int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
     }
 #endif
     auto* o = reinterpret_cast<iofunc_ocb_t*>(ocb);
-    Transaction& txn = transactions()[ocb];
+    auto* pending = g_transactions->acquire(ocb);
+    if (pending == nullptr) {
+        return EAGAIN;
+    }
+    Transaction& txn = *pending;
     if (txn.poisoned) {
         return EIO;  // overflowed transaction: close and reopen, no partial drive
     }
     if (!txn.computed) {
-        txn.reply = a2ui::driveTransaction(txn.request, *g_ctx);
-        if (txn.reply.size() > a2ui::kMaxReplyBytes) {
-            txn.reply = a2ui::replyTooLargeError();
-        }
+        auto reply = a2ui::driveTransaction(txn.request, *g_ctx);
+        txn.reply = reply.size() > a2ui::kMaxReplyBytes ? a2ui::replyTooLargeError()
+                                                       : std::move(reply);
         if (g_log != nullptr) {
             g_log->append(txn.request, txn.reply);  // what was sent
         }
@@ -116,7 +116,8 @@ int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
     // it, not the message length. (attr->nbytes was sized at compute time
     // above; re-setting it here would flap the shared device size across
     // concurrent FDs for no benefit.)
-    MsgReply(ctp->rcvid, static_cast<int>(count), txn.reply.data() + offset, count);
+    MsgReply(ctp->rcvid, static_cast<int>(count),
+             count == 0 ? nullptr : txn.reply.data() + offset, count);
     o->offset += static_cast<off_t>(count);
     return _RESMGR_NOREPLY;
 }
@@ -138,7 +139,11 @@ int ioWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
     if (iofunc_write_verify(ctp, msg, o, &ignored) != EOK) {
         return errno;
     }
-    Transaction& txn = transactions()[ocb];
+    auto* pending = g_transactions->acquire(ocb);
+    if (pending == nullptr) {
+        return EAGAIN;
+    }
+    Transaction& txn = *pending;
     if (txn.computed) {
         // A write after a completed transaction starts a new one: reset the
         // accumulated request first, or the new bytes concatenate onto the
@@ -148,14 +153,18 @@ int ioWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
         txn.computed = false;
         txn.poisoned = false;
     }
-    if (txn.request.size() + nbytes > a2ui::kMaxRequestBytes) {
+    if (txn.poisoned || nbytes > a2ui::kMaxRequestBytes - txn.request.size()) {
         txn.poisoned = true;
         return EFBIG;
     }
     std::string chunk(nbytes, '\0');
-    if (nbytes > 0 &&
-        resmgr_msgread(ctp, chunk.data(), static_cast<int>(nbytes), sizeof(msg->i)) == -1) {
-        return errno;
+    if (nbytes > 0) {
+        const int received = resmgr_msgread(ctp, chunk.data(), static_cast<int>(nbytes),
+                                            sizeof(msg->i));
+        if (received != static_cast<int>(nbytes)) {
+            txn.poisoned = true;
+            return received < 0 ? errno : EIO;
+        }
     }
     txn.request.append(chunk);
     txn.computed = false;
@@ -167,7 +176,7 @@ int ioWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
 }
 
 int closeOcb(resmgr_context_t* ctp, void* reserved, RESMGR_OCB_T* ocb) {
-    transactions().erase(ocb);
+    g_transactions->erase(ocb);
     return iofunc_close_ocb_default(ctp, reserved, reinterpret_cast<iofunc_ocb_t*>(ocb));
 }
 
@@ -197,9 +206,11 @@ int ioSignalWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
     // One write is one complete update (no accumulation: concatenating two
     // readings would merge them into garbage).
     std::string text(nbytes, '\0');
-    if (nbytes > 0 &&
-        resmgr_msgread(ctp, text.data(), static_cast<int>(nbytes), sizeof(msg->i)) == -1) {
-        return errno;
+    if (nbytes > 0) {
+        const int received = resmgr_msgread(ctp, text.data(), static_cast<int>(nbytes), sizeof(msg->i));
+        if (received != static_cast<int>(nbytes)) {
+            return received < 0 ? errno : EIO;
+        }
     }
     a2ui::Json wire;
     try {
@@ -239,7 +250,8 @@ int ioSignalRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
     std::size_t available =
         offset < g_lastSignal.size() ? g_lastSignal.size() - offset : 0;
     std::size_t count = std::min(nbytes, available);
-    MsgReply(ctp->rcvid, static_cast<int>(count), g_lastSignal.data() + offset, count);
+    MsgReply(ctp->rcvid, static_cast<int>(count),
+             count == 0 ? nullptr : g_lastSignal.data() + offset, count);
     o->offset += static_cast<off_t>(count);
     o->attr->nbytes = static_cast<off_t>(g_lastSignal.size());
     return _RESMGR_NOREPLY;
@@ -248,13 +260,16 @@ int ioSignalRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
 }  // namespace
 
 int runResmgrFrontend(const a2ui::EndpointContext& ctx, const std::string& signalPath,
-                      VerdictLog* log, const std::function<bool()>& beforeDispatch) {
+                      VerdictLog* log, std::size_t maxTransactions,
+                      const std::function<bool()>& beforeDispatch) {
 #ifdef A2UI_SECPOL
     if (!proposalPermission.load("propose") || !signalPermission.load("signal")) {
         fprintf(stderr, "a2uid: missing secpol device permissions\n");
         return 1;
     }
 #endif
+    a2ui::TransactionSlots<void*, Transaction> transactions(maxTransactions);
+    g_transactions = &transactions;
     g_ctx = &ctx;
     g_registry = ctx.signals;
     g_log = log;

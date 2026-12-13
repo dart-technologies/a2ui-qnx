@@ -518,7 +518,10 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         if (ctx.enforceAdmitBinding && request.stateRevision) {
             binding = ProjectionRegistry::Binding{*request.stateRevision, steadyNs()};
         }
-        ProjectionToken token = ctx.registry->issue(request.snapshot.display, bytes, binding);
+        const bool trustedDisplay = request.snapshot.trustworthy &&
+                                    request.snapshot.source == RestrictionsSource::Delivered;
+        ProjectionToken token =
+            ctx.registry->issue(request.snapshot.display, bytes, binding, trustedDisplay);
         response["token"] = Json::object({{"id", std::to_string(token.id)},
                                           {"tag", std::to_string(token.tag)}});
     }

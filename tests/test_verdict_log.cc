@@ -8,6 +8,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "a2ui_test.h"
@@ -289,6 +290,41 @@ TEST(badKeepThrows) {
         threw = true;
     }
     CHECK(threw);
+}
+
+TEST(rotationFailureDoesNotGrowLiveLog) {
+    std::string path = uniquePath("rotationfailure");
+    const std::string first = invokeRequest(0);
+    const auto oneLine = a2ui_qnx::VerdictLog::formatLine(first, driveTransaction(first, demoCtx()));
+    CHECK_EQ(mkdir((path + ".1").c_str(), 0700), 0);
+    {
+        a2ui_qnx::VerdictLog log(path, static_cast<int64_t>(oneLine.size()), 2);
+        appendInvoke(log, 0);
+        appendInvoke(log, 1);
+        CHECK_EQ(log.dropped(), 1ULL);
+    }
+    CHECK_EQ(lineCount(path), 1);
+    CHECK(readWhole(path).find("\"act0\"") != std::string::npos);
+    std::remove(path.c_str());
+    rmdir((path + ".1").c_str());
+}
+
+TEST(asyncAuditRedactsGuestIdentifiersAndDrains) {
+    std::string path = uniquePath("async");
+    {
+        a2ui_qnx::VerdictLog log(path, 8192, 1, 4);
+        std::string request = driveRequest().dump();
+        log.append(request, driveTransaction(request, demoCtx()));
+        appendInvoke(log, 0);
+    }
+    const auto written = readWhole(path);
+    CHECK_EQ(lineCount(path), 2);
+    CHECK(written.find("\"decisionCounts\"") != std::string::npos);
+    CHECK(written.find("\"store\"") == std::string::npos);
+    CHECK(written.find("\"surface\"") == std::string::npos);
+    CHECK(written.find("\"display\"") == std::string::npos);
+    CHECK(written.find("\"act0\"") == std::string::npos);
+    std::remove(path.c_str());
 }
 
 TEST(appendsToRealFile) {

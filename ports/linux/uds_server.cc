@@ -18,7 +18,7 @@ namespace a2ui {
 namespace ports {
 
 int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, AuditSink audit,
-                 std::promise<bool> ready) {
+                 std::promise<bool> ready, ConnectionLimits limits) {
     auto setReady = [&ready](bool ok) {
         try {
             ready.set_value(ok);
@@ -75,16 +75,28 @@ int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, Audi
             close(listenFd);
             return 1;
         }
-        if (!tryAcquireConnection()) {
+        int peer = 0;
+#if defined(__linux__)
+        struct ucred credentials{};
+        socklen_t length = sizeof(credentials);
+        if (getsockopt(conn, SOL_SOCKET, SO_PEERCRED, &credentials, &length) != 0 ||
+            length != sizeof(credentials) || credentials.pid <= 0) {
+            close(conn);
+            continue;
+        }
+        peer = credentials.pid;
+#endif
+        if (!tryAcquireConnection(peer, limits)) {
             close(conn);  // saturated: refuse, don't spawn
             continue;
         }
         try {
-            std::thread(serveFramedConnection, conn, ctx, audit).detach();
+            std::thread(serveFramedConnection, conn, ctx, audit, peer,
+                        limits.frameTimeoutMs).detach();
         } catch (const std::system_error&) {
             // Thread exhaustion must refuse one connection, not leak a slot
             // and an FD permanently.
-            releaseConnection();
+            releaseConnection(peer);
             close(conn);
         }
     }

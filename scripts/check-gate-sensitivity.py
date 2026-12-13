@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Floor = the registry's size, so deleting a mutation is a visible edit.
-MINIMUM_MUTATIONS = 31
+MINIMUM_MUTATIONS = 39
 
 # (name, relpath, old source (must match exactly once), new source, test binary)
 MUTATIONS = [
@@ -284,6 +284,63 @@ MUTATIONS = [
         "        if (wire[\"catalogId\"].is_null()) {",
         "        if (false) {",
         "test_endpoint",
+    ),
+    (
+        "projection partition ceiling permits an extra partition",
+        "core/projection_registry.cc",
+        "if (partitions_.size() == displays_) {",
+        "if (partitions_.size() > displays_) {",
+        "test_projection_registry",
+    ),
+    (
+        "untrusted projections may evict trusted partitions",
+        "core/projection_registry.cc",
+        "if (it->second.trusted && !trustedDisplay) {",
+        "if (it->second.trusted && !trustedDisplay && displays_ == 0) {",
+        "test_projection_registry",
+    ),
+    (
+        "same process can occupy all Linux connection slots",
+        "ports/serve_transaction.cc",
+        ": peer > 0          ? limits.perProcess",
+        ": peer > 0          ? limits.total",
+        "test_serve_guards",
+    ),
+    (
+        "partial reads restart the I/O deadline",
+        "ports/fd_stream.cc",
+        "pollFor(fd_, POLLIN, deadline)",
+        "pollFor(fd_, POLLIN, deadlineAfter(timeoutMs_ > 0 ? timeoutMs_ : "
+        "(deadline == Clock::time_point::max() ? -1 : 1)))",
+        "test_serve_guards",
+    ),
+    (
+        "pending transactions admit a slot beyond their limit",
+        "ports/transaction_server.h",
+        "if (slots_.size() >= capacity_) {",
+        "if (slots_.size() > capacity_) {",
+        "test_serve_guards",
+    ),
+    (
+        "failed audit rotation allows the live log to exceed its cap",
+        "ports/verdict_log.cc",
+        "&& !rotate())))",
+        "&& (rotate(), false))))",
+        "test_verdict_log",
+    ),
+    (
+        "queued audit logs retain guest identifiers",
+        "ports/verdict_log.cc",
+        "formatLine(requestText, replyText, capacity_ != 0)",
+        "formatLine(requestText, replyText, false)",
+        "test_verdict_log",
+    ),
+    (
+        "a full signal acknowledgment queue blocks intake",
+        "ports/linux/signal_intake.cc",
+        "sendto(fd, ack.data(), ack.size(), MSG_DONTWAIT,",
+        "sendto(fd, ack.data(), ack.size(), 0,",
+        "test_signal_intake",
     ),
 ]
 

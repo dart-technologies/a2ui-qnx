@@ -34,6 +34,7 @@ namespace a2ui {
 class RuntimeKey;
 // Cap on live entries: oldest evicted first, fail-closed on eviction.
 inline constexpr size_t kProjectionRegistryCapacity = 64;
+inline constexpr size_t kProjectionRegistryDisplays = 128;
 inline constexpr int64_t kBoundTokenLifetimeNs = 2LL * 1000 * 1000 * 1000;
 
 struct ProjectionToken {
@@ -48,17 +49,20 @@ class ProjectionRegistry {
         int64_t timeNs;
     };
 
-    explicit ProjectionRegistry(uint64_t salt, size_t capacity = kProjectionRegistryCapacity);
+    explicit ProjectionRegistry(uint64_t salt, size_t capacity = kProjectionRegistryCapacity,
+                                size_t displays = kProjectionRegistryDisplays);
     // key must outlive the registry.
-    explicit ProjectionRegistry(const RuntimeKey& key,
-                                size_t capacity = kProjectionRegistryCapacity);
+    explicit ProjectionRegistry(const RuntimeKey& key, size_t capacity = kProjectionRegistryCapacity,
+                                size_t displays = kProjectionRegistryDisplays);
 
     // Issue a token for projection bytes the daemon just computed, filed
     // under display with its state revision and issuance time. Entries live in
-    // per-display partitions (capacity each), so one noisy display cannot
-    // evict another's active tokens. Ids stay globally monotonic.
+    // bounded per-display partitions. On saturation, evict the least
+    // recently issued eligible partition; a drive with no eligible victim
+    // returns an unsigned token. Untrusted displays can't evict trusted ones.
     ProjectionToken issue(const std::string& display, std::string_view projection,
-                          std::optional<Binding> binding = std::nullopt);
+                          std::optional<Binding> binding = std::nullopt,
+                          bool trustedDisplay = false);
 
     enum class Admit { Allow, Unsigned, Tampered, Superseded };
     // Admit a (token, bytes) pair on the display path: pure
@@ -78,14 +82,15 @@ class ProjectionRegistry {
     static uint64_t tagFor(uint64_t salt, uint64_t id, std::string_view projection);
 
   private:
-    struct Entry {
-        uint64_t id = 0;
-        uint64_t tag = 0;
-        std::optional<Binding> binding;
-    };
     struct Partition {
-        std::deque<Entry> entries;  // oldest first
-        uint64_t maxIssuedId = 0;
+        std::deque<uint64_t> ids;  // oldest first
+        bool trusted = false;
+    };
+    using Partitions = std::map<std::string, Partition>;
+    struct Entry {
+        uint64_t tag;
+        std::optional<Binding> binding;
+        Partitions::iterator partition;
     };
 
     uint64_t tagFor(uint64_t id, std::string_view projection) const;
@@ -93,17 +98,11 @@ class ProjectionRegistry {
     const RuntimeKey* key_ = nullptr;
     uint64_t salt_ = 0;
     size_t capacity_;
-    // One registry is shared by every server thread (channel + resmgr on
-    // QNX, one thread per connection on Linux): all instance state takes
-    // the lock. Rings stay linear scans (n <= displays x capacity, small
-    // and uncontended beats allocator-heavy maps here).
+    size_t displays_;
     mutable std::mutex mutex_;
     uint64_t nextId_ = 0;
-    std::map<std::string, Partition> partitions_;
-
-    // Linear id lookup across partitions (caller holds the lock).
-    const Entry* findEntry(uint64_t id, const std::string** displayOut,
-                           const Partition** partOut) const;
+    Partitions partitions_;
+    std::map<uint64_t, Entry> entries_;
 };
 
 }  // namespace a2ui

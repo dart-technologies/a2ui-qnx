@@ -2,11 +2,15 @@
 // Contract tests for the accept-loop guards: the connection-slot cap a guest
 // fork-bombing connects meets. Runs in its own binary (no servers): the
 // slot counter is process-global, so server-backed tests would race it.
+#include <chrono>
 #include <thread>
+#include <unistd.h>
 #include <vector>
 
 #include "a2ui_test.h"
+#include "fd_stream.h"
 #include "serve_transaction.h"
+#include "transaction_server.h"
 
 using namespace a2ui;
 
@@ -18,6 +22,56 @@ namespace {
 constexpr int kExpectedSlots = 32;
 
 }  // namespace
+
+TEST(peerQuotaAndDemoIsolation) {
+    const ports::ConnectionLimits limits{8, 2, 2000};
+    CHECK(ports::tryAcquireConnection(1, limits));
+    CHECK(ports::tryAcquireConnection(1, limits));
+    CHECK(!ports::tryAcquireConnection(1, limits));
+    CHECK(ports::tryAcquireConnection(2, limits));
+    CHECK(ports::tryAcquireConnection(ports::kDemoTcpPeer, limits));
+    CHECK(ports::tryAcquireConnection(ports::kDemoTcpPeer, limits));
+    CHECK(!ports::tryAcquireConnection(ports::kDemoTcpPeer, limits));
+    ports::releaseConnection(1);
+    CHECK(ports::tryAcquireConnection(1, limits));
+    ports::releaseConnection(1);
+    ports::releaseConnection(1);
+    ports::releaseConnection(2);
+    ports::releaseConnection(ports::kDemoTcpPeer);
+    ports::releaseConnection(ports::kDemoTcpPeer);
+}
+
+TEST(pendingTransactionSaturationRetainsExistingState) {
+    TransactionSlots<int, std::string> slots(2);
+    *slots.acquire(1) = "original";
+    CHECK(slots.acquire(2) != nullptr);
+    CHECK(slots.acquire(3) == nullptr);
+    CHECK_EQ(*slots.acquire(1), "original");
+    slots.erase(1);
+    CHECK(slots.acquire(3)->empty());
+    CHECK(slots.acquire(1) == nullptr);
+}
+
+TEST(trickledBytesDoNotResetReadDeadline) {
+    int descriptors[2];
+    CHECK_EQ(pipe(descriptors), 0);
+    CHECK_EQ(write(descriptors[1], "x", 1), 1);
+    std::thread trickle([&] {
+        for (int i = 0; i < 9; ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(40));
+            if (write(descriptors[1], "x", 1) != 1) {
+                break;
+            }
+        }
+    });
+    char bytes[10];
+    ports::FdStream stream(descriptors[0], 200);
+    const bool complete = stream.readFully(bytes, sizeof(bytes));
+    trickle.join();
+    close(descriptors[0]);
+    close(descriptors[1]);
+    CHECK(!complete);
+}
 
 TEST(slotsCapAndRecycle) {
     for (int i = 0; i < kExpectedSlots; ++i) {

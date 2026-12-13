@@ -2,6 +2,11 @@
 #include "projection_registry.h"
 #include "runtime_key.h"
 
+#include <algorithm>
+#include <limits>
+
+#include "bounded_json.h"
+
 namespace a2ui {
 namespace {
 
@@ -26,11 +31,18 @@ uint64_t finishTag(uint64_t hash, uint64_t id, std::string_view projection) {
 
 }  // namespace
 
-ProjectionRegistry::ProjectionRegistry(uint64_t salt, size_t capacity)
-    : salt_(salt), capacity_(capacity == 0 ? 1 : capacity) {}
+ProjectionRegistry::ProjectionRegistry(uint64_t salt, size_t capacity, size_t displays)
+    : salt_(salt),
+      capacity_(std::clamp(capacity, size_t{1}, kProjectionRegistryCapacity *
+                                                       kProjectionRegistryDisplays)),
+      displays_(std::clamp(displays, size_t{1}, std::min(kProjectionRegistryDisplays,
+                               kProjectionRegistryCapacity * kProjectionRegistryDisplays /
+                                   capacity_))) {}
 
-ProjectionRegistry::ProjectionRegistry(const RuntimeKey& key, size_t capacity)
-    : key_(&key), capacity_(capacity == 0 ? 1 : capacity) {}
+ProjectionRegistry::ProjectionRegistry(const RuntimeKey& key, size_t capacity, size_t displays)
+    : ProjectionRegistry(uint64_t{0}, capacity, displays) {
+    key_ = &key;
+}
 
 uint64_t ProjectionRegistry::tagFor(uint64_t salt, uint64_t id, std::string_view projection) {
     uint64_t hash = 0xcbf29ce484222325ULL;
@@ -51,46 +63,72 @@ uint64_t ProjectionRegistry::tagFor(uint64_t id, std::string_view projection) co
 
 ProjectionToken ProjectionRegistry::issue(const std::string& display,
                                           std::string_view projection,
-                                          std::optional<Binding> binding) {
+                                          std::optional<Binding> binding, bool trustedDisplay) {
+    if (display.size() > JsonLimits{}.maxStringBytes) {
+        return {};
+    }
     std::lock_guard<std::mutex> lock(mutex_);
-    ProjectionToken token;
-    token.id = ++nextId_;  // 0 stays reserved: default tokens never admit.
-    token.tag = tagFor(token.id, projection);
-    Partition& partition = partitions_[display];
-    partition.entries.push_back(Entry{token.id, token.tag, binding});
-    while (partition.entries.size() > capacity_) {
-        partition.entries.pop_front();
+    if (nextId_ == std::numeric_limits<uint64_t>::max()) {
+        return {};
     }
-    partition.maxIssuedId = token.id;
-    return token;
-}
-
-const ProjectionRegistry::Entry* ProjectionRegistry::findEntry(
-    uint64_t id, const std::string** displayOut, const Partition** partOut) const {
-    for (const auto& [display, partition] : partitions_) {
-        for (const auto& entry : partition.entries) {
-            if (entry.id == id) {
-                if (displayOut != nullptr) {
-                    *displayOut = &display;
+    auto part = partitions_.find(display);
+    if (part == partitions_.end()) {
+        if (partitions_.size() == displays_) {
+            auto victim = partitions_.end();
+            for (auto it = partitions_.begin(); it != partitions_.end(); ++it) {
+                if (it->second.trusted && !trustedDisplay) {
+                    continue;
                 }
-                if (partOut != nullptr) {
-                    *partOut = &partition;
+                if (victim == partitions_.end() ||
+                    (victim->second.trusted && !it->second.trusted) ||
+                    (victim->second.trusted == it->second.trusted &&
+                     it->second.ids.back() < victim->second.ids.back())) {
+                    victim = it;
                 }
-                return &entry;
             }
+            if (victim == partitions_.end()) {
+                return {};
+            }
+            for (auto id : victim->second.ids) {
+                entries_.erase(id);
+            }
+            partitions_.erase(victim);
         }
+        part = partitions_.try_emplace(display).first;
     }
-    return nullptr;
+    const uint64_t id = ++nextId_;  // 0 stays reserved.
+    ProjectionToken token{id, tagFor(id, projection)};
+    auto& ids = part->second.ids;
+    try {
+        ids.push_back(id);
+        try {
+            entries_.emplace(id, Entry{token.tag, binding, part});
+        } catch (...) {
+            ids.pop_back();
+            throw;
+        }
+    } catch (...) {
+        if (ids.empty()) {
+            partitions_.erase(part);
+        }
+        throw;
+    }
+    if (ids.size() > capacity_) {
+        entries_.erase(ids.front());
+        ids.pop_front();
+    }
+    part->second.trusted = trustedDisplay;
+    return token;
 }
 
 ProjectionRegistry::Admit ProjectionRegistry::admit(ProjectionToken token,
                                                     std::string_view projection) const {
     std::lock_guard<std::mutex> lock(mutex_);
-    const Entry* entry = findEntry(token.id, nullptr, nullptr);
-    if (entry == nullptr) {
+    const auto entry = entries_.find(token.id);
+    if (entry == entries_.end()) {
         return Admit::Unsigned;
     }
-    if (token.tag != entry->tag || entry->tag != tagFor(token.id, projection)) {
+    if (token.tag != entry->second.tag || token.tag != tagFor(token.id, projection)) {
         return Admit::Tampered;
     }
     return Admit::Allow;
@@ -98,29 +136,29 @@ ProjectionRegistry::Admit ProjectionRegistry::admit(ProjectionToken token,
 
 std::optional<std::string> ProjectionRegistry::displayFor(ProjectionToken token) const {
     std::lock_guard<std::mutex> lock(mutex_);
-    const std::string* display = nullptr;
-    if (findEntry(token.id, &display, nullptr) == nullptr) {
+    const auto entry = entries_.find(token.id);
+    if (entry == entries_.end()) {
         return std::nullopt;
     }
-    return *display;
+    return entry->second.partition->first;
 }
 
 ProjectionRegistry::Admit ProjectionRegistry::admitBound(ProjectionToken token,
                                                          std::string_view projection,
                                                          Binding current) const {
     std::lock_guard<std::mutex> lock(mutex_);
-    const Partition* partition = nullptr;
-    const Entry* entry = findEntry(token.id, nullptr, &partition);
-    if (entry == nullptr) {
+    const auto it = entries_.find(token.id);
+    if (it == entries_.end()) {
         return Admit::Unsigned;
     }
-    if (token.tag != entry->tag || entry->tag != tagFor(token.id, projection)) {
+    const auto& entry = it->second;
+    if (token.tag != entry.tag || token.tag != tagFor(token.id, projection)) {
         return Admit::Tampered;
     }
-    if (!entry->binding || token.id < partition->maxIssuedId ||
-        current.revision != entry->binding->revision ||
-        current.timeNs < entry->binding->timeNs ||
-        current.timeNs - entry->binding->timeNs >= kBoundTokenLifetimeNs) {
+    if (!entry.binding || token.id != entry.partition->second.ids.back() ||
+        current.revision != entry.binding->revision ||
+        current.timeNs < entry.binding->timeNs ||
+        current.timeNs - entry.binding->timeNs >= kBoundTokenLifetimeNs) {
         return Admit::Superseded;
     }
     return Admit::Allow;

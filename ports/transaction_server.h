@@ -13,6 +13,7 @@
 // instead. Outcomes are equivalent: a reply at exactly the cap is an error
 // on both, since neither framing can deliver it.
 #include <cstddef>
+#include <map>
 #include <string>
 
 namespace a2ui {
@@ -20,6 +21,32 @@ namespace a2ui {
 inline constexpr std::size_t kMaxRequestBytes = std::size_t{64} * 1024;
 inline constexpr std::size_t kMaxReplyBytes = std::size_t{256} * 1024;
 inline constexpr std::size_t kMaxSignalBytes = std::size_t{4} * 1024;
+inline constexpr std::size_t kMaxPendingTransactions = 32;
+
+// Single-dispatch-loop storage. An existing transaction always retains
+// access to its slot, including when new transactions are refused.
+template <typename Key, typename Transaction>
+class TransactionSlots {
+  public:
+    explicit TransactionSlots(std::size_t capacity) : capacity_(capacity) {}
+
+    Transaction* acquire(Key key) {
+        auto it = slots_.find(key);
+        if (it != slots_.end()) {
+            return &it->second;
+        }
+        if (slots_.size() >= capacity_) {
+            return nullptr;
+        }
+        return &slots_.try_emplace(key).first->second;
+    }
+
+    void erase(Key key) { slots_.erase(key); }
+
+  private:
+    std::size_t capacity_;
+    std::map<Key, Transaction> slots_;
+};
 
 inline std::string requestTooLargeError() {
     return "{\"error\":{\"category\":\"malformed\","

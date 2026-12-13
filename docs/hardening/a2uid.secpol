@@ -23,8 +23,9 @@ allow a2ui_init_t self:ability {
 
 allow a2ui_run_t self:ability {
     nonroot
+    noinherit
     unlock
-    -public_channel
+    public_channel
 };
 
 allow_attach a2ui_init_t /dev/name/local/a2ui a2ui_native_ch_t;

@@ -46,6 +46,7 @@ add_library(a2ui_core STATIC
     visible_tree.h
 )
 
+target_link_libraries(a2ui_core PRIVATE monocypher)
 target_include_directories(a2ui_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
 )

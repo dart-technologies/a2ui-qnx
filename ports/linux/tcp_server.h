@@ -19,7 +19,7 @@ namespace ports {
 // bind failed, so callers fail fast instead of running half-dead); never
 // blocks on it. Returns only on fatal error.
 int runTcpServer(const EndpointContext& ctx, int port, AuditSink audit = {},
-                 std::promise<bool> ready = std::promise<bool>());
+                 std::promise<bool> ready = std::promise<bool>(), ConnectionLimits limits = {});
 
 }  // namespace ports
 }  // namespace a2ui

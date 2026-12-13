@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 // Loopback tests for the Linux signal intake: post updates over UDS
 // datagrams, verify acks and registry state.
+#include <errno.h>
 #include <stdio.h>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -144,5 +145,53 @@ TEST(postReadingTimeoutBoundsTheWait) {
     CHECK(ack.empty());
     CHECK(elapsed < std::chrono::milliseconds(500));
 }
+
+#if defined(__linux__)
+TEST(fullAckQueueDoesNotBlockOtherSignalProducers) {
+    startIntake(socketPath());
+    auto address = [](const std::string& path) {
+        sockaddr_un addr{};
+        addr.sun_family = AF_UNIX;
+        memcpy(addr.sun_path, path.c_str(), path.size() + 1);
+        return addr;
+    };
+    const auto path = blackholePath();
+    const auto blocked = address(path);
+    const auto intake = address(socketPath());
+    const int receiver = socket(AF_UNIX, SOCK_DGRAM, 0);
+    CHECK(receiver >= 0);
+    unlink(path.c_str());
+    CHECK_EQ(bind(receiver, reinterpret_cast<const sockaddr*>(&blocked), sizeof(blocked)), 0);
+    int fillers[8];
+    bool full = false;
+    for (int& filler : fillers) {
+        filler = socket(AF_UNIX, SOCK_DGRAM, 0);
+        CHECK(filler >= 0);
+        int sent = 0;
+        while (!full && sent < 4096 &&
+               sendto(filler, "x", 1, MSG_DONTWAIT, reinterpret_cast<const sockaddr*>(&blocked),
+                      sizeof(blocked)) == 1) {
+            ++sent;
+        }
+        // A fresh sender has no buffered bytes of its own: EAGAIN here
+        // demonstrates saturation of the receiver, not a sender buffer.
+        if (sent == 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+            full = true;
+        }
+    }
+    CHECK(full);
+    CHECK_EQ(sendto(receiver, "{}", 2, 0, reinterpret_cast<const sockaddr*>(&intake),
+                    sizeof(intake)), 2);
+    const auto ack = ports::postSignalUpdate(
+        socketPath(), R"({"display":"priority","mask":0,"source":"delivered"})", 500);
+    for (int filler : fillers) {
+        close(filler);
+    }
+    close(receiver);
+    unlink(path.c_str());
+    CHECK_EQ(ack, "ok\n");
+    CHECK(resolveNow("priority").trustworthy);
+}
+#endif
 
 A2UI_TEST_MAIN()

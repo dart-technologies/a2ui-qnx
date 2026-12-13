@@ -6,9 +6,11 @@ then spawns the daemon binary built by this tree, drives the parked ->
 driving arc over real sockets, and asserts verdicts + audit lines. Any
 failure exits nonzero with the reason on stdout.
 """
+import hashlib
 import json
 import os
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -140,6 +142,42 @@ def check_transport():
         server.result()
 
 
+def check_kat_vectors():
+    """Verify docs/hardening/vectors/admission-mac-v2.json using Python hashlib.blake2b."""
+    kat_path = os.path.join(HERE, "..", "..", "..", "docs", "hardening",
+                            "vectors", "admission-mac-v2.json")
+    with open(kat_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+
+    def lp(val):
+        raw = val.encode("utf-8") if isinstance(val, str) else val
+        return struct.pack("<I", len(raw)) + raw
+
+    for vec in data["vectors"]:
+        key = bytes.fromhex(vec["keyHex"])
+        binding = vec["binding"]
+        if vec["kind"] == "projection":
+            msg = (lp(vec["domain"]) + struct.pack("<IQ", vec["version"], vec["id"]) +
+                   lp(vec["display"]))
+            if binding is not None:
+                msg += b"\x01" + struct.pack("<Qq", binding["revision"], binding["timeNs"])
+            else:
+                msg += b"\x00"
+            msg += lp(vec["projection"])
+        else:
+            nonce = bytes.fromhex(vec["nonceHex"])
+            msg = (lp(vec["domain"]) + struct.pack("<IQ", vec["version"], vec["id"]) +
+                   nonce + lp(vec["display"]) + lp(vec["action"]) +
+                   lp(vec["actionClass"]) + lp(vec["decision"]))
+            if binding is not None:
+                msg += b"\x01" + struct.pack("<Qq", binding["revision"], binding["timeNs"])
+            else:
+                msg += b"\x00"
+        got = hashlib.blake2b(msg, digest_size=32, key=key).hexdigest()
+        check("kat-" + vec["name"], got == vec["expectedTagHex"],
+              f"got {got} != {vec['expectedTagHex']}")
+
+
 def check_tcp_hardening(client, sig_sock):
     def post(mask=0, source="delivered", **limits):
         ack = post_signal(sig_sock, {"display": "driver", "mask": mask,
@@ -165,10 +203,43 @@ def check_tcp_hardening(client, sig_sock):
     admit("passenger", passenger)
     admit("driver-after-passenger", parked)
     token, projection = parked
+    check("tcp-token-v2", token.get("v") == 2 and len(token.get("tag", "")) == 64,
+          json.dumps(token))
     admit("wrong-id", (dict(token, id="4242"), projection), "unsigned-projection")
     admit("wrong-tag", (dict(token, tag=changed_tag(token["tag"])), projection),
           "projection-tampered")
     admit("changed-byte", (token, projection[:-1] + " "), "projection-tampered")
+    # Cross-display admission must be refused; matching display allowed.
+    expect_reply("tcp-bind-display-match",
+                 client.admit(token, projection, display="driver"), "admit", "allow")
+    expect_reply("tcp-bind-display-mismatch",
+                 client.admit(token, projection, display="passenger"), "admit",
+                 "projection-tampered")
+    # Legacy v1 tokens (no v field) must be rejected as malformed (no downgrade).
+    v1_resp = client.admit({"id": token["id"], "tag": "12345"}, projection)
+    check("tcp-reject-legacy-v1", "error" in v1_resp
+          and v1_resp["error"]["category"] == "malformed", json.dumps(v1_resp))
+
+    # Action execution is distinct from repeated projection admission:
+    # CONFIRM requires verified confirmation evidence (never executes to allow on guest seam);
+    # ALLOW executes once and rejects duplicate execution.
+    inv = client.invoke("purchase", "driver")
+    check("tcp-action-token-issued",
+          inv.get("decision") == "CONFIRM" and "actionToken" in inv
+          and inv["actionToken"].get("v") == 2, json.dumps(inv))
+    expect_reply("tcp-execute-confirm-required",
+                 client.execute("purchase", inv["actionToken"], "driver"),
+                 "execute", "confirmation-required")
+    inv_allow = client.invoke("dismiss", "driver")
+    check("tcp-allow-action-token-issued",
+          inv_allow.get("decision") == "ALLOW" and "actionToken" in inv_allow
+          and inv_allow["actionToken"].get("v") == 2, json.dumps(inv_allow))
+    expect_reply("tcp-execute-allow",
+                 client.execute("dismiss", inv_allow["actionToken"], "driver"),
+                 "execute", "allow")
+    expect_reply("tcp-execute-duplicate",
+                 client.execute("dismiss", inv_allow["actionToken"], "driver"),
+                 "execute", "duplicate-action")
 
     post(mask=511)
     admit("at-speed", parked, "superseded-state")
@@ -218,9 +289,7 @@ def wait_for_daemon(proc, drive_sock):
 
 def check_bound_uds(daemon):
     fixture = json.loads((Path(HERE).parent / "bound-interop.json").read_text())
-    override = os.environ.get("A2UI_V2_DAEMON")
     pairs = {}
-    v2 = False
     with tempfile.TemporaryDirectory(prefix="a2ui-bound-") as directory:
         drive_sock = os.path.join(directory, "drive")
         sig_sock = os.path.join(directory, "signal")
@@ -229,7 +298,7 @@ def check_bound_uds(daemon):
 
         def start():
             nonlocal proc, client
-            proc = subprocess.Popen([override or daemon, "--socket", drive_sock, "--signal-dev",
+            proc = subprocess.Popen([daemon, "--socket", drive_sock, "--signal-dev",
                                      sig_sock, "--admit-bind-state", "--verdict-log",
                                      os.path.join(directory, "verdicts.jsonl")])
             if not wait_for_daemon(proc, drive_sock) or not wait_for_daemon(proc, sig_sock):
@@ -247,23 +316,18 @@ def check_bound_uds(daemon):
                     raw = client.transact_raw(fixture["drive"])
                     parsed = json.loads(raw)
                     token = parsed["token"]
-                    if step["issue"] == "parked":
-                        v2 = token.get("v") == 2
-                        if override or "v" in token:
-                            check("uds-issued-v2", v2)
+                    check("uds-issued-v2-" + step["issue"], token.get("v") == 2)
                     pairs[step["issue"]] = token, extract_verbatim_projection(raw)
                     expect_reply("uds-drive-" + step["issue"], parsed["decisions"],
                                  "store", step["decision"])
                 elif "admit" in step:
                     token, projection = pairs[step["admit"]]
                     if "error" in step:
-                        if not v2:
-                            continue
                         token = token.copy()
                         if "legacyToken" in step:
                             token = step["legacyToken"]
                         elif step["version"] is None:
-                            del token["v"]
+                            token.pop("v", None)
                         else:
                             token["v"] = step["version"]
                         refused = client.admit(token, projection)
@@ -358,7 +422,8 @@ def main():
     daemon = os.environ.get("A2UI_DAEMON") or os.path.join(HERE, "..", "..", "..",
                                                             "ports", "a2uid-linux")
     check_bound_uds(daemon)
-    # Unit: framing codec matches the C++ contract exactly.
+    # Unit: framing codec and cross-language BLAKE2b KAT vectors.
+    check_kat_vectors()
     check("encode-shape", encode_frame(b'{"a":1}') == b"\x00\x00\x00\x07{\"a\":1}")
     check("decode-order", decode_length(b"\x01\x02\x03\x04") == 0x01020304)
     try:
@@ -424,7 +489,9 @@ def main():
             raw = client.transact_raw(drive_vector())
             parsed = json.loads(raw)
             check("token-issued", "token" in parsed
-                  and parsed["token"]["id"] == "4", json.dumps(parsed)[:120])
+                  and parsed["token"].get("v") == 2
+                  and parsed["token"]["id"] == "4"
+                  and len(parsed["token"]["tag"]) == 64, json.dumps(parsed)[:160])
             token = parsed["token"]
             projection = extract_verbatim_projection(raw)
             check("verbatim-extract", bool(projection))
@@ -473,6 +540,11 @@ def main():
                 raw_sock.close()
         with open(log, encoding="utf-8") as handle:
             lines = [line for line in handle if line.strip()]
+        deadline = time.monotonic() + 2
+        while len(lines) < 16 and time.monotonic() < deadline:
+            time.sleep(0.01)
+            with open(log, encoding="utf-8") as handle:
+                lines = [line for line in handle if line.strip()]
         check("audit-lines", len(lines) == 16, f"{len(lines)} lines")
         malformed = sum(1 for line in lines if '"error":"malformed"' in line)
         check("audit-oversize", malformed == 2, f"{malformed} malformed lines")

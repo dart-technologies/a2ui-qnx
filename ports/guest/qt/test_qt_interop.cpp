@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 // Qt interop: the AGL client against a live a2uid-linux. Runs under ctest
 // (A2UI_DAEMON points at this tree's binary): parked/driving arc plus the
-// admit roundtrip over real sockets. Any failure is a test failure.
+// admit roundtrip over real sockets using trusted UDS signal updates.
 #include <algorithm>
 #include <future>
 #include <memory>
@@ -32,15 +32,16 @@ class QtInterop : public QObject {
         QVERIFY2(!daemonPath_.isEmpty(), "A2UI_DAEMON must point at a2uid-linux");
         QVERIFY(tmp_.isValid());
         driveSock_ = tmp_.path() + "/drive.sock";
+        sigSock_ = tmp_.path() + "/sig.sock";
         daemon_.setProgram(daemonPath_);
-        daemon_.setArguments({"--socket", driveSock_, "--signal-dev",
-                              tmp_.path() + "/sig.sock", "--demo-allow-client-snapshot"});
+        daemon_.setArguments({"--socket", driveSock_, "--signal-dev", sigSock_});
         daemon_.start();
         QVERIFY2(daemon_.waitForStarted(5000), "daemon did not start");
-        for (int i = 0; i < 100 && !QFile::exists(driveSock_); ++i) {
+        for (int i = 0; i < 100 && (!QFile::exists(driveSock_) || !QFile::exists(sigSock_)); ++i) {
             QTest::qWait(50);
         }
         QVERIFY2(QFile::exists(driveSock_), "drive socket never appeared");
+        QVERIFY2(QFile::exists(sigSock_), "signal socket never appeared");
     }
 
     void cleanupTestCase() {
@@ -49,39 +50,52 @@ class QtInterop : public QObject {
     }
 
     void driveParkedConfirmsPurchase() {
+        QVERIFY(postSignal(0x0));
         bool ok = false;
         std::unique_ptr<QA2uiClient> client(QA2uiClient::connectUnix(driveSock_, 5000, &ok));
         QVERIFY(ok);
-        QJsonObject reply = client->drive(driveRequest(0x0));
+        QJsonObject reply = client->drive(driveRequest());
         QCOMPARE(reply["decisions"].toObject()["store"].toString(), QString("CONFIRM"));
     }
 
     void driveRestrictedRefusesPurchase() {
+        QVERIFY(postSignal(0x1ff));
         bool ok = false;
         std::unique_ptr<QA2uiClient> client(QA2uiClient::connectUnix(driveSock_, 5000, &ok));
         QVERIFY(ok);
-        QJsonObject reply = client->drive(driveRequest(0x1ff));
+        QJsonObject reply = client->drive(driveRequest());
         QCOMPARE(reply["decisions"].toObject()["store"].toString(), QString("REFUSE"));
     }
 
     void admitRoundtrip() {
+        QVERIFY(postSignal(0x0));
         bool ok = false;
         std::unique_ptr<QA2uiClient> client(QA2uiClient::connectUnix(driveSock_, 5000, &ok));
         QVERIFY(ok);
-        QByteArray raw = client->transactRaw(driveRequest(0x0));
+        QByteArray raw = client->transactRaw(driveRequest());
         QVERIFY(!raw.isEmpty());
-        QJsonObject reply =
-            QJsonDocument::fromJson(raw).object();
+        QJsonObject reply = QJsonDocument::fromJson(raw).object();
         QByteArray verbatim = QA2uiClient::extractProjection(raw);
         QVERIFY(!verbatim.isEmpty());
         QJsonObject token = reply["token"].toObject();
+        QCOMPARE(token["v"].toInt(), 2);
+        QCOMPARE(token["tag"].toString().size(), 64);
         QCOMPARE(client->admit(token, verbatim)["admit"].toString(), QString("allow"));
+        QCOMPARE(client->admit(token, verbatim, QString("driver"))["admit"].toString(),
+                 QString("allow"));
+        QCOMPARE(client->admit(token, verbatim, QString("passenger"))["admit"].toString(),
+                 QString("projection-tampered"));
         QCOMPARE(client->admit(token, verbatim + "}").value("admit").toString(),
                  QString("projection-tampered"));
         QJsonObject forged = token;
         forged["id"] = "4242";
+        forged["tag"] = QString(64, QChar('0'));
         QCOMPARE(client->admit(forged, verbatim)["admit"].toString(),
                  QString("unsigned-projection"));
+        QJsonObject legacyV1;
+        legacyV1["id"] = "4242";
+        legacyV1["tag"] = "1";
+        QVERIFY(client->admit(legacyV1, verbatim).contains("error"));
     }
 
     void opaqueTokenAndFrameBoundaries() {
@@ -210,10 +224,9 @@ class QtInterop : public QObject {
         QVERIFY(temp.isValid());
         const auto drive = temp.filePath("drive");
         const auto signal = temp.filePath("signal");
-        const auto override = qEnvironmentVariable("A2UI_V2_DAEMON");
         QProcess daemon;
         const auto start = [&] {
-            daemon.start(override.isEmpty() ? daemonPath_ : override,
+            daemon.start(daemonPath_,
                          {"--socket", drive, "--signal-dev", signal,
                                        "--admit-bind-state", "--verdict-log",
                                        temp.filePath("verdicts.jsonl")});
@@ -229,7 +242,6 @@ class QtInterop : public QObject {
         std::unique_ptr<QA2uiClient> client(QA2uiClient::connectUnix(drive));
         QVERIFY(client);
         QMap<QString, QPair<QJsonObject, QByteArray>> pairs;
-        bool v2 = false;
         for (const auto value : steps) {
             const auto step = value.toObject();
             if (step.contains("signal")) {
@@ -243,17 +255,13 @@ class QtInterop : public QObject {
                 const auto token = reply["token"].toObject();
                 QVERIFY(!projection.isEmpty());
                 QVERIFY(!token.isEmpty());
-                if (step["issue"] == "parked") {
-                    v2 = token["v"] == 2;
-                    if (!override.isEmpty() || token.contains("v")) QVERIFY(v2);
-                }
+                QCOMPARE(token["v"].toInt(), 2);
                 QCOMPARE(reply["decisions"].toObject()["store"], step["decision"]);
                 pairs.insert(step["issue"].toString(), {token, projection});
             } else if (step.contains("admit")) {
                 auto [token, projection] = pairs.value(step["admit"].toString());
                 QVERIFY(!projection.isEmpty());
                 if (step.contains("error")) {
-                    if (!v2) continue;
                     if (step.contains("legacyToken")) token = step["legacyToken"].toObject();
                     else if (step["version"].isNull()) token.remove("v");
                     else token["v"] = step["version"];
@@ -345,7 +353,13 @@ class QtInterop : public QObject {
         }
     }
 
-    QJsonObject driveRequest(int mask) {
+    bool postSignal(int mask) {
+        return postSignal(sigSock_, tmp_.filePath("sender"),
+                          compact(QJsonObject{{"display", "driver"}, {"mask", mask},
+                                              {"source", "delivered"}})) == "ok\n";
+    }
+
+    QJsonObject driveRequest() {
         QJsonObject store;
         store["id"] = "store";
         store["component"] = "Button";
@@ -354,9 +368,6 @@ class QtInterop : public QObject {
         root["id"] = "root";
         root["component"] = "Column";
         root["children"] = QJsonArray{"store"};
-        QJsonObject snapshot;
-        snapshot["mask"] = mask;
-        snapshot["trustworthy"] = true;
         QJsonObject wire;
         wire["surfaceId"] = "s";
         wire["version"] = "1.0";
@@ -364,12 +375,12 @@ class QtInterop : public QObject {
         wire["components"] = QJsonArray{store, root};
         wire["root"] = "root";
         wire["display"] = "driver";
-        wire["snapshot"] = snapshot;
         return wire;
     }
 
     QString daemonPath_;
     QString driveSock_;
+    QString sigSock_;
     QTemporaryDir tmp_;
     QProcess daemon_;
 };

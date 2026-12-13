@@ -156,28 +156,147 @@ uint64_t tokenU64(const Json& object, const char* key) {
     }
 }
 
+bool effectiveBindAdmit(const EndpointContext& ctx) {
+#ifdef A2UI_HARDENED_PROFILE
+    (void)ctx;
+    return true;
+#else
+    return ctx.enforceAdmitBinding;
+#endif
+}
+
+uint32_t parseTokenVersion(const Json& object, const char* label) {
+    auto it = object.find("v");
+    if (it == object.end() || !it->is_number_integer()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string(label) + ".v must be integer 2 (v1 tokens rejected)");
+    }
+    int64_t v = it->get<int64_t>();
+    if (v != static_cast<int64_t>(kTokenVersion)) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string(label) + ".v unsupported version (v2 required)");
+    }
+    return kTokenVersion;
+}
+
+AdmissionTag parseTokenTag(const Json& object, const char* label) {
+    auto it = object.find("tag");
+    if (it == object.end() || !it->is_string()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string(label) + ".tag must be a 64-char lowercase hex string");
+    }
+    AdmissionTag tag{};
+    if (!parseTagHex(it->get<std::string>(), tag)) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                std::string(label) + ".tag must be a 64-char lowercase hex string");
+    }
+    return tag;
+}
+
+ActionNonce parseTokenNonce(const Json& object, const char* label) {
+    auto it = object.find("nonce");
+    if (it == object.end() || !it->is_string()) {
+        throw ProtocolException(
+            ProtocolCategory::Malformed,
+            std::string(label) + ".nonce must be a 32-char lowercase hex string");
+    }
+    ActionNonce nonce{};
+    if (!parseNonceHex(it->get<std::string>(), nonce)) {
+        throw ProtocolException(
+            ProtocolCategory::Malformed,
+            std::string(label) + ".nonce must be a 32-char lowercase hex string");
+    }
+    return nonce;
+}
+
+ProjectionToken parseProjectionTokenV2(const Json& tokenObj) {
+    for (auto it = tokenObj.begin(); it != tokenObj.end(); ++it) {
+        const std::string& key = it.key();
+        if (key != "v" && key != "id" && key != "tag") {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "unknown token field: " + key);
+        }
+    }
+    ProjectionToken token;
+    token.version = parseTokenVersion(tokenObj, "token");
+    token.id = tokenU64(tokenObj, "id");
+    token.tag = parseTokenTag(tokenObj, "token");
+    return token;
+}
+
+ActionToken parseActionTokenV2(const Json& tokenObj) {
+    for (auto it = tokenObj.begin(); it != tokenObj.end(); ++it) {
+        const std::string& key = it.key();
+        if (key != "v" && key != "id" && key != "nonce" && key != "tag") {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "unknown actionToken field: " + key);
+        }
+    }
+    ActionToken token;
+    token.version = parseTokenVersion(tokenObj, "actionToken");
+    token.id = tokenU64(tokenObj, "id");
+    token.nonce = parseTokenNonce(tokenObj, "actionToken");
+    token.tag = parseTokenTag(tokenObj, "actionToken");
+    return token;
+}
+
 DriveRequest parseAdmitRequest(const Json& wire, DriveRequest request) {
-    // Admit carries nothing but op + token + bytes: any surface/vehicle
-    // field alongside is a confused client or smuggling.
+    // Admit carries op + token + projection (+ optional display): any other
+    // field is a confused client or smuggling.
     for (auto it = wire.begin(); it != wire.end(); ++it) {
         const std::string& key = it.key();
-        if (key != "op" && key != "token" && key != "projection") {
+        if (key != "op" && key != "token" && key != "projection" && key != "display") {
             throw ProtocolException(ProtocolCategory::Malformed,
-                                    "admit carries only token and projection, found: " + key);
+                                    "admit carries only token, projection and optional display, found: " + key);
         }
     }
     auto tokenIt = wire.find("token");
     if (tokenIt == wire.end() || !tokenIt->is_object()) {
         throw ProtocolException(ProtocolCategory::Malformed, "admit needs a token object");
     }
-    request.token.id = tokenU64(*tokenIt, "id");
-    request.token.tag = tokenU64(*tokenIt, "tag");
+    request.token = parseProjectionTokenV2(*tokenIt);
     auto bytesIt = wire.find("projection");
     if (bytesIt == wire.end() || !bytesIt->is_string()) {
         throw ProtocolException(ProtocolCategory::Malformed,
                                 "admit needs the verbatim projection string");
     }
     request.projectionBytes = bytesIt->get<std::string>();
+    auto displayIt = wire.find("display");
+    if (displayIt != wire.end()) {
+        if (!displayIt->is_string()) {
+            throw ProtocolException(ProtocolCategory::Malformed, "display must be a string");
+        }
+        request.admitDisplay = displayIt->get<std::string>();
+    }
+    return request;
+}
+
+DriveRequest parseExecuteRequest(const Json& wire, DriveRequest request) {
+    for (auto it = wire.begin(); it != wire.end(); ++it) {
+        const std::string& key = it.key();
+        if (key != "op" && key != "display" && key != "action" && key != "actionToken") {
+            throw ProtocolException(ProtocolCategory::Malformed,
+                                    "execute carries only display, action and actionToken, found: " + key);
+        }
+    }
+    auto displayIt = wire.find("display");
+    if (displayIt != wire.end()) {
+        if (!displayIt->is_string()) {
+            throw ProtocolException(ProtocolCategory::Malformed, "display must be a string");
+        }
+        request.snapshot.display = displayIt->get<std::string>();
+    }
+    auto actionIt = wire.find("action");
+    if (actionIt == wire.end() || !actionIt->is_string()) {
+        throw ProtocolException(ProtocolCategory::Malformed, "execute needs an action string");
+    }
+    request.invokeAction = actionIt->get<std::string>();
+    auto tokenIt = wire.find("actionToken");
+    if (tokenIt == wire.end() || !tokenIt->is_object()) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "execute needs an actionToken object");
+    }
+    request.actionToken = parseActionTokenV2(*tokenIt);
     return request;
 }
 
@@ -198,8 +317,9 @@ int64_t steadyNs() {
         .count();
 }
 
-ProjectionRegistry::Admit boundAdmit(const EndpointContext& ctx, ProjectionToken token,
-                                     std::string_view projectionBytes) {
+ProjectionRegistry::Admit boundAdmit(const EndpointContext& ctx, const ProjectionToken& token,
+                                     std::string_view projectionBytes,
+                                     std::optional<std::string_view> expectedDisplay) {
     std::optional<std::string> display = ctx.registry->displayFor(token);
     if (!display.has_value()) {
         return ProjectionRegistry::Admit::Unsigned;
@@ -208,7 +328,8 @@ ProjectionRegistry::Admit boundAdmit(const EndpointContext& ctx, ProjectionToken
     ResolvedSignals current = ctx.signals == nullptr
                                   ? ResolvedSignals::neverDelivered()
                                   : ctx.signals->resolve(*display, nowNs, ctx.allowDemoSignals);
-    return ctx.registry->admitBound(token, projectionBytes, {current.revision, nowNs});
+    return ctx.registry->admitBound(token, projectionBytes, {current.revision, nowNs},
+                                    expectedDisplay);
 }
 
 ActionClass classifyWithOverlay(const EndpointContext& ctx,
@@ -225,14 +346,50 @@ Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ct
     Decision decision = request.snapshot.trustworthy
                             ? decideAction(cls, request.snapshot.mask, true)
                             : decideAction(cls, kFullyRestricted, true);
+    std::string clsStr = className(cls);
+    std::string decStr = decisionName(decision);
     Json response = Json::object();
     response["display"] = request.snapshot.display;
     response["mask"] = request.snapshot.mask;
     response["trustworthy"] = request.snapshot.trustworthy;
     response["source"] = sourceName(request.snapshot.source);
     response["action"] = request.invokeAction;
-    response["class"] = className(cls);
-    response["decision"] = decisionName(decision);
+    response["class"] = clsStr;
+    response["decision"] = decStr;
+    if (ctx.registry != nullptr && decision != Decision::Refuse) {
+        std::optional<ProjectionRegistry::Binding> binding;
+        if (effectiveBindAdmit(ctx) && request.stateRevision) {
+            binding = ProjectionRegistry::Binding{*request.stateRevision, steadyNs()};
+        }
+        ActionToken tok = ctx.registry->issueAction(request.snapshot.display, request.invokeAction,
+                                                    clsStr, decStr, binding);
+        response["actionToken"] = Json::object({{"v", kTokenVersion},
+                                                {"id", std::to_string(tok.id)},
+                                                {"nonce", nonceToHex(tok.nonce)},
+                                                {"tag", tagToHex(tok.tag)}});
+    }
+    return response;
+}
+
+Json processExecuteRequest(const DriveRequest& request, const EndpointContext& ctx) {
+    ProjectionRegistry::ActionAuth auth = ProjectionRegistry::ActionAuth::Unsigned;
+    if (ctx.registry != nullptr) {
+        if (effectiveBindAdmit(ctx)) {
+            int64_t nowNs = steadyNs();
+            ResolvedSignals current =
+                ctx.signals == nullptr
+                    ? ResolvedSignals::neverDelivered()
+                    : ctx.signals->resolve(request.snapshot.display, nowNs, ctx.allowDemoSignals);
+            auth = ctx.registry->consumeAction(request.actionToken, request.snapshot.display,
+                                               request.invokeAction,
+                                               ProjectionRegistry::Binding{current.revision, nowNs});
+        } else {
+            auth = ctx.registry->consumeAction(request.actionToken, request.snapshot.display,
+                                               request.invokeAction, std::nullopt);
+        }
+    }
+    Json response = Json::object();
+    response["execute"] = ProjectionRegistry::actionReason(auth);
     return response;
 }
 
@@ -249,7 +406,7 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
         if (key != "surfaceId" && key != "version" && key != "catalogId" &&
             key != "components" && key != "dataModel" && key != "root" &&
             key != "snapshot" && key != "display" && key != "op" && key != "action" &&
-            key != "token" && key != "projection") {
+            key != "token" && key != "projection" && key != "actionToken") {
             throw ProtocolException(ProtocolCategory::Malformed,
                                     "unknown request field: " + key);
         }
@@ -260,7 +417,8 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
             throw ProtocolException(ProtocolCategory::Malformed, "op must be a string");
         }
         request.op = wire["op"].get<std::string>();
-        if (request.op != "drive" && request.op != "invoke" && request.op != "admit") {
+        if (request.op != "drive" && request.op != "invoke" && request.op != "admit" &&
+            request.op != "execute") {
             throw ProtocolException(ProtocolCategory::Malformed,
                                     "unknown op: " + request.op);
         }
@@ -268,9 +426,16 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
     if (request.op == "admit") {
         return parseAdmitRequest(wire, request);
     }
+    if (request.op == "execute") {
+        return parseExecuteRequest(wire, request);
+    }
     if (wire.contains("token") || wire.contains("projection")) {
         throw ProtocolException(ProtocolCategory::Malformed,
                                 "admit fields on a non-admit op");
+    }
+    if (wire.contains("actionToken")) {
+        throw ProtocolException(ProtocolCategory::Malformed,
+                                "actionToken field on a non-execute op");
     }
     if (wire.contains("display")) {
         if (!wire["display"].is_string()) {
@@ -382,7 +547,7 @@ DriveRequest driveRequestFromJson(const Json& wire, const EndpointContext& ctx) 
         request.snapshot.maxItems = optionalInt(snapshot, "maxItems");
         request.snapshot.maxDepth = optionalInt(snapshot, "maxDepth");
         request.snapshot.source = RestrictionsSource::Demo;
-        if (ctx.enforceAdmitBinding && ctx.signals != nullptr) {
+        if (effectiveBindAdmit(ctx) && ctx.signals != nullptr) {
             auto live = ctx.signals->resolve(request.snapshot.display, steadyNs(),
                                              ctx.allowDemoSignals);
             const auto& demo = request.snapshot;
@@ -413,17 +578,29 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
     if (request.op == "invoke") {
         return processInvokeRequest(request, ctx);
     }
+    if (request.op == "execute") {
+        return processExecuteRequest(request, ctx);
+    }
     if (request.op == "admit") {
         // No registry (bare transaction) admits nothing: fail-closed.
+        std::optional<std::string_view> expectedDisplay;
+        if (request.admitDisplay.has_value()) {
+            expectedDisplay = *request.admitDisplay;
+        }
         ProjectionRegistry::Admit admit = ProjectionRegistry::Admit::Unsigned;
-        if (ctx.registry != nullptr && ctx.enforceAdmitBinding) {
-            admit = boundAdmit(ctx, request.token, request.projectionBytes);
+        if (ctx.registry != nullptr && effectiveBindAdmit(ctx)) {
+            admit = boundAdmit(ctx, request.token, request.projectionBytes, expectedDisplay);
         } else if (ctx.registry != nullptr) {
-            admit = ctx.registry->admit(request.token, request.projectionBytes);
+            admit = ctx.registry->admit(request.token, request.projectionBytes, expectedDisplay);
         }
         Json response = Json::object();
         response["admit"] = ProjectionRegistry::reason(admit);
         return response;
+    }
+    const bool protectedDisplay = ctx.protectedDisplay &&
+                                  request.snapshot.display == *ctx.protectedDisplay;
+    if (protectedDisplay && !ctx.canIssueProtectedDisplay) {
+        throw ProtocolException(ProtocolCategory::Integrity, "display reserved for renderer");
     }
     MessageProcessor processor("automotive", {"v0.9", "1.0"});
     // The stateful path classifies through the same overlay (the resolver
@@ -511,16 +688,21 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
     response["removed"] = std::move(removed);
     if (ctx.registry != nullptr) {
         // Issue over the serialized projection bytes the renderer echoes back
-        // verbatim; ids/tags ride as decimal strings (u64 wire safety).
+        // verbatim; v2 tokens carry integer version 2, decimal u64 id, and
+        // 64-char lowercase hex keyed BLAKE2b-256 MAC.
         // Filed under the resolved display + state for bound admission.
         std::string bytes = response["projection"].dump();
         std::optional<ProjectionRegistry::Binding> binding;
-        if (ctx.enforceAdmitBinding && request.stateRevision) {
+        if (effectiveBindAdmit(ctx) && request.stateRevision) {
             binding = ProjectionRegistry::Binding{*request.stateRevision, steadyNs()};
         }
-        ProjectionToken token = ctx.registry->issue(request.snapshot.display, bytes, binding);
-        response["token"] = Json::object({{"id", std::to_string(token.id)},
-                                          {"tag", std::to_string(token.tag)}});
+        const bool trustedDisplay = request.snapshot.trustworthy &&
+                                    request.snapshot.source == RestrictionsSource::Delivered;
+        ProjectionToken token = ctx.registry->issue(request.snapshot.display, bytes, binding,
+                                                    trustedDisplay, protectedDisplay);
+        response["token"] = Json::object({{"v", kTokenVersion},
+                                          {"id", std::to_string(token.id)},
+                                          {"tag", tagToHex(token.tag)}});
     }
     return response;
 }

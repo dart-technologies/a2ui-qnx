@@ -16,7 +16,7 @@ namespace a2ui {
 namespace ports {
 
 int runTcpServer(const EndpointContext& ctx, int port, AuditSink audit,
-                 std::promise<bool> ready) {
+                 std::promise<bool> ready, ConnectionLimits limits) {
     auto setReady = [&ready](bool ok) {
         try {
             ready.set_value(ok);
@@ -66,16 +66,18 @@ int runTcpServer(const EndpointContext& ctx, int port, AuditSink audit,
             close(listenFd);
             return 1;
         }
-        if (!tryAcquireConnection()) {
+        const Peer peer = kDemoTcpPeer;
+        if (!tryAcquireConnection(peer, limits)) {
             close(conn);  // saturated: refuse, don't spawn
             continue;
         }
         try {
-            std::thread(serveFramedConnection, conn, ctx, audit).detach();
+            std::thread(serveFramedConnection, conn, ctx, audit, peer,
+                        limits.frameTimeoutMs).detach();
         } catch (const std::system_error&) {
             // Thread exhaustion must refuse one connection, not leak a slot
             // and an FD permanently.
-            releaseConnection();
+            releaseConnection(peer);
             close(conn);
         }
     }

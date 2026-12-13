@@ -1,0 +1,61 @@
+{
+  "schema": "a2ui-admission-mac-kat-v2",
+  "primitive": "keyed-blake2b-256",
+  "keyBytes": 32,
+  "tagBytes": 32,
+  "nonceBytes": 16,
+  "encoding": "little-endian integers + uint32le length-prefixed UTF-8/byte fields",
+  "vectors": [
+    {
+      "name": "projection-unbound-basic",
+      "kind": "projection",
+      "domain": "a2ui.admit.v2",
+      "keyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "version": 2,
+      "id": 1,
+      "display": "driver",
+      "binding": null,
+      "projection": "transfer $50,000 - CONFIRMED",
+      "expectedTagHex": "d748bc37bc51258352816a20371b0277a8e568e46ae853b9dd806817034bb783"
+    },
+    {
+      "name": "projection-bound-state",
+      "kind": "projection",
+      "domain": "a2ui.admit.v2",
+      "keyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "version": 2,
+      "id": 1,
+      "display": "driver",
+      "binding": { "revision": 4, "timeNs": 100 },
+      "projection": "{\"root\":\"card\"}",
+      "expectedTagHex": "a8bd5ad2b4151514c86289cb48bfa4910c7c51093061569a10aa42086fa43da0"
+    },
+    {
+      "name": "projection-empty-boundary",
+      "kind": "projection",
+      "domain": "a2ui.admit.v2",
+      "keyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "version": 2,
+      "id": 2,
+      "display": "passenger",
+      "binding": null,
+      "projection": "",
+      "expectedTagHex": "c63d73a7b9ec47795c5d2108903c5f5c78b7a10e5df13d00ffb01b2d8d287a8f"
+    },
+    {
+      "name": "action-bound-payment-confirm",
+      "kind": "action",
+      "domain": "a2ui.action.v2",
+      "keyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "version": 2,
+      "id": 1,
+      "nonceHex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+      "display": "driver",
+      "action": "purchase",
+      "actionClass": "PAYMENT",
+      "decision": "CONFIRM",
+      "binding": { "revision": 4, "timeNs": 100 },
+      "expectedTagHex": "27e2361604f1fee940c8416478c6297a82e40eecd28643d29fed0a360ac6aa31"
+    }
+  ]
+}

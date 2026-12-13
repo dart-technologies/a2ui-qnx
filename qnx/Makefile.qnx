@@ -10,14 +10,17 @@
 QCC ?= qcc
 QFLAGS ?= -Vgcc_ntox86_64
 # gnu++17 (not strict c++17): the QNX binaries need POSIX-visible headers.
+A2UI_HARDENED ?= 0
 CXXFLAGS ?= -O2 -Wall -Wextra -Werror -std=gnu++17
+CFLAGS ?= -O2 -std=c99
 BASE_CXXFLAGS := $(CXXFLAGS)
 HARDEN_FORTIFY := $(if $(filter-out -O0,$(lastword $(filter -O%,$(BASE_CXXFLAGS)))),-D_FORTIFY_SOURCE=2)
 HARDEN_CXXFLAGS ?= -fstack-protector-strong -fPIE -Wformat=2 -Wformat-security $(HARDEN_FORTIFY)
+HARDEN_CFLAGS ?= -fstack-protector-strong -fPIE $(HARDEN_FORTIFY)
 HARDEN_LDFLAGS ?= -pie -Wl,-z,relro,-z,now -Wl,-z,noexecstack
 # All qcc recipes consume CXXFLAGS; only the %.o recipes compile without linking.
-override CXXFLAGS = $(BASE_CXXFLAGS) $(HARDEN_CXXFLAGS) $(if $(filter-out %.o,$@),$(HARDEN_LDFLAGS))
-INCLUDES = -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party
+override CXXFLAGS = $(BASE_CXXFLAGS) $(HARDEN_CXXFLAGS) $(if $(filter 1,$(A2UI_HARDENED)),-DA2UI_HARDENED_PROFILE=1) $(if $(filter-out %.o,$@),$(HARDEN_LDFLAGS))
+INCLUDES = -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party -I../third-party/monocypher
 
 CORE_SRCS = \
 	../core/action_class.cc \
@@ -62,12 +65,17 @@ PORTS_SRCS = \
 	../ports/verdict_log.cc
 PORTS_OBJS = $(PORTS_SRCS:.cc=.o)
 
+MONOCYPHER_OBJ = ../third-party/monocypher/monocypher.o
+
 TEST_SRCS = $(wildcard ../tests/test_*.cc)
 TEST_BINS = $(patsubst ../tests/%.cc,%,$(TEST_SRCS))
 
 all: a2uid a2uid-hardened a2ui-drive jitter_probe fault_probe
 
-libcore_qnx.a: $(CORE_OBJS) $(PORTS_OBJS)
+$(MONOCYPHER_OBJ): ../third-party/monocypher/monocypher.c
+	$(QCC) $(QFLAGS) $(CFLAGS) $(HARDEN_CFLAGS) -w -c $< -o $@
+
+libcore_qnx.a: $(CORE_OBJS) $(PORTS_OBJS) $(MONOCYPHER_OBJ)
 	$(AR) rcs $@ $^
 
 A2UID_SRCS = a2uid.cc channel_server.cc resmgr_frontend.cc
@@ -76,7 +84,7 @@ a2uid: $(A2UID_SRCS) libcore_qnx.a
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -DA2UI_LEGACY_QNX_DEMO_SALT -o $@ $^
 
 a2uid-hardened: $(A2UID_SRCS) libcore_qnx.a request_permission.h public_channel.h
-	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -UA2UI_LEGACY_QNX_DEMO_SALT -DA2UI_SECPOL \
+	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -UA2UI_LEGACY_QNX_DEMO_SALT -DA2UI_SECPOL -DA2UI_HARDENED_PROFILE=1 \
 	    -o $@ $(filter-out %.h,$^) -lsecpol
 
 secpol_probe: secpol_probe.cc public_channel.h request_permission.h
@@ -115,7 +123,7 @@ $(filter-out test_verdict_log test_uds_drive test_signal_intake,$(TEST_BINS)): %
 	$(QCC) $(QFLAGS) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	rm -f *.o ../core/*.o ../ports/*.o ../ports/adapters/*.o ../ports/linux/*.o libcore_qnx.a a2uid a2uid-hardened a2ui-drive jitter_probe fault_probe botopia_equiv_probe secpol_probe $(TEST_BINS)
+	rm -f *.o ../core/*.o ../ports/*.o ../ports/adapters/*.o ../ports/linux/*.o ../third-party/monocypher/*.o libcore_qnx.a a2uid a2uid-hardened a2ui-drive jitter_probe fault_probe botopia_equiv_probe secpol_probe $(TEST_BINS)
 
 # Assemble the QEMU image: render the buildfile template with a fresh demo
 # salt from host entropy, export the conformance fixture, run mkifs.

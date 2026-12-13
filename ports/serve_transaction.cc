@@ -1,11 +1,13 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 #include "serve_transaction.h"
 
+#include <fcntl.h>
 #include <signal.h>
 #include <unistd.h>
 
-#include <atomic>
 #include <cstring>
+#include <map>
+#include <mutex>
 #include <string>
 
 #include "fd_stream.h"
@@ -20,7 +22,6 @@ static_assert(kFrameCapBytes == kMaxRequestBytes, "frame cap must match the driv
 namespace {
 
 constexpr int kIdleTimeoutMs = 10000;
-constexpr int kMaxConnections = 32;
 
 // Fixed buffer, filled at install time: the handler runs on a signal stack
 // where touching a std::string is undefined behavior. 256 covers sun_path
@@ -28,7 +29,17 @@ constexpr int kMaxConnections = 32;
 constexpr std::size_t kUnlinkPathMax = 256;
 char g_unlinkPath[kUnlinkPathMax] = {0};
 
-std::atomic<int> g_liveConnections{0};
+struct ConnectionState {
+    std::mutex mutex;
+    std::map<Peer, int> peers;
+    int live = 0;
+};
+
+ConnectionState& connectionState() {
+    // Detached connection threads may still release slots at process exit.
+    static auto* const state = new ConnectionState;
+    return *state;
+}
 void (*g_oldSigint)(int) = SIG_DFL;
 void (*g_oldSigterm)(int) = SIG_DFL;
 
@@ -61,28 +72,63 @@ void installShutdownHandler(const std::string& socketPathToUnlink) {
     }
 }
 
-bool tryAcquireConnection() {
-    int live = g_liveConnections.load();
-    while (live < kMaxConnections) {
-        if (g_liveConnections.compare_exchange_weak(live, live + 1)) {
-            return true;
-        }
+bool tryAcquireConnection(Peer peer, ConnectionLimits limits) {
+    auto& state = connectionState();
+    std::lock_guard<std::mutex> lock(state.mutex);
+    if (state.live >= limits.total) {
+        return false;
     }
-    return false;
+    const auto priority = state.peers.find(kPriorityPeer);
+    const int priorityLive = priority == state.peers.end() ? 0 : priority->second;
+    if (limits.reservePriority && peer != kPriorityPeer &&
+        state.live - priorityLive >= limits.total - limits.total / 4) {
+        return false;
+    }
+    const int limit = peer == kDemoTcpPeer ? limits.total / 4
+                      : peer >= 0         ? limits.perUid
+                                          : limits.total;
+    if (limit < 1) {
+        return false;
+    }
+    int& active = state.peers[peer];
+    if (active >= limit) {
+        return false;
+    }
+    ++active;
+    ++state.live;
+    return true;
 }
 
-void releaseConnection() {
-    g_liveConnections.fetch_sub(1);
+void releaseConnection(Peer peer) {
+    auto& state = connectionState();
+    std::lock_guard<std::mutex> lock(state.mutex);
+    auto entry = state.peers.find(peer);
+    if (--entry->second == 0) {
+        state.peers.erase(entry);
+    }
+    --state.live;
 }
 
-void serveFramedConnection(int conn, const EndpointContext& ctx, AuditSink audit) {
+void serveFramedConnection(int conn, const EndpointContext& ctx, AuditSink audit, Peer peer,
+                           int timeoutMs) {
     struct SlotGuard {
-        ~SlotGuard() { releaseConnection(); }
-    } slot;
-    FdStream stream(conn, kIdleTimeoutMs);
+        int conn;
+        Peer peer;
+        ~SlotGuard() {
+            close(conn);
+            releaseConnection(peer);
+        }
+    } slot{conn, peer};
+    const int flags = fcntl(conn, F_GETFL);
+    if (flags == -1 || fcntl(conn, F_SETFL, flags | O_NONBLOCK) == -1) {  // NOLINT(bugprone-signed-bitwise)
+        return;
+    }
+    FdStream stream(conn, timeoutMs);
+    FdStream idle(conn, kIdleTimeoutMs);
     for (;;) {
         char prefix[4];
-        if (!stream.readFully(prefix, sizeof(prefix))) {
+        if (!idle.readFully(prefix, 1) ||
+            !stream.readFully(prefix + 1, sizeof(prefix) - 1)) {
             break;  // EOF, timeout, or error: peer is done.
         }
         uint32_t len = decodeLength(prefix);
@@ -115,7 +161,6 @@ void serveFramedConnection(int conn, const EndpointContext& ctx, AuditSink audit
             break;
         }
     }
-    close(conn);
 }
 
 }  // namespace ports

@@ -15,6 +15,11 @@ allow a2ui_init_t self:ability {
     settypeid:a2ui_run_t
 };
 
+allow a2ui_run_t self:ability {
+    nonroot
+    -public_channel
+};
+
 allow_attach a2ui_init_t /dev/name/local/a2ui a2ui_native_ch_t;
 allow_attach a2ui_init_t /dev/a2ui a2ui_devices_ch_t;
 allow_attach a2ui_init_t /dev/a2ui_signals a2ui_devices_ch_t;

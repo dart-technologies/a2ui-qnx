@@ -56,7 +56,12 @@ systems, real vehicle actuators or unrelated credentials.
   abilities (attach `/dev/a2ui`, signal device, channel) from steady state;
   complete the drop before the first untrusted message. Linux equivalent:
   private runtime directory, SO_PEERCRED allow-list for signal producers.
-  Compile demo modes out of the hardened profile.
+  Refuse demo flags during hardened daemon argument parsing and exclude their
+  runtime wiring: Linux guards demo TCP and client snapshots under
+  `A2UI_HARDENED_PROFILE`; QNX guards client snapshots under either
+  `A2UI_HARDENED_PROFILE` or `A2UI_SECPOL` and has no demo TCP flag.
+  Linux refusal is pinned by the hardened CTest `daemon_hardened_flags`
+  (`tests/test_daemon_hardened_flags.py`).
 - **Depends on:** W7 (QNX build flags), access to the QNX Outpost.
 - **Acceptance:** native QNX negative tests (filesystem access, privilege
   reacquisition, restricted services fail) with the full functional suite

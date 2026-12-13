@@ -93,6 +93,7 @@ class ProjectionRegistry {
     // evicts the least recently issued eligible partition; a drive with no
     // eligible victim returns an unsigned token (id == 0). Untrusted displays
     // cannot evict trusted ones, and reserved displays are never evicted.
+    // A display or projection above the admit wire string limit also returns id 0.
     ProjectionToken issue(const std::string& display, std::string_view projection,
                           std::optional<Binding> binding = std::nullopt,
                           bool trustedDisplay = false, bool protectedDisplay = false);
@@ -123,6 +124,7 @@ class ProjectionRegistry {
         ConfirmationRequired,
     };
 
+    // Returns id 0 if the display exceeds the execute wire string limit.
     ActionToken issueAction(const std::string& display, std::string_view action,
                             std::string_view actionClass, std::string_view decision,
                             std::optional<Binding> binding = std::nullopt);

@@ -16,6 +16,8 @@ constexpr std::string_view kAdmitDomain = "a2ui.admit.v2";
 constexpr std::string_view kActionDomain = "a2ui.action.v2";
 constexpr std::string_view kNonceDomain = "a2ui.nonce.v2";
 constexpr char kHexDigits[] = "0123456789abcdef";
+constexpr size_t kMaxDisplayBytes = JsonLimits{}.maxStringBytes;
+constexpr size_t kMaxProjectionBytes = JsonLimits{}.maxStringBytes;
 
 void encodeU32LE(uint32_t value, uint8_t out[4]) {
     out[0] = static_cast<uint8_t>(value & 0xffu);
@@ -205,7 +207,7 @@ AdmissionTag ProjectionRegistry::computeActionTag(
 ProjectionToken ProjectionRegistry::issue(const std::string& display, std::string_view projection,
                                           std::optional<Binding> binding, bool trustedDisplay,
                                           bool protectedDisplay) {
-    if (display.size() > JsonLimits{}.maxStringBytes) {
+    if (display.size() > kMaxDisplayBytes || projection.size() > kMaxProjectionBytes) {
         return {};
     }
     std::lock_guard<std::mutex> lock(mutex_);
@@ -351,6 +353,9 @@ ActionToken ProjectionRegistry::issueAction(const std::string& display, std::str
                                             std::string_view actionClass,
                                             std::string_view decision,
                                             std::optional<Binding> binding) {
+    if (display.size() > kMaxDisplayBytes) {
+        return {};
+    }
     std::lock_guard<std::mutex> lock(mutex_);
     const AdmissionKey& key = activeKey();
     uint64_t id = ++nextActionId_;

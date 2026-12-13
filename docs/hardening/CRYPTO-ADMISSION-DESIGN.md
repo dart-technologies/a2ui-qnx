@@ -91,6 +91,11 @@ BLAKE2b-128(key = AdmissionKey, msg =
 | **Ring eviction** | Per-display FIFO cap (default 64); evicted token fails closed (`unsigned-projection`). | **Global O(1)-indexed FIFO cap** across all displays (default 64); distinct guest display names cannot grow action state unboundedly; evicted token fails closed (`unsigned-action`). |
 | **Tampered bytes / tag / nonce / display / action / version** | **Rejected (`projection-tampered`)**. | **Rejected (`action-tampered`)** without consuming the token. |
 
+Renderers whose repaint is delayed can hit `superseded-state` at the 2 s
+bound-token deadline (`kBoundTokenLifetimeNs`). Request a fresh `drive`
+projection and token, then admit that pair before rendering; retrying the stale
+token cannot renew it.
+
 ## 7. Cross-Platform & Interface Compatibility
 
 | Interface | Status | Verification |

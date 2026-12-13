@@ -76,6 +76,27 @@ writes and one 14 MiB daemon data sample. That is not evidence for the
 integrated `a2uid-hardened` artifact. Its stopped-daemon timeout test had no
 result (QEMU watchdog exit 124).
 
+The [subsequent lab run at `0ef2907`](https://github.com/dart-technologies/a2ui-qnx/pull/35#issuecomment-7665025483)
+passed per-UID and global saturation/refusal/recycle, near-limit
+requests/replies, concurrent resmgr/channel/signal progress, stale and
+restart checks. It was not an OEM deployment or a kernel resource ceiling
+measurement; it predates the public-channel lockdown. The timeout probe
+remained flaky: it reported exit 0 instead of `ETIMEDOUT`, while a separate
+observation put the client in REPLY on the stopped daemon and another run
+did return `ETIMEDOUT`.
+
+The REPLY stall follows from the QNX IPC contract. The daemon calls
+`name_attach(nullptr, ...)` in [`attachChannel`](../../qnx/channel_server.cc);
+[QNX enables `_NTO_CHF_UNBLOCK`](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/n/name_attach.html)
+for that channel. [A waiting receiver can move the sender directly to REPLY](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsend.html),
+and [`TimerTimeout`](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timertimeout.html)
+then asks the server to unblock the client rather than forcing `ETIMEDOUT`.
+A stopped server cannot act on the pulse; if it later resumes it may send
+a normal reply. The exact order of stop, receipt, and reply in the exit-0
+run was not recorded. [The client](../../qnx/drive.cc) already arms both
+SEND and REPLY immediately before its single `MsgSend`; rearming does not
+change the channel's unblock semantics.
+
 On the exact integrated build under the deployed secpol policy: use one UID
 with five OCBs to check per-UID refusal/recycle, then use distinct authorized
 UIDs to occupy 32 slots and verify the 33rd refuses, an existing slot is
@@ -93,11 +114,15 @@ sh docs/hardening/evidence/qnx_timeout_recovery.sh "$DAEMON_PID" /path/to/a2ui-d
 
 If the supervisor is not authorized to propose, insert the image’s
 authorized guest launcher and its options before the `a2ui-drive` path.
-The probe uses 200 ms monotonic kernel send/reply timeouts while stopped and
-1 s per IPC operation for healthy controls; it does not sleep through a
-default deadline or classify an outer watchdog exit as timeout evidence.
-Keep an outer harness watchdog and record both probe exit status and logs.
-Neither the new probe nor the integrated binary has run natively here.
+The launcher must exec the client so the supervisor can terminate its actual
+PID. The probe checks the `pidin` stopped process flag before sending, then
+uses a 200 ms kernel deadline and a separate 1 s wall watchdog. It reports a
+native `ETIMEDOUT` and a watchdog-killed client as distinct outcomes; either
+can establish a bounded *fixture* followed by a successful first request
+after resume, but only the former is evidence of a kernel timeout. Exit 0
+while stopped is still a failure. Keep the outer harness watchdog and record
+both route outcomes and the overall exit status. The revised probe and the
+rebased artifact have not run natively here.
 
 ## Reproducing Linux evidence
 

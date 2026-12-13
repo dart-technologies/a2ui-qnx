@@ -295,6 +295,21 @@ TEST(hugeSnapshotMaskIsAnErrorNotAThrow) {
 
 namespace {
 
+AdmissionKey testKey() {
+    AdmissionKey key{};
+    for (size_t i = 0; i < key.size(); ++i) {
+        key[i] = static_cast<uint8_t>(i + 7);
+    }
+    return key;
+}
+
+std::string flipHexChar(std::string hex) {
+    if (!hex.empty()) {
+        hex.back() = (hex.back() == '0') ? '1' : '0';
+    }
+    return hex;
+}
+
 EndpointContext registryCtx(ProjectionRegistry& registry) {
     EndpointContext ctx = demoCtx();
     ctx.registry = &registry;
@@ -342,29 +357,38 @@ std::string verbatimProjection(const std::string& replyText) {
 }
 
 std::string admitJson(const std::string& id, const std::string& tag,
-                      const std::string& projectionBytes) {
+                      const std::string& projectionBytes,
+                      const std::optional<std::string>& display = std::nullopt) {
     Json wire = Json::object();
     wire["op"] = "admit";
-    wire["token"] = Json::object({{"id", id}, {"tag", tag}});
+    wire["token"] = Json::object({{"v", kTokenVersion}, {"id", id}, {"tag", tag}});
     wire["projection"] = projectionBytes;
+    if (display.has_value()) {
+        wire["display"] = *display;
+    }
     return wire.dump();
 }
 
 }  // namespace
 
 TEST(driveIssuesTokenOnlyWithRegistry) {
-    ProjectionRegistry registry(7);
+    ProjectionRegistry registry(testKey());
     Json withToken = Json::parse(driveTransaction(driveRequest(0x0, true).dump(),
                                                  registryCtx(registry)));
     CHECK(withToken.contains("token"));
+    CHECK_EQ(withToken["token"]["v"].get<uint32_t>(), kTokenVersion);
     CHECK_EQ(withToken["token"]["id"].get<std::string>(), "1");
+    CHECK_EQ(withToken["token"]["tag"].get<std::string>().size(), 64u);
     Json bare = Json::parse(driveTransaction(driveRequest(0x0, true).dump(), demoCtx()));
     CHECK(!bare.contains("token"));
 }
 
 TEST(admitRoundtripOverVerbatimBytes) {
-    ProjectionRegistry registry(7);
+    SignalRegistry signals;
+    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    ProjectionRegistry registry(testKey());
     EndpointContext ctx = registryCtx(registry);
+    ctx.signals = &signals;
     std::string replyText = driveTransaction(driveRequest(0x0, true).dump(), ctx);
     Json reply = Json::parse(replyText);
     std::string bytes = verbatimProjection(replyText);
@@ -373,12 +397,23 @@ TEST(admitRoundtripOverVerbatimBytes) {
                                   reply["token"]["tag"].get<std::string>(), bytes);
     Json verdict = Json::parse(driveTransaction(admit, ctx));
     CHECK_EQ(verdict["admit"].get<std::string>(), "allow");
+    // Repeated admission is idempotent (re-render does not consume projection token).
+    CHECK_EQ(Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>(), "allow");
+    // Optional display binding succeeds on matching display, refuses cross-display.
+    std::string admitMatch = admitJson(reply["token"]["id"].get<std::string>(),
+                                       reply["token"]["tag"].get<std::string>(), bytes, "driver");
+    CHECK_EQ(Json::parse(driveTransaction(admitMatch, ctx))["admit"].get<std::string>(), "allow");
+    std::string admitWrong =
+        admitJson(reply["token"]["id"].get<std::string>(),
+                  reply["token"]["tag"].get<std::string>(), bytes, "passenger");
+    CHECK_EQ(Json::parse(driveTransaction(admitWrong, ctx))["admit"].get<std::string>(),
+             "projection-tampered");
 }
 
 TEST(boundAdmitRefusesReplayAfterStateChange) {
     SignalRegistry signals;
     signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
-    ProjectionRegistry registry(7);
+    ProjectionRegistry registry(testKey());
     EndpointContext ctx;
     ctx.signals = &signals;
     ctx.registry = &registry;
@@ -406,15 +441,21 @@ TEST(boundAdmitRefusesReplayAfterStateChange) {
                            fresh["token"]["tag"].get<std::string>(),
                            verbatimProjection(freshText)), ctx))["admit"].get<std::string>(),
              "allow");
-    // ...but pure admission is timeless.
     ctx.enforceAdmitBinding = false;
+#ifdef A2UI_HARDENED_PROFILE
+    // Hardened profile enforces state-bound admission unconditionally.
+    CHECK_EQ(Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>(),
+             "superseded-state");
+#else
+    // Non-hardened profile allows timeless pure admission when binding is off.
     CHECK_EQ(Json::parse(driveTransaction(admit, ctx))["admit"].get<std::string>(), "allow");
+#endif
 }
 
 TEST(boundAdmitUsesEffectiveBudgetAndSuppliedTag) {
     SignalRegistry signals;
     signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 60, 6, 2, nowNs());
-    ProjectionRegistry registry(7);
+    ProjectionRegistry registry(testKey());
     EndpointContext ctx = registryCtx(registry);
     ctx.signals = &signals;
     ctx.enforceAdmitBinding = true;
@@ -431,7 +472,7 @@ TEST(boundAdmitUsesEffectiveBudgetAndSuppliedTag) {
     CHECK_EQ(verdict(tag), "allow");
     signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
     CHECK_EQ(verdict(tag), "allow");
-    CHECK_EQ(verdict(std::to_string(std::stoull(tag) ^ 1)), "projection-tampered");
+    CHECK_EQ(verdict(flipHexChar(tag)), "projection-tampered");
     signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 30, 6, 2, nowNs());
     CHECK_EQ(verdict(tag), "superseded-state");
 }
@@ -439,7 +480,7 @@ TEST(boundAdmitUsesEffectiveBudgetAndSuppliedTag) {
 TEST(boundDemoSnapshotMustMatchTrustedState) {
     SignalRegistry signals;
     signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 60, 6, 2, nowNs());
-    ProjectionRegistry registry(7);
+    ProjectionRegistry registry(testKey());
     EndpointContext ctx = registryCtx(registry);
     ctx.signals = &signals;
     ctx.enforceAdmitBinding = true;
@@ -466,8 +507,11 @@ TEST(boundDemoSnapshotMustMatchTrustedState) {
 }
 
 TEST(admitRefusesForgedAndTampered) {
-    ProjectionRegistry registry(7);
+    SignalRegistry signals;
+    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    ProjectionRegistry registry(testKey());
     EndpointContext ctx = registryCtx(registry);
+    ctx.signals = &signals;
     std::string replyText = driveTransaction(driveRequest(0x0, true).dump(), ctx);
     Json reply = Json::parse(replyText);
     std::string bytes = verbatimProjection(replyText);
@@ -478,7 +522,7 @@ TEST(admitRefusesForgedAndTampered) {
                  .get<std::string>(),
              "unsigned-projection");
     // Issued id and exact bytes, wrong caller tag.
-    std::string wrongTag = std::to_string(std::stoull(tag) ^ 1);
+    std::string wrongTag = flipHexChar(tag);
     CHECK_EQ(Json::parse(driveTransaction(admitJson(id, wrongTag, bytes), ctx))["admit"]
                  .get<std::string>(),
              "projection-tampered");
@@ -494,21 +538,96 @@ TEST(admitRefusesForgedAndTampered) {
              "unsigned-projection");
 }
 
-TEST(admitShapeIsStrict) {
-    ProjectionRegistry registry(7);
+TEST(admitShapeIsStrictAndRejectsLegacyV1) {
+    ProjectionRegistry registry(testKey());
     EndpointContext ctx = registryCtx(registry);
+    const std::string validTag(64, 'a');
     // Token fields on a drive op reject.
     Json drive = driveRequest(0x0, true);
-    drive["token"] = Json::object({{"id", "1"}, {"tag", "2"}});
+    drive["token"] = Json::object({{"v", 2}, {"id", "1"}, {"tag", validTag}});
     CHECK(Json::parse(driveTransaction(drive.dump(), ctx)).contains("error"));
-    // Admit rejects non-string ids, bad decimals, missing bytes, extra keys.
-    for (const char* bad :
-         {R"({"op":"admit","token":{"id":1,"tag":"2"},"projection":"{}"})",
-          R"({"op":"admit","token":{"id":"1x","tag":"2"},"projection":"{}"})",
-          R"({"op":"admit","token":{"id":"1","tag":"2"}})",
-          R"({"op":"admit","token":{"id":"1","tag":"2"},"projection":"{}","display":"x"})"}) {
+    // Legacy v1 tokens (no v, v=1, decimal tag), wrong version, uppercase hex,
+    // short hex, non-string ids, missing bytes, and extra keys all reject.
+    const std::string upperTag(64, 'A');
+    for (const std::string& bad : {
+             std::string(R"({"op":"admit","token":{"id":"1","tag":"2"},"projection":"{}"})"),
+             std::string(R"({"op":"admit","token":{"v":1,"id":"1","tag":")") + validTag +
+                 R"raw("},"projection":"{}"})raw",
+             std::string(R"({"op":"admit","token":{"v":3,"id":"1","tag":")") + validTag +
+                 R"raw("},"projection":"{}"})raw",
+             std::string(R"({"op":"admit","token":{"v":2,"id":"1","tag":")") + upperTag +
+                 R"raw("},"projection":"{}"})raw",
+             std::string(R"({"op":"admit","token":{"v":2,"id":"1","tag":"abcd"},"projection":"{}"})"),
+             std::string(R"({"op":"admit","token":{"v":2,"id":1,"tag":")") + validTag +
+                 R"raw("},"projection":"{}"})raw",
+             std::string(R"({"op":"admit","token":{"v":2,"id":"1x","tag":")") + validTag +
+                 R"raw("},"projection":"{}"})raw",
+             std::string(R"({"op":"admit","token":{"v":2,"id":"1","tag":")") + validTag +
+                 R"raw("}})raw",
+             std::string(R"({"op":"admit","token":{"v":2,"id":"1","tag":")") + validTag +
+                 R"raw(","extra":1},"projection":"{}"})raw",
+             std::string(R"({"op":"admit","token":{"v":2,"id":"1","tag":")") + validTag +
+                 R"raw("},"projection":"{}","smuggled":1})raw",
+         }) {
         CHECK(Json::parse(driveTransaction(bad, ctx)).contains("error"));
     }
+}
+
+TEST(invokeAndExecuteSeparateActionAuthorization) {
+    SignalRegistry signals;
+    signals.update("driver", 0x0, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    ProjectionRegistry registry(testKey());
+    EndpointContext ctx;
+    ctx.signals = &signals;
+    ctx.registry = &registry;
+    ctx.enforceAdmitBinding = true;
+
+    // 1. Parked: purchase is CONFIRM -> issues v2 actionToken, but untrusted
+    // guest execute cannot reach "allow" without verified confirmation evidence.
+    Json invokeReq = Json::object({{"op", "invoke"}, {"display", "driver"}, {"action", "purchase"}});
+    Json invokeReply = Json::parse(driveTransaction(invokeReq.dump(), ctx));
+    CHECK_EQ(invokeReply["decision"].get<std::string>(), "CONFIRM");
+    CHECK(invokeReply.contains("actionToken"));
+    Json actionTok = invokeReply["actionToken"];
+    CHECK_EQ(actionTok["v"].get<uint32_t>(), kTokenVersion);
+    CHECK_EQ(actionTok["nonce"].get<std::string>().size(), 32u);
+    CHECK_EQ(actionTok["tag"].get<std::string>().size(), 64u);
+
+    // 2. Tampered action or display fails closed before confirmation check.
+    Json badAction = Json::object({{"op", "execute"},
+                                   {"display", "driver"},
+                                   {"action", "navigate"},
+                                   {"actionToken", actionTok}});
+    CHECK_EQ(Json::parse(driveTransaction(badAction.dump(), ctx))["execute"].get<std::string>(),
+             "action-tampered");
+
+    // 3. Valid execute on a CONFIRM action refuses without confirmation evidence.
+    Json execReq = Json::object({{"op", "execute"},
+                                 {"display", "driver"},
+                                 {"action", "purchase"},
+                                 {"actionToken", actionTok}});
+    CHECK_EQ(Json::parse(driveTransaction(execReq.dump(), ctx))["execute"].get<std::string>(),
+             "confirmation-required");
+
+    // 4. ALLOW action (dismiss) executes once and rejects duplicate execution.
+    Json allowInvoke = Json::object({{"op", "invoke"}, {"display", "driver"}, {"action", "dismiss"}});
+    Json allowReply = Json::parse(driveTransaction(allowInvoke.dump(), ctx));
+    CHECK_EQ(allowReply["decision"].get<std::string>(), "ALLOW");
+    CHECK(allowReply.contains("actionToken"));
+    Json allowExec = Json::object({{"op", "execute"},
+                                   {"display", "driver"},
+                                   {"action", "dismiss"},
+                                   {"actionToken", allowReply["actionToken"]}});
+    CHECK_EQ(Json::parse(driveTransaction(allowExec.dump(), ctx))["execute"].get<std::string>(),
+             "allow");
+    CHECK_EQ(Json::parse(driveTransaction(allowExec.dump(), ctx))["execute"].get<std::string>(),
+             "duplicate-action");
+
+    // 5. Driving: purchase is REFUSE -> no actionToken issued.
+    signals.update("driver", 0x1ff, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
+    Json refusedReply = Json::parse(driveTransaction(invokeReq.dump(), ctx));
+    CHECK_EQ(refusedReply["decision"].get<std::string>(), "REFUSE");
+    CHECK(!refusedReply.contains("actionToken"));
 }
 
 A2UI_TEST_MAIN()

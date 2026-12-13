@@ -24,12 +24,18 @@
 // Wire response: {"display", "mask", "trustworthy", "source", "projection":
 // {...nested tree...}, "decisions": {componentId: "ALLOW"|"CONFIRM"|"REFUSE"},
 // "classes": {componentId: "SAFE"|...}, "removed": [{"id","type"}...],
-// "token": {"id", "tag"}} (token only when the daemon holds a registry).
-// Admit request: {"op": "admit", "token": {"id": "<u64>", "tag": "<u64>"},
-// "projection": "<verbatim bytes>"}; admit response:
+// "token": {"v": 2, "id", "tag"}} (token only when the daemon holds a registry).
+// Admit request: {"op": "admit", "token": {"v": 2, "id": "<u64>", "tag": "<64-hex>"},
+// "projection": "<verbatim bytes>", "display": "<optional>"}
+// Admit response:
 // {"admit": "allow"|"unsigned-projection"|"projection-tampered"|"superseded-state"}.
-// Ids/tags ride as decimal strings: the bounded parser caps wire integers
-// at int32, and JSON numbers lose u64 precision in several languages.
+// Execute request (single-use action authorization):
+// {"op": "execute", "display": "...", "action": "...",
+//  "actionToken": {"v": 2, "id": "<u64>", "nonce": "<32-hex>", "tag": "<64-hex>"}}
+// Execute response:
+// {"execute": "allow"|"unsigned-action"|"action-tampered"|"duplicate-action"|"superseded-state"}.
+// Ids ride as decimal strings (bounded parser caps wire ints at int32);
+// tags and nonces ride as lowercase hex strings.
 // Failures throw ProtocolException; seams render them as
 // {"error": {"category", "message"}}.
 
@@ -71,8 +77,13 @@ struct EndpointContext {
     ProjectionRegistry* registry = nullptr;
     // Bound admission: also refuse expired or superseded tokens
     // (see ProjectionRegistry::admitBound).
-    // Off by default (pure byte-authenticity); --admit-bind-state opts in.
+    // Mandatory and non-disableable under A2UI_HARDENED_PROFILE;
+    // opt-in (--admit-bind-state) in non-hardened builds.
+#ifdef A2UI_HARDENED_PROFILE
+    bool enforceAdmitBinding = true;
+#else
     bool enforceAdmitBinding = false;
+#endif
     // OEM action-class overlay (--actions PATH). Null means the built-in
     // table; set means overlay entries override per name (unknown names
     // still classify Destructive through the built-in fallback).
@@ -103,6 +114,9 @@ struct DriveRequest {
     // any re-serialization changes bytes and fails as tampered).
     ProjectionToken token;
     std::string projectionBytes;
+    std::optional<std::string> admitDisplay;
+    // Execute-only field: single-use action authorization token issued by invoke.
+    ActionToken actionToken;
 };
 
 // Parses and validates a wire request. Throws MALFORMED on any shape error.

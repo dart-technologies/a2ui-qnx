@@ -28,8 +28,12 @@ class QA2uiClient : public QObject {
     QJsonObject transact(const QJsonObject& request);
     QJsonObject drive(const QJsonObject& request) { return transact(request); }
     QJsonObject invoke(const QString& action, const QString& display);
-    // Admit verbatim projection bytes under a token from a drive reply.
-    QJsonObject admit(const QJsonObject& token, const QByteArray& projectionBytes);
+    // Admit verbatim projection bytes under a v2 token from a drive reply.
+    QJsonObject admit(const QJsonObject& token, const QByteArray& projectionBytes,
+                      const QString& display = QString());
+    // Consume a single-use v2 actionToken for consequential action execution.
+    QJsonObject execute(const QString& action, const QJsonObject& actionToken,
+                        const QString& display);
     // Verbatim projection substring of raw reply bytes (substring, never
     // re-encoded: any re-serialization fails as tampered).
     static QByteArray extractProjection(const QByteArray& replyBytes);

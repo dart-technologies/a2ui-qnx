@@ -275,6 +275,8 @@ std::string VerdictLog::formatLine(const std::string& requestText, const std::st
             line["error"] = strOr(reply["error"], "category", "?");
         } else if (reply.contains("admit")) {
             line["admit"] = strOr(reply, "admit", "?");
+        } else if (reply.contains("execute")) {
+            line["execute"] = strOr(reply, "execute", "?");
         } else if (reply.contains("decision")) {
             line["decision"] = strOr(reply, "decision", "?");
         } else if (reply.contains("decisions")) {

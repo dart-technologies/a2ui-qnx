@@ -111,11 +111,25 @@ QJsonObject QA2uiClient::invoke(const QString& action, const QString& display) {
     return transact(wire);
 }
 
-QJsonObject QA2uiClient::admit(const QJsonObject& token, const QByteArray& projectionBytes) {
+QJsonObject QA2uiClient::admit(const QJsonObject& token, const QByteArray& projectionBytes,
+                               const QString& display) {
     QJsonObject wire;
     wire["op"] = "admit";
     wire["token"] = token;
     wire["projection"] = QString::fromUtf8(projectionBytes);
+    if (!display.isEmpty()) {
+        wire["display"] = display;
+    }
+    return transact(wire);
+}
+
+QJsonObject QA2uiClient::execute(const QString& action, const QJsonObject& actionToken,
+                                 const QString& display) {
+    QJsonObject wire;
+    wire["op"] = "execute";
+    wire["display"] = display;
+    wire["action"] = action;
+    wire["actionToken"] = actionToken;
     return transact(wire);
 }
 

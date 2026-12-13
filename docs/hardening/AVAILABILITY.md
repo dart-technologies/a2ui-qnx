@@ -127,10 +127,25 @@ this probe.
 On the exact integrated build under the deployed secpol policy: use one UID
 with five OCBs to check per-UID refusal/recycle, then use distinct authorized
 UIDs to occupy 32 slots and verify the 33rd refuses, an existing slot is
-readable, and a close lets the rejected OCB retry. Repeat with near-limit
-valid requests/replies, concurrent legitimate drive/admit on both resmgr and
+readable, and a close lets the rejected OCB retry. Repeat with 64 KiB valid
+requests and serialized projections near but no larger than the 4,096-byte
+issuance cap. Measure the compact serialized `projection` separately from
+the whole reply (which also contains the token and envelope). With a fresh
+parked signal, use a Column of five Text children bound to the same
+655-byte ASCII string in the data model, then pad the request with JSON
+whitespace. Require a projection and token on the retained replies and the
+retried write. Run concurrent legitimate drive/admit on both resmgr and
 named channel, and legitimate signal posts; verify stale/disconnected and
-restart behavior. Record UID/type layout, native toolchain, binary digest,
+restart behavior.
+
+Separately, use the same request shape with 350 Text children to exceed the
+projection issuance cap while still fitting the request limit. With the
+fresh parked signal on both proposal paths, require an `integrity` error
+(`could not issue projection token`) and no token. This refusal is not a
+successful large-reply stress result. The 256 KiB transport reply cap is
+unchanged and is not the target size for a valid issued projection.
+
+Record UID/type layout, native toolchain, binary digest,
 configured and measured OS OCB/queue bounds, memory/CPU high-water samples,
 latency distributions, refusal and recovery on each path. The production
 supervisor (e.g. HAM) must independently detect lost liveness, terminate

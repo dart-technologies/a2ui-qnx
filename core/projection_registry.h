@@ -62,7 +62,7 @@ class ProjectionRegistry {
     // returns an unsigned token. Untrusted displays can't evict trusted ones.
     ProjectionToken issue(const std::string& display, std::string_view projection,
                           std::optional<Binding> binding = std::nullopt,
-                          bool trustedDisplay = false);
+                          bool trustedDisplay = false, bool protectedDisplay = false);
 
     enum class Admit { Allow, Unsigned, Tampered, Superseded };
     // Admit a (token, bytes) pair on the display path: pure
@@ -85,6 +85,7 @@ class ProjectionRegistry {
     struct Partition {
         std::deque<uint64_t> ids;  // oldest first
         bool trusted = false;
+        bool reserved = false;
     };
     using Partitions = std::map<std::string, Partition>;
     struct Entry {

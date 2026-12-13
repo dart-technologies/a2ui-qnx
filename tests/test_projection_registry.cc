@@ -51,6 +51,15 @@ TEST(demoVectorMatchesSizzle) {
     CHECK(registry.admit(token, kForged) == ProjectionRegistry::Admit::Allow);
 }
 
+TEST(reservedDisplaySurvivesStaleSignalsAndOtherDeliveredDisplays) {
+    ProjectionRegistry registry(kDemoSalt, 2, 1);
+    const auto guest = registry.issue("guest", "guest", std::nullopt, true);
+    const auto driver = registry.issue("driver", "driver", std::nullopt, false, true);
+    CHECK(driver.id > guest.id);
+    CHECK_EQ(registry.issue("guest", "new", std::nullopt, true).id, 0ULL);
+    CHECK(registry.admit(driver, "driver") == ProjectionRegistry::Admit::Allow);
+}
+
 TEST(forgedBytesWithoutTokenAreUnsigned) {
     ProjectionRegistry registry(kDemoSalt);
     registry.issue("driver", "route card");

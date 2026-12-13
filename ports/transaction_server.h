@@ -13,6 +13,7 @@
 // instead. Outcomes are equivalent: a reply at exactly the cap is an error
 // on both, since neither framing can deliver it.
 #include <cstddef>
+#include <cstdint>
 #include <map>
 #include <string>
 
@@ -28,24 +29,36 @@ inline constexpr std::size_t kMaxPendingTransactions = 32;
 template <typename Key, typename Transaction>
 class TransactionSlots {
   public:
-    explicit TransactionSlots(std::size_t capacity) : capacity_(capacity) {}
+    explicit TransactionSlots(std::size_t capacity, std::size_t perPrincipal = kMaxPendingTransactions)
+        : capacity_(capacity), perPrincipal_(perPrincipal) {}
 
-    Transaction* acquire(Key key) {
+    Transaction* acquire(Key key, uint64_t principal = 0) {
         auto it = slots_.find(key);
         if (it != slots_.end()) {
-            return &it->second;
+            return it->second.principal == principal ? &it->second.transaction : nullptr;
         }
         if (slots_.size() >= capacity_) {
             return nullptr;
         }
-        return &slots_.try_emplace(key).first->second;
+        std::size_t used = 0;
+        for (const auto& item : slots_) {
+            if (item.second.principal == principal && ++used >= perPrincipal_) {
+                return nullptr;
+            }
+        }
+        return &slots_.try_emplace(key, Slot{principal, {}}).first->second.transaction;
     }
 
     void erase(Key key) { slots_.erase(key); }
 
   private:
     std::size_t capacity_;
-    std::map<Key, Transaction> slots_;
+    struct Slot {
+        uint64_t principal;
+        Transaction transaction;
+    };
+    std::size_t perPrincipal_;
+    std::map<Key, Slot> slots_;
 };
 
 inline std::string requestTooLargeError() {

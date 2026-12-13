@@ -14,11 +14,13 @@
 #include <chrono>
 #include <cstddef>
 #include <future>
+#include <limits>
 #include <memory>
 #include <string>
 #include <thread>
 #include <unordered_map>
 
+#include "bounded_json.h"
 #include "verdict_log.h"
 
 // a2uid-linux: the Linux/AGL policy service. Same engine and flags as the QNX
@@ -42,7 +44,9 @@ void usage(const char* prog) {
             "  --demo-tcp PORT: also serve framed drive on 127.0.0.1:PORT (demo only)\n"
             "  --projection-displays N: tracked displays (1-128, default 128)\n"
             "  --connections N: live connections (1-32, default 32)\n"
-            "  --connections-per-process N: UDS connections per Linux PID (1-32, default 4)\n"
+            "  --connections-per-uid N: UDS connections per Linux UID (1-32, default 4)\n"
+            "  --guest-socket PATH --guest-gid N: separate Linux guest listener and group\n"
+            "  --protected-display NAME: reserve issuance for the private listener (default driver)\n"
             "  --frame-timeout-ms N: deadline per header/body/write (1-10000, default 2000)\n"
             "  --admit-bind-state: also refuse expired tokens or\n"
             "                      tokens superseded by a newer issue or state\n"
@@ -88,11 +92,15 @@ int main(int argc, char** argv) {
     // A client disconnecting mid-reply must break the connection, not the
     // daemon: writes to dead sockets fail EPIPE instead of raising SIGPIPE.
     signal(SIGPIPE, SIG_IGN);
+    umask(0077);
     bool demoSnapshot = false;
     bool bindAdmit = false;
     size_t projectionDisplays = a2ui::kProjectionRegistryDisplays;
     a2ui::ports::ConnectionLimits connections;
     std::string socketPath = "/tmp/a2ui.sock";
+    std::string guestSocket;
+    std::optional<gid_t> guestGroup;
+    std::string protectedDisplay = "driver";
     std::string signalPath = "/tmp/a2ui_signals.sock";
     std::string verdictPath;
     int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
@@ -105,6 +113,19 @@ int main(int argc, char** argv) {
             demoSnapshot = true;
         } else if (strcmp(argv[i], "--socket") == 0 && i + 1 < argc) {
             socketPath = argv[++i];
+        } else if (strcmp(argv[i], "--guest-socket") == 0 && i + 1 < argc) {
+            guestSocket = argv[++i];
+        } else if (strcmp(argv[i], "--guest-gid") == 0 && i + 1 < argc) {
+            const char* text = argv[++i];
+            char* end = nullptr;
+            const unsigned long value = strtoul(text, &end, 10);
+            if (text == end || *end != '\0' || value >= std::numeric_limits<gid_t>::max()) {
+                fprintf(stderr, "a2uid: invalid guest group\n");
+                return 2;
+            }
+            guestGroup = static_cast<gid_t>(value);
+        } else if (strcmp(argv[i], "--protected-display") == 0 && i + 1 < argc) {
+            protectedDisplay = argv[++i];
         } else if (strcmp(argv[i], "--signal-dev") == 0 && i + 1 < argc) {
             signalPath = argv[++i];
         } else if (strcmp(argv[i], "--verdict-log") == 0 && i + 1 < argc) {
@@ -146,7 +167,7 @@ int main(int argc, char** argv) {
         } else if (i + 1 < argc &&
                    (strcmp(argv[i], "--projection-displays") == 0 ||
                     strcmp(argv[i], "--connections") == 0 ||
-                    strcmp(argv[i], "--connections-per-process") == 0 ||
+                    strcmp(argv[i], "--connections-per-uid") == 0 ||
                     strcmp(argv[i], "--frame-timeout-ms") == 0)) {
             const char* flag = argv[i];
             char* end = nullptr;
@@ -166,7 +187,7 @@ int main(int argc, char** argv) {
             } else if (strcmp(flag, "--connections") == 0) {
                 connections.total = static_cast<int>(value);
             } else {
-                connections.perProcess = static_cast<int>(value);
+                connections.perUid = static_cast<int>(value);
             }
         } else if (strcmp(argv[i], "--admit-bind-state") == 0) {
             bindAdmit = true;
@@ -177,6 +198,23 @@ int main(int argc, char** argv) {
             return 2;
         }
     }
+    connections.reservePriority = !guestSocket.empty();
+    if (connections.reservePriority != guestGroup.has_value() ||
+        (connections.reservePriority &&
+         (connections.total < 4 || demoTcpPort != 0 || demoSnapshot ||
+          guestSocket == socketPath || guestSocket == signalPath || socketPath == signalPath ||
+          protectedDisplay.empty() ||
+          protectedDisplay.size() > a2ui::JsonLimits{}.maxStringBytes))) {
+        fprintf(stderr, "a2uid: guest isolation needs distinct paths, a group, a display, "
+                        "at least four slots, and no demo modes\n");
+        return 2;
+    }
+#ifndef __linux__
+    if (connections.reservePriority) {
+        fprintf(stderr, "a2uid: guest isolation requires Linux peer credentials\n");
+        return 2;
+    }
+#endif
     if (demoTcpPort != 0 && connections.total < 4) {
         fprintf(stderr, "a2uid: --demo-tcp requires at least four connection slots\n");
         return 2;
@@ -258,6 +296,21 @@ int main(int argc, char** argv) {
     if (!awaitReady(intakeFuture, "signal intake")) {
         _Exit(1);
     }
+    if (connections.reservePriority) {
+        ctx.protectedDisplay = protectedDisplay;
+        ctx.canIssueProtectedDisplay = true;
+        auto guestCtx = ctx;
+        guestCtx.canIssueProtectedDisplay = false;
+        std::promise<bool> guestReady;
+        auto guestFuture = guestReady.get_future();
+        std::thread guest(a2ui::ports::runUdsServer, guestCtx, guestSocket, audit,
+                          std::move(guestReady), connections,
+                          a2ui::ports::UdsAccess{guestGroup, false});
+        guest.detach();
+        if (!awaitReady(guestFuture, "guest seam")) {
+            _Exit(1);
+        }
+    }
     if (demoTcpPort != 0) {
         printf("a2uid: DEMO MODE: TCP seam on 127.0.0.1:%d (--demo-tcp)\n", demoTcpPort);
         fflush(stdout);
@@ -270,5 +323,6 @@ int main(int argc, char** argv) {
             _Exit(1);
         }
     }
-    _Exit(a2ui::ports::runUdsServer(ctx, socketPath, audit, {}, connections));
+    _Exit(a2ui::ports::runUdsServer(ctx, socketPath, audit, {}, connections,
+                                   {std::nullopt, connections.reservePriority}));
 }

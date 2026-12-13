@@ -60,7 +60,8 @@ void startServers() {
         std::thread(ports::runSignalIntake, registry(), signalSock(), std::promise<bool>())
             .detach();
         std::thread(ports::runUdsServer, serverCtx(), driveSock(), ports::AuditSink(),
-                    std::promise<bool>(), ports::ConnectionLimits{32, 8, 2000})
+                    std::promise<bool>(), ports::ConnectionLimits{32, 8, 2000},
+                    ports::UdsAccess{})
             .detach();
         usleep(200000);  // let both binds complete
     }

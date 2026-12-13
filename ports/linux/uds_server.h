@@ -8,9 +8,11 @@
 // is verdict-bound, not connection-bound: a stuck peer can only stall its
 // own thread). Oversize lengths get the shared error shape and the
 // connection closes — fail-closed, no resync guessing. The socket file is
-// created 0600: only the daemon's user may drive it. Byte-identical
+// created 0600, or 0660 for an explicitly configured guest group. Byte-identical
 // verdicts to the QNX seams by construction (same driveTransaction()).
 #include <future>
+#include <optional>
+#include <sys/types.h>
 
 #include "endpoint.h"
 #include "serve_transaction.h"
@@ -18,11 +20,17 @@
 namespace a2ui {
 namespace ports {
 
+struct UdsAccess {
+    std::optional<gid_t> guestGroup;
+    bool priority = false;
+};
+
 // Serves forever. Signals readiness through ready (false = bind failed, so
 // callers fail fast instead of running half-dead); never blocks on it.
 // Returns only on fatal error.
 int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, AuditSink audit = {},
-                 std::promise<bool> ready = std::promise<bool>(), ConnectionLimits limits = {});
+                 std::promise<bool> ready = std::promise<bool>(), ConnectionLimits limits = {},
+                 UdsAccess access = {});
 
 }  // namespace ports
 }  // namespace a2ui

@@ -52,6 +52,36 @@ TEST(pendingTransactionSaturationRetainsExistingState) {
     CHECK(slots.acquire(1) == nullptr);
 }
 
+TEST(guestUidsCannotConsumePriorityReserve) {
+    const ports::ConnectionLimits limits{8, 2, 2000, true};
+    for (ports::Peer uid = 0; uid < 3; ++uid) {
+        CHECK(ports::tryAcquireConnection(uid, limits));
+        CHECK(ports::tryAcquireConnection(uid, limits));
+        CHECK(!ports::tryAcquireConnection(uid, limits));
+    }
+    CHECK(!ports::tryAcquireConnection(3, limits));
+    CHECK(ports::tryAcquireConnection(ports::kPriorityPeer, limits));
+    CHECK(ports::tryAcquireConnection(ports::kPriorityPeer, limits));
+    CHECK(!ports::tryAcquireConnection(ports::kPriorityPeer, limits));
+    for (ports::Peer uid = 0; uid < 3; ++uid) {
+        ports::releaseConnection(uid);
+        ports::releaseConnection(uid);
+    }
+    ports::releaseConnection(ports::kPriorityPeer);
+    ports::releaseConnection(ports::kPriorityPeer);
+}
+
+TEST(pendingTransactionQuotaTracksPrincipalAcrossOcbs) {
+    TransactionSlots<int, std::string> slots(3, 1);
+    *slots.acquire(1, 10) = "held";
+    CHECK(slots.acquire(2, 10) == nullptr);
+    CHECK(slots.acquire(1, 11) == nullptr);
+    CHECK(slots.acquire(2, 11) != nullptr);
+    CHECK_EQ(*slots.acquire(1, 10), "held");
+    slots.erase(1);
+    CHECK(slots.acquire(3, 10) != nullptr);
+}
+
 TEST(trickledBytesDoNotResetReadDeadline) {
     int descriptors[2];
     CHECK_EQ(pipe(descriptors), 0);

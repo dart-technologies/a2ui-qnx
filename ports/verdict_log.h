@@ -21,9 +21,11 @@
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <thread>
+#include <sys/types.h>
 
 namespace a2ui_qnx {
 
@@ -35,12 +37,16 @@ class VerdictLog {
     static constexpr int kDefaultKeepFiles = 3;
     static constexpr std::size_t kDefaultPending = 64;
     static constexpr std::size_t kMaxPending = 256;
+    struct Io {
+        std::function<ssize_t(int, const void*, std::size_t)> write;
+        std::function<int(int)> sync;
+    };
 
     // Throws std::runtime_error when path cannot be opened (fail fast: a
     // daemon started with --verdict-log that cannot log must not run blind),
     // or when keepFiles < 1. maxBytes <= 0 disables rotation (unbounded).
     explicit VerdictLog(const std::string& path, int64_t maxBytes = kDefaultMaxBytes,
-                        int keepFiles = kDefaultKeepFiles, std::size_t pending = 0);
+                        int keepFiles = kDefaultKeepFiles, std::size_t pending = 0, Io io = {});
     ~VerdictLog();
 
     VerdictLog(const VerdictLog&) = delete;
@@ -65,6 +71,7 @@ class VerdictLog {
     int64_t size_ = 0;
     int fd_ = -1;
     const std::size_t capacity_;
+    Io io_;
     std::mutex mutex_;
     std::condition_variable ready_;
     std::deque<std::string> pending_;

@@ -8,6 +8,7 @@
 #include <string.h>
 #include <sys/dispatch.h>
 #include <sys/iofunc.h>
+#include <sys/neutrino.h>
 #include <sys/resmgr.h>
 
 #include <chrono>
@@ -70,6 +71,19 @@ struct Transaction {
 
 a2ui::TransactionSlots<void*, Transaction>* g_transactions = nullptr;
 
+Transaction* acquireTransaction(resmgr_context_t* ctp, RESMGR_OCB_T* ocb) {
+#ifdef A2UI_SECPOL
+    struct _client_info client{};
+    if (ConnectClientInfo(ctp->info.scoid, &client, 0) == -1) {
+        return nullptr;
+    }
+    return g_transactions->acquire(ocb, client.cred.euid);
+#else
+    static_cast<void>(ctp);
+    return g_transactions->acquire(ocb);
+#endif
+}
+
 // Limits resolve as a2ui:: constants from ports/transaction_server.h.
 int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
 #ifdef A2UI_SECPOL
@@ -78,7 +92,7 @@ int ioRead(resmgr_context_t* ctp, io_read_t* msg, RESMGR_OCB_T* ocb) {
     }
 #endif
     auto* o = reinterpret_cast<iofunc_ocb_t*>(ocb);
-    auto* pending = g_transactions->acquire(ocb);
+    auto* pending = acquireTransaction(ctp, ocb);
     if (pending == nullptr) {
         return EAGAIN;
     }
@@ -139,7 +153,7 @@ int ioWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
     if (iofunc_write_verify(ctp, msg, o, &ignored) != EOK) {
         return errno;
     }
-    auto* pending = g_transactions->acquire(ocb);
+    auto* pending = acquireTransaction(ctp, ocb);
     if (pending == nullptr) {
         return EAGAIN;
     }
@@ -268,7 +282,11 @@ int runResmgrFrontend(const a2ui::EndpointContext& ctx, const std::string& signa
         return 1;
     }
 #endif
+#ifdef A2UI_SECPOL
+    a2ui::TransactionSlots<void*, Transaction> transactions(maxTransactions, 4);
+#else
     a2ui::TransactionSlots<void*, Transaction> transactions(maxTransactions);
+#endif
     g_transactions = &transactions;
     g_ctx = &ctx;
     g_registry = ctx.signals;

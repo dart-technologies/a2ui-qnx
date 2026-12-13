@@ -16,8 +16,8 @@ void mixByte(uint64_t& hash, uint8_t byte) {
 }
 
 void mixWord(uint64_t& hash, const uint64_t& word) {
-    for (int i = 0; i < 8; ++i) {
-        mixByte(hash, static_cast<uint8_t>((word >> (i * 8)) & 0xff));
+    for (unsigned int i = 0; i < 8; ++i) {
+        mixByte(hash, static_cast<uint8_t>((word >> (i * 8U)) & 0xffU));
     }
 }
 
@@ -63,7 +63,8 @@ uint64_t ProjectionRegistry::tagFor(uint64_t id, std::string_view projection) co
 
 ProjectionToken ProjectionRegistry::issue(const std::string& display,
                                           std::string_view projection,
-                                          std::optional<Binding> binding, bool trustedDisplay) {
+                                          std::optional<Binding> binding, bool trustedDisplay,
+                                          bool protectedDisplay) {
     if (display.size() > JsonLimits{}.maxStringBytes) {
         return {};
     }
@@ -76,7 +77,10 @@ ProjectionToken ProjectionRegistry::issue(const std::string& display,
         if (partitions_.size() == displays_) {
             auto victim = partitions_.end();
             for (auto it = partitions_.begin(); it != partitions_.end(); ++it) {
-                if (it->second.trusted && !trustedDisplay) {
+                if (it->second.reserved) {
+                    continue;
+                }
+                if (it->second.trusted && !trustedDisplay && !protectedDisplay) {
                     continue;
                 }
                 if (victim == partitions_.end() ||
@@ -118,6 +122,7 @@ ProjectionToken ProjectionRegistry::issue(const std::string& display,
         ids.pop_front();
     }
     part->second.trusted = trustedDisplay;
+    part->second.reserved = protectedDisplay;
     return token;
 }
 

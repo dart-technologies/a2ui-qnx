@@ -66,7 +66,7 @@ int runTcpServer(const EndpointContext& ctx, int port, AuditSink audit,
             close(listenFd);
             return 1;
         }
-        const int peer = kDemoTcpPeer;
+        const Peer peer = kDemoTcpPeer;
         if (!tryAcquireConnection(peer, limits)) {
             close(conn);  // saturated: refuse, don't spawn
             continue;

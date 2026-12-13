@@ -21,7 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Floor = the registry's size, so deleting a mutation is a visible edit.
-MINIMUM_MUTATIONS = 39
+MINIMUM_MUTATIONS = 42
 
 # (name, relpath, old source (must match exactly once), new source, test binary)
 MUTATIONS = [
@@ -295,16 +295,37 @@ MUTATIONS = [
     (
         "untrusted projections may evict trusted partitions",
         "core/projection_registry.cc",
-        "if (it->second.trusted && !trustedDisplay) {",
+        "if (it->second.trusted && !trustedDisplay && !protectedDisplay) {",
         "if (it->second.trusted && !trustedDisplay && displays_ == 0) {",
         "test_projection_registry",
     ),
     (
-        "same process can occupy all Linux connection slots",
+        "same UID can occupy all Linux connection slots",
         "ports/serve_transaction.cc",
-        ": peer > 0          ? limits.perProcess",
-        ": peer > 0          ? limits.total",
+        ": peer >= 0         ? limits.perUid",
+        ": peer >= 0         ? limits.total",
         "test_serve_guards",
+    ),
+    (
+        "guest UIDs can consume the private reserve",
+        "ports/serve_transaction.cc",
+        "state.live - priorityLive >= limits.total - limits.total / 4",
+        "state.live - priorityLive >= limits.total",
+        "test_serve_guards",
+    ),
+    (
+        "an effective UID can occupy all QNX OCB slots",
+        "ports/transaction_server.h",
+        "++used >= perPrincipal_",
+        "++used > perPrincipal_",
+        "test_serve_guards",
+    ),
+    (
+        "a delivered guest display evicts the reserved partition",
+        "core/projection_registry.cc",
+        "if (it->second.reserved) {",
+        "if (it->second.reserved && !trustedDisplay) {",
+        "test_projection_registry",
     ),
     (
         "partial reads restart the I/O deadline",

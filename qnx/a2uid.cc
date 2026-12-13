@@ -114,7 +114,9 @@ void usage(const char* prog) {
             "  --signal-dev PATH: trusted signal device (default /dev/a2ui_signals)\n"
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
             "  --verdict-log-max-mb N: rotate each N MiB (default 8)\n"
+#ifndef A2UI_LEGACY_QNX_DEMO_SALT
             "  --verdict-log-pending N: queued summaries (1-256, default 64)\n"
+#endif
             "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
 #ifdef A2UI_LEGACY_QNX_DEMO_SALT
             "  --salt HEX16: projection-registry salt (required: no urandom here)\n"
@@ -140,9 +142,11 @@ int main(int argc, char** argv) {
     std::string verdictPath;
     int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
     int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
-    size_t verdictPending = a2ui_qnx::VerdictLog::kDefaultPending;
 #ifdef A2UI_LEGACY_QNX_DEMO_SALT
+    constexpr size_t verdictPending = 0;
     std::string saltHex;
+#else
+    size_t verdictPending = a2ui_qnx::VerdictLog::kDefaultPending;
 #endif
     std::string actionsPath;
     for (int i = 1; i < argc; ++i) {
@@ -160,6 +164,7 @@ int main(int argc, char** argv) {
                 return 2;
             }
             verdictMaxBytes = static_cast<int64_t>(mb) * 1024 * 1024;
+#ifndef A2UI_LEGACY_QNX_DEMO_SALT
         } else if (strcmp(argv[i], "--verdict-log-pending") == 0 && i + 1 < argc) {
             char* end = nullptr;
             long pending = strtol(argv[++i], &end, 10);
@@ -169,6 +174,7 @@ int main(int argc, char** argv) {
                 return 2;
             }
             verdictPending = static_cast<size_t>(pending);
+#endif
         } else if (strcmp(argv[i], "--verdict-log-keep") == 0 && i + 1 < argc) {
             char* end = nullptr;
             long keep = strtol(argv[++i], &end, 10);

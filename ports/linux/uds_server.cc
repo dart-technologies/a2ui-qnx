@@ -18,7 +18,7 @@ namespace a2ui {
 namespace ports {
 
 int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, AuditSink audit,
-                 std::promise<bool> ready, ConnectionLimits limits) {
+                 std::promise<bool> ready, ConnectionLimits limits, UdsAccess access) {
     auto setReady = [&ready](bool ok) {
         try {
             ready.set_value(ok);
@@ -49,7 +49,9 @@ int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, Audi
     }
     // chmod (not fchmod): macOS rejects fchmod on socket fds, Linux allows
     // it — the path form works on both.
-    if (chmod(socketPath.c_str(), 0600) != 0) {
+    if ((access.guestGroup &&
+         chown(socketPath.c_str(), static_cast<uid_t>(-1), *access.guestGroup) != 0) ||
+        chmod(socketPath.c_str(), access.guestGroup ? 0660 : 0600) != 0) {
         perror("a2uid: chmod(socket)");
         close(listenFd);
         setReady(false);
@@ -63,7 +65,9 @@ int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, Audi
     }
     printf("a2uid: UDS drive seam at %s\n", socketPath.c_str());
     fflush(stdout);
-    installShutdownHandler(socketPath);
+    if (!access.guestGroup) {
+        installShutdownHandler(socketPath);
+    }
     setReady(true);
     for (;;) {
         int conn = accept(listenFd, nullptr, nullptr);
@@ -75,16 +79,17 @@ int runUdsServer(const EndpointContext& ctx, const std::string& socketPath, Audi
             close(listenFd);
             return 1;
         }
-        int peer = 0;
+        Peer peer = kUnclassifiedPeer;
 #if defined(__linux__)
         struct ucred credentials{};
         socklen_t length = sizeof(credentials);
         if (getsockopt(conn, SOL_SOCKET, SO_PEERCRED, &credentials, &length) != 0 ||
-            length != sizeof(credentials) || credentials.pid <= 0) {
+            length != sizeof(credentials) || credentials.pid <= 0 ||
+            (access.priority && credentials.uid != geteuid())) {
             close(conn);
             continue;
         }
-        peer = credentials.pid;
+        peer = access.priority ? kPriorityPeer : static_cast<Peer>(credentials.uid);
 #endif
         if (!tryAcquireConnection(peer, limits)) {
             close(conn);  // saturated: refuse, don't spawn

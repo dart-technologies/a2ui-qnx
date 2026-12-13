@@ -93,8 +93,9 @@ bool copyBackup(const std::string& from, const std::string& to) {
 }  // namespace
 
 VerdictLog::VerdictLog(const std::string& path, int64_t maxBytes, int keepFiles,
-                       std::size_t pending)
-    : path_(path), maxBytes_(maxBytes), keepFiles_(keepFiles), capacity_(pending) {
+                       std::size_t pending, Io io)
+    : path_(path), maxBytes_(maxBytes), keepFiles_(keepFiles), capacity_(pending),
+      io_(std::move(io)) {
     if (keepFiles_ < 1) {
         throw std::runtime_error("verdict log needs keepFiles >= 1");
     }
@@ -218,7 +219,7 @@ bool VerdictLog::writeLine(const std::string& line) {
     const char* ptr = line.data();
     std::size_t left = line.size();
     while (left > 0) {
-        ssize_t wrote = write(fd_, ptr, left);
+        ssize_t wrote = io_.write ? io_.write(fd_, ptr, left) : write(fd_, ptr, left);
         if (wrote < 0 && errno == EINTR) {
             continue;
         }
@@ -229,7 +230,7 @@ bool VerdictLog::writeLine(const std::string& line) {
         left -= static_cast<std::size_t>(wrote);
         size_ += wrote;
     }
-    return fsync(fd_) == 0;
+    return (io_.sync ? io_.sync(fd_) : fsync(fd_)) == 0;
 }
 
 std::string VerdictLog::formatLine(const std::string& requestText, const std::string& replyText,

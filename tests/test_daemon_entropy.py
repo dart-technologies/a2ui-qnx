@@ -1,5 +1,6 @@
 # Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 import os
+import time
 import subprocess
 import sys
 import tempfile
@@ -45,6 +46,11 @@ def main(daemon, fault_daemon):
                 pair = issue(client, drive_vector())
                 assert client.admit(*pair)["admit"] == "allow"
             assert TEST_KEY not in Path(f"/proc/{proc.pid}/cmdline").read_bytes()
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline:
+                if b'"admit":"allow"' in verdicts.read_bytes():
+                    break
+                time.sleep(0.01)
         finally:
             proc.terminate()
             stdout, stderr = proc.communicate(timeout=10)

@@ -425,6 +425,11 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         response["admit"] = ProjectionRegistry::reason(admit);
         return response;
     }
+    const bool protectedDisplay = ctx.protectedDisplay &&
+                                  request.snapshot.display == *ctx.protectedDisplay;
+    if (protectedDisplay && !ctx.canIssueProtectedDisplay) {
+        throw ProtocolException(ProtocolCategory::Integrity, "display reserved for renderer");
+    }
     MessageProcessor processor("automotive", {"v0.9", "1.0"});
     // The stateful path classifies through the same overlay (the resolver
     // interface exists for exactly this): one table for both paths.
@@ -521,7 +526,8 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         const bool trustedDisplay = request.snapshot.trustworthy &&
                                     request.snapshot.source == RestrictionsSource::Delivered;
         ProjectionToken token =
-            ctx.registry->issue(request.snapshot.display, bytes, binding, trustedDisplay);
+            ctx.registry->issue(request.snapshot.display, bytes, binding, trustedDisplay,
+                                protectedDisplay);
         response["token"] = Json::object({{"id", std::to_string(token.id)},
                                           {"tag", std::to_string(token.tag)}});
     }

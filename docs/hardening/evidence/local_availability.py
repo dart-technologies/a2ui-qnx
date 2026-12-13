@@ -204,11 +204,208 @@ def signal_state(reply):
     return {"trustworthy": reply["trustworthy"], "mask": reply["mask"]}
 
 
+def guest_load(path, private, signals, uid, gid, worker, start, stop, report):
+    os.setgroups([])
+    os.setgid(gid)
+    os.setuid(uid)
+    for restricted, kind in ((private, socket.SOCK_STREAM), (signals, socket.SOCK_DGRAM)):
+        with socket.socket(socket.AF_UNIX, kind) as sock:
+            try:
+                sock.connect(restricted)
+            except PermissionError:
+                pass
+            else:
+                raise AssertionError(f"guest {uid} could access {restricted}")
+    start.wait()
+    ok = refused = 0
+    while not stop.is_set():
+        try:
+            with connect(path) as sock:
+                if worker % 3 == 0:
+                    sock.settimeout(0.3)
+                    sock.sendall(struct.pack(">I", 1024) + b"{")
+                    if sock.recv(1) != b"":
+                        raise AssertionError("partial guest frame unexpectedly got a reply")
+                    refused += 1
+                else:
+                    for i in range(8):
+                        if stop.is_set():
+                            break
+                        transact(sock, drive(f"guest-{worker}-{i}"))
+                        ok += 1
+        except OSError:
+            refused += 1
+            stop.wait(0.005)
+    report.put((uid, ok, refused))
+
+
+def ack_signal(path, client, source):
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
+        sock.settimeout(0.25)
+        sock.bind(client)
+        try:
+            sock.sendto(json.dumps({
+                "display": "driver", "mask": 0, "source": source, "maxStalenessMs": 350,
+            }).encode(), path)
+            assert sock.recv(64) == b"ok\n"
+        finally:
+            os.unlink(client)
+
+
+def distribution(values):
+    ordered = sorted(values)
+    return {str(p): round(ordered[math.ceil(len(ordered) * p / 100) - 1], 3)
+            for p in (50, 95, 99)} if ordered else {}
+
+
+def isolation(daemon, seconds, uids, gid):
+    with tempfile.TemporaryDirectory(prefix="a2ui-isolation-") as directory:
+        os.chown(directory, -1, gid)
+        os.chmod(directory, 0o710)
+        path, guest, signals, ack = (str(Path(directory) / name)
+                                     for name in ("drive", "guest", "signals", "ack"))
+        command = [str(daemon.resolve()), "--socket", path, "--guest-socket", guest,
+                   "--guest-gid", str(gid), "--signal-dev", signals, "--connections", "8",
+                   "--connections-per-uid", "2", "--frame-timeout-ms", "150"]
+        safe = {"trustworthy": False, "mask": 0x1FF}
+        fresh = {"trustworthy": True, "mask": 0}
+
+        def admit(reply):
+            return {"op": "admit", "token": reply["token"],
+                    "projection": json.dumps(reply["projection"], separators=(",", ":"),
+                                             ensure_ascii=False)}
+
+        def timed(values, fn):
+            began = time.monotonic()
+            result = fn()
+            values.append((time.monotonic() - began) * 1000)
+            return result
+
+        ctx = multiprocessing.get_context("fork")
+        start, stop, reports = ctx.Event(), ctx.Event(), ctx.Queue()
+        with subprocess.Popen(command, stdout=subprocess.DEVNULL) as proc:
+            workers = []
+            try:
+                assert signal_state(retry(path, drive())) == safe
+                with connect(guest) as sock:
+                    try:
+                        transact(sock, drive())
+                    except ValueError as exc:
+                        assert "display reserved for renderer" in str(exc)
+                    else:
+                        raise AssertionError("guest could issue on driver display")
+                ack_signal(signals, ack, "delivered")
+                retry(path, drive(), lambda r: signal_state(r) == fresh)
+                workers = [ctx.Process(target=guest_load, args=(
+                    guest, path, signals, uid, gid, worker, start, stop, reports,
+                )) for worker, uid in enumerate(uids * 4)]
+                for worker in workers:
+                    worker.start()
+                start.set()
+                samples = [sample(proc.pid, guest)]
+                began = time.monotonic()
+                next_signal = next_sample = began
+                progress = {key: [] for key in ("drive", "admit", "signal_ack")}
+                states = {"fresh": 0, "stale": 0, "recovered": 0}
+                errors = dict.fromkeys(progress, 0)
+                while (now := time.monotonic()) - began < seconds:
+                    elapsed = now - began
+                    publishing = elapsed < seconds / 3 or elapsed >= seconds * 2 / 3
+                    if publishing and now >= next_signal:
+                        try:
+                            timed(progress["signal_ack"],
+                                  lambda: ack_signal(signals, ack, "delivered"))
+                        except OSError:
+                            errors["signal_ack"] += 1
+                        next_signal = now + 0.075
+                    try:
+                        reply = timed(progress["drive"], lambda: request(path, drive()))
+                        state = signal_state(reply)
+                        assert state in (fresh, safe)
+                        if state == fresh:
+                            states["fresh" if elapsed < seconds / 3 else "recovered"] += 1
+                        elif not publishing:
+                            states["stale"] += 1
+                    except OSError:
+                        errors["drive"] += 1
+                    else:
+                        try:
+                            assert timed(progress["admit"], lambda: request(path, admit(reply)))[
+                                "admit"
+                            ] == "allow"
+                        except OSError:
+                            errors["admit"] += 1
+                    if now >= next_sample:
+                        samples.append(sample(proc.pid, guest))
+                        next_sample = now + 0.05
+                    time.sleep(0.01)
+                samples.append(sample(proc.pid, guest))
+                # Keep one lease through guest load without evicting it with the
+                # renderer's own earlier per-display workload.
+                lease = admit(request(path, drive()))
+                stopped = time.monotonic()
+                stop.set()
+                assert request(path, lease)["admit"] == "allow"
+                recovery_ms = (time.monotonic() - stopped) * 1000
+                guest_results = [reports.get(timeout=5) for _ in workers]
+                assert all(states.values()) and all(progress.values())
+            finally:
+                stop.set()
+                start.set()
+                for worker in workers:
+                    worker.join(2)
+                    if worker.is_alive():
+                        worker.kill()
+                        worker.join()
+                proc.terminate()
+                proc.wait(timeout=5)
+        assert all(worker.exitcode == 0 for worker in workers)
+        assert all(sum(ok for u, ok, _ in guest_results if u == uid) for uid in uids)
+        started = time.monotonic()
+        with subprocess.Popen(command, stdout=subprocess.DEVNULL) as proc:
+            try:
+                assert signal_state(retry(path, drive())) == safe
+                assert request(path, lease)["admit"] == "unsigned-projection"
+                ack_signal(signals, ack, "delivered")
+                assert signal_state(retry(path, drive())) == fresh
+                restart_ms = (time.monotonic() - started) * 1000
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+        print(json.dumps({
+            "seconds": seconds,
+            "guest_processes": len(workers),
+            "guest_per_uid": {uid: {
+                "replies": sum(ok for u, ok, _ in guest_results if u == uid),
+                "refusals_or_timeouts": sum(n for u, _, n in guest_results if u == uid),
+            } for uid in uids},
+            "foreground_replies": {k: len(v) for k, v in progress.items()},
+            "foreground_timeouts_or_refusals": errors,
+            "latency_ms": {k: distribution(v) for k, v in progress.items()},
+            "signal_state_observations": states,
+            "peak_sampled_rss_kib": max(s[0] for s in samples),
+            "peak_sampled_threads": max(s[1] for s in samples),
+            "cpu_pct_one_core": round(100 * (samples[-1][2] - samples[0][2]) / seconds, 1),
+            "peak_sampled_guest_listen_recv_q": max(s[3] for s in samples),
+            "first_admit_after_load_stop_ms": round(recovery_ms, 3),
+            "restart_to_fresh_ms": round(restart_ms, 3),
+        }, indent=2))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("daemon", type=Path, help="local a2uid-linux executable")
     parser.add_argument("--seconds", type=int, default=3, choices=range(3, 11))
+    parser.add_argument("--guest-uids", type=int, nargs="+", help="run Linux isolation probe")
+    parser.add_argument("--guest-gid", type=int)
     args = parser.parse_args()
+    if args.guest_uids:
+        if (os.geteuid() != 0 or not args.guest_gid or len(set(args.guest_uids)) < 4
+                or len(set(args.guest_uids)) != len(args.guest_uids)
+                or any(uid <= 0 for uid in args.guest_uids)):
+            parser.error("isolation probe needs root, >=4 distinct non-root UIDs and a guest GID")
+        isolation(args.daemon, args.seconds, args.guest_uids, args.guest_gid)
+        return
     with tempfile.TemporaryDirectory(prefix="a2ui-local-") as private:
         path = str(Path(private) / "drive")
         signals = str(Path(private) / "signals")

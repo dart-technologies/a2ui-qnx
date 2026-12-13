@@ -31,7 +31,7 @@ char g_unlinkPath[kUnlinkPathMax] = {0};
 
 struct ConnectionState {
     std::mutex mutex;
-    std::map<int, int> peers;
+    std::map<Peer, int> peers;
     int live = 0;
 };
 
@@ -72,14 +72,20 @@ void installShutdownHandler(const std::string& socketPathToUnlink) {
     }
 }
 
-bool tryAcquireConnection(int peer, ConnectionLimits limits) {
+bool tryAcquireConnection(Peer peer, ConnectionLimits limits) {
     auto& state = connectionState();
     std::lock_guard<std::mutex> lock(state.mutex);
     if (state.live >= limits.total) {
         return false;
     }
+    const auto priority = state.peers.find(kPriorityPeer);
+    const int priorityLive = priority == state.peers.end() ? 0 : priority->second;
+    if (limits.reservePriority && peer != kPriorityPeer &&
+        state.live - priorityLive >= limits.total - limits.total / 4) {
+        return false;
+    }
     const int limit = peer == kDemoTcpPeer ? limits.total / 4
-                      : peer > 0          ? limits.perProcess
+                      : peer >= 0         ? limits.perUid
                                           : limits.total;
     if (limit < 1) {
         return false;
@@ -93,7 +99,7 @@ bool tryAcquireConnection(int peer, ConnectionLimits limits) {
     return true;
 }
 
-void releaseConnection(int peer) {
+void releaseConnection(Peer peer) {
     auto& state = connectionState();
     std::lock_guard<std::mutex> lock(state.mutex);
     auto entry = state.peers.find(peer);
@@ -103,18 +109,18 @@ void releaseConnection(int peer) {
     --state.live;
 }
 
-void serveFramedConnection(int conn, const EndpointContext& ctx, AuditSink audit, int peer,
+void serveFramedConnection(int conn, const EndpointContext& ctx, AuditSink audit, Peer peer,
                            int timeoutMs) {
     struct SlotGuard {
         int conn;
-        int peer;
+        Peer peer;
         ~SlotGuard() {
             close(conn);
             releaseConnection(peer);
         }
     } slot{conn, peer};
     const int flags = fcntl(conn, F_GETFL);
-    if (flags == -1 || fcntl(conn, F_SETFL, flags | O_NONBLOCK) == -1) {
+    if (flags == -1 || fcntl(conn, F_SETFL, flags | O_NONBLOCK) == -1) {  // NOLINT(bugprone-signed-bitwise)
         return;
     }
     FdStream stream(conn, timeoutMs);

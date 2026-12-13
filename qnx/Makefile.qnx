@@ -11,6 +11,12 @@ QCC ?= qcc
 QFLAGS ?= -Vgcc_ntox86_64
 # gnu++17 (not strict c++17): the QNX binaries need POSIX-visible headers.
 CXXFLAGS ?= -O2 -Wall -Wextra -Werror -std=gnu++17
+BASE_CXXFLAGS := $(CXXFLAGS)
+HARDEN_FORTIFY := $(if $(filter-out -O0,$(lastword $(filter -O%,$(BASE_CXXFLAGS)))),-D_FORTIFY_SOURCE=2)
+HARDEN_CXXFLAGS ?= -fstack-protector-strong -fPIE -Wformat=2 -Wformat-security $(HARDEN_FORTIFY)
+HARDEN_LDFLAGS ?= -pie -Wl,-z,relro,-z,now -Wl,-z,noexecstack
+# All qcc recipes consume CXXFLAGS; only the %.o recipes compile without linking.
+override CXXFLAGS = $(BASE_CXXFLAGS) $(HARDEN_CXXFLAGS) $(if $(filter-out %.o,$@),$(HARDEN_LDFLAGS))
 INCLUDES = -I../core -I../ports -I../ports/linux -I../ports/adapters -I../third-party
 
 CORE_SRCS = \

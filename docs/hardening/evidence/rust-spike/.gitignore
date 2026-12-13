@@ -1,0 +1,6 @@
+/target/
+/harness
+/harness-*
+*.o
+*.a
+*.ifs

@@ -6,11 +6,17 @@ then spawns the daemon binary built by this tree, drives the parked ->
 driving arc over real sockets, and asserts verdicts + audit lines. Any
 failure exits nonzero with the reason on stdout.
 """
+import hashlib
 import json
 import os
+import socket
+import struct
 import subprocess
 import sys
+import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -50,6 +56,10 @@ def issue(client, request):
     return json.loads(raw)["token"], extract_verbatim_projection(raw)
 
 
+def changed_tag(tag):
+    return ("1" if tag[0] == "0" else "0") + tag[1:]
+
+
 def check_tcp_binding(client, sig_sock):
     signal = {"display": "driver", "mask": 0, "source": "delivered"}
     check("tcp-bind-park", post_signal(sig_sock, signal) == "ok\n")
@@ -73,15 +83,67 @@ def expect_reply(name, response, key, expected):
     check(name, response.get(key) == expected, json.dumps(response))
 
 
-def flip_hex_char(hex_str: str) -> str:
-    return hex_str[:-1] + ("1" if hex_str[-1] == "0" else "0")
+def check_transport():
+    token = {"v": "transport-only", "tag": "ASNFZ4mrze8BI0VniavN7w==",
+             "extension": {"enabled": True}}
+    projection = '{ "title":"Hiver ❄" }'
+    exact_request = {"pad": "x" * (64 * 1024 - len(json.dumps({"pad": ""})))}
+    body = json.dumps(exact_request).encode()
+    exact_reply = b"{}" + b" " * (256 * 1024 - 2)
+
+    def serve(peer):
+        with peer, peer.makefile("rb") as stream:
+            def request():
+                return stream.read(decode_length(stream.read(4)))
+
+            def reply(payload):
+                peer.sendall(len(payload).to_bytes(4, "big") + payload)
+
+            expect_reply("mock-drive", json.loads(request()), "op", "drive")
+            reply((json.dumps({"token": token})[:-1] + ', "projection":'
+                   + projection + "}").encode())
+            check("mock-admit-opaque", json.loads(request()) == {
+                "op": "admit", "token": token, "projection": projection,
+            })
+            reply(b'{"admit":"allow"}')
+            check("mock-admit-once", json.loads(request()) == {
+                "op": "admit", "token": token, "projection": projection,
+            })
+            reply(b'{"error":{"category":"malformed"}}')
+            check("request-at-cap", request() == body and len(body) == 64 * 1024)
+            reply(exact_reply)
+            expect_reply("mock-oversize-reply-request", json.loads(request()),
+                         "op", "drive")
+            peer.sendall((256 * 1024 + 1).to_bytes(4, "big"))
+            check("no-oversize-local-request", stream.read(1) == b"")
+
+    guest, peer = socket.socketpair()
+    guest.settimeout(5)
+    peer.settimeout(5)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        server = pool.submit(serve, peer)
+        with DriveClient(guest) as client:
+            pair = issue(client, {"op": "drive"})
+            expect_reply("opaque-admit-allow", client.admit(*pair), "admit", "allow")
+            expect_reply("opaque-admit-no-downgrade", client.admit(*pair),
+                         "error", {"category": "malformed"})
+            try:
+                client.transact_raw({"pad": exact_request["pad"] + "x"})
+                check("oversize-local-request", False)
+            except ValueError:
+                check("oversize-local-request", True)
+            check("reply-at-cap", client.transact_raw(exact_request) == exact_reply)
+            try:
+                client.drive({"op": "drive"})
+                check("oversize-reply", False)
+            except ConnectionError as error:
+                check("oversize-reply", "exceeds" in str(error), str(error))
+            check("oversize-reply-closes", guest.fileno() == -1)
+        server.result()
 
 
 def check_kat_vectors():
     """Verify docs/hardening/vectors/admission-mac-v2.json using Python hashlib.blake2b."""
-    import hashlib
-    import struct
-
     kat_path = os.path.join(HERE, "..", "..", "..", "docs", "hardening",
                             "vectors", "admission-mac-v2.json")
     with open(kat_path, encoding="utf-8") as handle:
@@ -144,7 +206,7 @@ def check_tcp_hardening(client, sig_sock):
     check("tcp-token-v2", token.get("v") == 2 and len(token.get("tag", "")) == 64,
           json.dumps(token))
     admit("wrong-id", (dict(token, id="4242"), projection), "unsigned-projection")
-    admit("wrong-tag", (dict(token, tag=flip_hex_char(token["tag"])), projection),
+    admit("wrong-tag", (dict(token, tag=changed_tag(token["tag"])), projection),
           "projection-tampered")
     admit("changed-byte", (token, projection[:-1] + " "), "projection-tampered")
     # Cross-display admission must be refused; matching display allowed.
@@ -225,6 +287,100 @@ def wait_for_daemon(proc, drive_sock):
     return True
 
 
+def check_bound_uds(daemon):
+    fixture = json.loads((Path(HERE).parent / "bound-interop.json").read_text())
+    pairs = {}
+    with tempfile.TemporaryDirectory(prefix="a2ui-bound-") as directory:
+        drive_sock = os.path.join(directory, "drive")
+        sig_sock = os.path.join(directory, "signal")
+        proc = None
+        client = None
+
+        def start():
+            nonlocal proc, client
+            proc = subprocess.Popen([daemon, "--socket", drive_sock, "--signal-dev",
+                                     sig_sock, "--admit-bind-state", "--verdict-log",
+                                     os.path.join(directory, "verdicts.jsonl")])
+            if not wait_for_daemon(proc, drive_sock) or not wait_for_daemon(proc, sig_sock):
+                raise RuntimeError("bound UDS daemon did not start")
+            client = DriveClient.unix(drive_sock)
+
+        try:
+            start()
+            for step in fixture["steps"]:
+                if "signal" in step:
+                    name = step["signal"]
+                    check("uds-signal-" + name,
+                          post_signal(sig_sock, fixture["signals"][name]) == "ok\n")
+                elif "issue" in step:
+                    raw = client.transact_raw(fixture["drive"])
+                    parsed = json.loads(raw)
+                    token = parsed["token"]
+                    check("uds-issued-v2-" + step["issue"], token.get("v") == 2)
+                    pairs[step["issue"]] = token, extract_verbatim_projection(raw)
+                    expect_reply("uds-drive-" + step["issue"], parsed["decisions"],
+                                 "store", step["decision"])
+                elif "admit" in step:
+                    token, projection = pairs[step["admit"]]
+                    if "error" in step:
+                        token = token.copy()
+                        if "legacyToken" in step:
+                            token = step["legacyToken"]
+                        elif step["version"] is None:
+                            token.pop("v", None)
+                        else:
+                            token["v"] = step["version"]
+                        refused = client.admit(token, projection)
+                        case = step.get("version", "legacy")
+                        check(f"uds-v2-refusal-{case}", "admit" not in refused
+                              and refused.get("error", {}).get("category") == step["error"])
+                        continue
+                    if step.get("tamper") == "tag":
+                        token = dict(token, tag=changed_tag(token["tag"]))
+                    if step.get("tamper") == "projection":
+                        projection += " "
+                    expect_reply("uds-admit-" + step["admit"], client.admit(token, projection),
+                                 "admit", step["expect"])
+                elif step["restart"]:
+                    proc.terminate()
+                    proc.wait(timeout=10)
+                    try:
+                        client.admit(*pairs["reparked"])
+                        check("uds-loss-no-admission", False)
+                    except OSError:
+                        check("uds-loss-no-admission", client._sock.fileno() == -1)
+                    for path in (drive_sock, sig_sock):
+                        Path(path).unlink(missing_ok=True)
+                    start()
+        finally:
+            if client is not None:
+                client.close()
+            if proc is not None and proc.poll() is None:
+                proc.terminate()
+                proc.wait(timeout=10)
+
+
+def check_bad_replies():
+    for name, wire in [("truncated", b"\x00\x00\x00\x08{"),
+                       ("malformed", encode_frame(b'{"admit":"allow"'))]:
+        guest, peer = socket.socketpair()
+        guest.settimeout(5)
+        peer.settimeout(5)
+        with DriveClient(guest) as client, peer:
+            peer.sendall(wire)
+            peer.shutdown(socket.SHUT_WR)
+            try:
+                client.admit({}, "{}")
+                check(name + "-no-admission", False)
+            except (OSError, ValueError):
+                check(name + "-no-admission", guest.fileno() == -1)
+            try:
+                client.drive({"op": "drive"})
+                check(name + "-no-reuse", False)
+            except OSError:
+                check(name + "-no-reuse", True)
+
+
 def check_projection_extraction():
     projection = '[ {"label": "café [ }", "items": [true, null]}, -1.25e+3 ]'
     for name, decoy in (
@@ -237,6 +393,9 @@ def check_projection_extraction():
               extract_verbatim_projection(reply.encode()) == projection)
     check("projection-escaped-key",
           extract_verbatim_projection(br'{"project\u0069on":{ }}') == "{ }")
+    check("projection-after-token", extract_verbatim_projection(
+        br'{"token":{"projection":{}},"project\u0069on" : [ ], "other":{"projection":[]}}'
+    ) == "[ ]")
 
     for name, reply in (
         ("nested-only", b'{"nested":{"projection":{}}}'),
@@ -258,8 +417,11 @@ def check_projection_extraction():
 
 
 def main():
+    check_bad_replies()
+    check_transport()
     daemon = os.environ.get("A2UI_DAEMON") or os.path.join(HERE, "..", "..", "..",
                                                             "ports", "a2uid-linux")
+    check_bound_uds(daemon)
     # Unit: framing codec and cross-language BLAKE2b KAT vectors.
     check_kat_vectors()
     check("encode-shape", encode_frame(b'{"a":1}') == b"\x00\x00\x00\x07{\"a\":1}")
@@ -335,7 +497,7 @@ def main():
             check("verbatim-extract", bool(projection))
             admitted = client.admit(token, projection)
             check("admit-allow", admitted.get("admit") == "allow", json.dumps(admitted))
-            forged = client.admit({"v": 2, "id": "4242", "tag": token["tag"]}, projection)
+            forged = client.admit(dict(token, id="4242"), projection)
             check("admit-forged", forged.get("admit") == "unsigned-projection",
                   json.dumps(forged))
             asked = client.invoke("purchase")

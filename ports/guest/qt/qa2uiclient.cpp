@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Dart Technologies. Licensed under the Apache License, Version 2.0.
 #include "qa2uiclient.h"
 
+#include <QtCore/QJsonArray>
 #include <QtCore/QJsonDocument>
 #include <QtNetwork/QLocalSocket>
 #include <QtNetwork/QTcpSocket>
@@ -61,7 +62,22 @@ bool QA2uiClient::readExact(char* out, qint64 len) {
 }
 
 QByteArray QA2uiClient::transactRaw(const QJsonObject& request) {
+    return exchange(request, nullptr);
+}
+
+QByteArray QA2uiClient::invalidate() {
+    device_->close();
+    return {};
+}
+
+QByteArray QA2uiClient::exchange(const QJsonObject& request, QJsonObject* parsed) {
+    if (!device_->isOpen()) {
+        return {};
+    }
     QByteArray body = QJsonDocument(request).toJson(QJsonDocument::Compact);
+    if (body.size() > kRequestCapBytes) {
+        return {};
+    }
     QByteArray frame;
     quint32 len = static_cast<quint32>(body.size());
     frame.append(static_cast<char>((len >> 24) & 0xff));
@@ -70,37 +86,37 @@ QByteArray QA2uiClient::transactRaw(const QJsonObject& request) {
     frame.append(static_cast<char>(len & 0xff));
     frame.append(body);
     if (device_->write(frame) != frame.size() || !device_->waitForBytesWritten(timeoutMs_)) {
-        return {};
+        return invalidate();
     }
     char prefix[4];
     if (!readExact(prefix, 4)) {
-        return {};
+        return invalidate();
     }
     quint32 replyLen = (static_cast<quint32>(static_cast<unsigned char>(prefix[0])) << 24) |
                        (static_cast<quint32>(static_cast<unsigned char>(prefix[1])) << 16) |
                        (static_cast<quint32>(static_cast<unsigned char>(prefix[2])) << 8) |
                        static_cast<quint32>(static_cast<unsigned char>(prefix[3]));
     if (replyLen > static_cast<quint32>(kReplyCapBytes)) {
-        return {};
+        return invalidate();
     }
     QByteArray reply(static_cast<int>(replyLen), '\0');
     if (replyLen > 0 && !readExact(reply.data(), replyLen)) {
-        return {};
+        return invalidate();
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(reply);
+    if (!doc.isObject()) {
+        return invalidate();
+    }
+    if (parsed != nullptr) {
+        *parsed = doc.object();
     }
     return reply;
 }
 
 QJsonObject QA2uiClient::transact(const QJsonObject& request) {
-    QByteArray raw = transactRaw(request);
-    if (raw.isEmpty()) {
-        return {};
-    }
-    QJsonParseError error;
-    QJsonDocument doc = QJsonDocument::fromJson(raw, &error);
-    if (error.error != QJsonParseError::NoError || !doc.isObject()) {
-        return {};
-    }
-    return doc.object();
+    QJsonObject parsed;
+    exchange(request, &parsed);
+    return parsed;
 }
 
 QJsonObject QA2uiClient::invoke(const QString& action, const QString& display) {
@@ -134,38 +150,62 @@ QJsonObject QA2uiClient::execute(const QString& action, const QJsonObject& actio
 }
 
 QByteArray QA2uiClient::extractProjection(const QByteArray& replyBytes) {
-    int start = replyBytes.indexOf("\"projection\":");
-    if (start < 0) {
+    if (replyBytes.size() > kReplyCapBytes
+            || !QJsonDocument::fromJson(replyBytes).isObject()) {
         return {};
     }
-    start = replyBytes.indexOf('{', start);
-    if (start < 0) {
-        return {};
-    }
-    bool inString = false;
-    bool escaped = false;
-    int depth = 0;
-    for (int i = start; i < replyBytes.size(); ++i) {
-        char c = replyBytes.at(i);
-        if (inString) {
-            if (escaped) {
-                escaped = false;
-            } else if (c == '\\') {
-                escaped = true;
-            } else if (c == '"') {
-                inString = false;
-            }
-            continue;
+    qsizetype pos = 0;
+    const auto space = [&] {
+        while (pos < replyBytes.size()
+                && QByteArrayView(" \t\r\n").contains(replyBytes.at(pos))) ++pos;
+    };
+    const auto string = [&] {
+        ++pos;
+        while (replyBytes.at(pos) != '"') {
+            pos += replyBytes.at(pos) == '\\' ? 2 : 1;
         }
-        if (c == '"') {
-            inString = true;
-        } else if (c == '{' || c == '[') {
-            ++depth;
-        } else if (c == '}' || c == ']') {
-            if (--depth == 0) {
-                return replyBytes.mid(start, i - start + 1);
-            }
+        ++pos;
+    };
+    QByteArray projection;
+    space();
+    if (pos == replyBytes.size() || replyBytes.at(pos) != '{') return {};
+    ++pos;
+    space();
+    while (replyBytes.at(pos) != '}') {
+        const auto key = pos;
+        string();
+        const auto name = QJsonDocument::fromJson(
+            '[' + replyBytes.mid(key, pos - key) + ']').array().at(0).toString();
+        space();
+        ++pos;
+        space();
+        const auto start = pos;
+        const char first = replyBytes.at(pos);
+        if (first == '{' || first == '[') {
+            int depth = 0;
+            do {
+                const char c = replyBytes.at(pos);
+                if (c == '"') {
+                    string();
+                } else {
+                    if (c == '{' || c == '[') ++depth;
+                    if (c == '}' || c == ']') --depth;
+                    ++pos;
+                }
+            } while (depth);
+        } else if (first == '"') {
+            string();
+        } else {
+            while (!QByteArrayView(",} \t\r\n").contains(replyBytes.at(pos))) ++pos;
         }
+        if (name == QStringLiteral("projection")) {
+            if (!projection.isEmpty() || (first != '{' && first != '[')) return {};
+            projection = replyBytes.mid(start, pos - start);
+        }
+        space();
+        if (replyBytes.at(pos) == '}') break;
+        ++pos;
+        space();
     }
-    return {};
+    return projection;
 }

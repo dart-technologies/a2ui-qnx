@@ -24,5 +24,6 @@ option(A2UI_QT_INTEROP "Register the Qt live-daemon interop test" ON)
 if(A2UI_QT_INTEROP)
   add_test(NAME guest_qt_interop
            COMMAND ${CMAKE_COMMAND} -E env A2UI_DAEMON=$<TARGET_FILE:a2uid-linux>
+                   A2UI_BOUND_FIXTURE=${CMAKE_CURRENT_SOURCE_DIR}/../bound-interop.json
                    $<TARGET_FILE:test_qt_interop>)
 endif()

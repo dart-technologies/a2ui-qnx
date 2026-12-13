@@ -1,0 +1,43 @@
+{
+  "drive": {
+    "surfaceId": "bound-interop",
+    "version": "1.0",
+    "catalogId": "automotive",
+    "display": "driver",
+    "root": "root",
+    "components": [
+      {"id": "root", "component": "Column", "children": ["store"]},
+      {"id": "store", "component": "Button", "action": "purchase"}
+    ]
+  },
+  "signals": {
+    "park": {"display": "driver", "mask": 0, "source": "delivered"},
+    "drive": {"display": "driver", "mask": 511, "source": "delivered"}
+  },
+  "steps": [
+    {"signal": "park"},
+    {"issue": "parked", "decision": "CONFIRM"},
+    {"admit": "parked", "expect": "allow"},
+    {"admit": "parked", "version": 3, "error": "malformed"},
+    {"admit": "parked", "version": 1, "error": "malformed"},
+    {"admit": "parked", "version": null, "error": "malformed"},
+    {"admit": "parked", "legacyToken": {"id": "1", "tag": "42"}, "error": "malformed"},
+    {"admit": "parked", "expect": "allow"},
+    {"admit": "parked", "tamper": "tag", "expect": "projection-tampered"},
+    {"admit": "parked", "tamper": "projection", "expect": "projection-tampered"},
+    {"signal": "drive"},
+    {"admit": "parked", "expect": "superseded-state"},
+    {"issue": "moving", "decision": "REFUSE"},
+    {"admit": "moving", "expect": "allow"},
+    {"signal": "park"},
+    {"admit": "moving", "expect": "superseded-state"},
+    {"admit": "parked", "expect": "superseded-state"},
+    {"issue": "reparked", "decision": "CONFIRM"},
+    {"admit": "reparked", "expect": "allow"},
+    {"restart": true},
+    {"admit": "reparked", "expect": "unsigned-projection"},
+    {"signal": "park"},
+    {"issue": "new-boot", "decision": "CONFIRM"},
+    {"admit": "new-boot", "expect": "allow"}
+  ]
+}

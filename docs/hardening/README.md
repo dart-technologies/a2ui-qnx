@@ -16,7 +16,7 @@ validation.
 
 ## Branching
 
-All program work happens on `hardening/*` branches cut from `botopia` and
-merged into the `hardening` integration branch. Frozen competition assets are
+All program work happens on short-lived feature branches merged into the
+`hardening` integration branch, which was cut from `botopia` @ `9e57132`. Frozen competition assets are
 listed in [REBASELINE.md](REBASELINE.md#0-frozen-asset-protection) and are
 never modified; the hackathon submission stays on `main`.

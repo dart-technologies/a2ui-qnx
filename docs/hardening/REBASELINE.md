@@ -14,8 +14,8 @@ demonstration binaries.
 | Open PR | [#28](https://github.com/dart-technologies/a2ui-qnx/pull/28) (head `8e99c25e`), read only | — |
 | Manifests / pins | `assurance/FROZEN_MANIFEST.json`, `assurance/challenge/SEALED_MANIFEST.json`, `assurance/RELEASE_CANDIDATE.json`, `THIRD-PARTY.md` pins | `THIRD-PARTY.md`, Gradle version catalog |
 
-The audit below was taken from isolated worktrees on `hardening/rebaseline`
-(cut from `botopia` @ `9e57132`) and aaos-car-libs `botopia` @ `8b7d967a6`.
+The audit below was taken from isolated worktrees at a2ui-qnx `botopia` @
+`9e57132` (the base of the `hardening` integration branch) and aaos-car-libs `botopia` @ `8b7d967a6`.
 The frozen 140-scenario assurance suite and the sealed 113-scenario challenge
 suite remain historical assets: hardened suites are added beside them under
 new version numbers, and their expectations are never edited to hide a

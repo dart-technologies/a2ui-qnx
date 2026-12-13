@@ -6,7 +6,7 @@ defeats a stated security property. **High**: defeats it under realistic
 preconditions or blocks OEM evaluation. **Medium**: weakens defence in depth
 or availability. **Low**: hygiene. Effort is engineering time for the owning
 workstream (S ≤ 3 days, M ≤ 2 weeks, L > 2 weeks). Source references are to
-`hardening/rebaseline` in a2ui-qnx unless prefixed `aaos:` (aaos-car-libs
+a2ui-qnx @ `9e57132` unless prefixed `aaos:` (aaos-car-libs
 `botopia` @ `8b7d967a6`).
 
 Trust boundaries: **B1** guest → daemon drive/admit; **B2** trusted signal

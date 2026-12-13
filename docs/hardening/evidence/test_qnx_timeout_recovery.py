@@ -14,18 +14,27 @@ class TimeoutRecoveryTest(unittest.TestCase):
             pidin = root / "pidin"
             pidin.write_text(
                 "#!/bin/sh\n"
-                'flags=$(awk \'/^State:.*T/ {print "80"}\' "/proc/$2/status")\n'
-                'printf "%s %s\\n" "$2" "${flags:-0}"\n'
+                'if [ "$2" = "$DAEMON" ]; then\n'
+                '    flags=$(awk \'/^State:.*T/ {print "80"}\' "/proc/$2/status")\n'
+                '    printf "%s %s\\n" "$2" "${flags:-0}"\n'
+                'else\n'
+                '    printf "%s 1 REPLY %s\\n" "$2" "$DAEMON"\n'
+                'fi\n'
             )
             pidin.chmod(0o700)
             client = r"""
 while [ "$1" != --via ]; do shift; done
-if ! awk '/^State:.*T/ { found=1 } END { exit !found }' "/proc/$DAEMON/status"; then
-    exit 0
-fi
+stopped() {
+    awk '/^State:.*T/ { found=1 } END { exit !found }' "/proc/$DAEMON/status"
+}
+stopped || exit 0
 case $2:$CHANNEL in
     channel:reply) exit 0 ;;
-    channel:blocked) exec sleep 30 ;;
+    channel:blocked)
+        while stopped; do sleep 0.05; done
+        exit 0
+        ;;
+    channel:stuck) exec sleep 30 ;;
     *) exit 3 ;;
 esac
 """
@@ -44,17 +53,22 @@ esac
                     daemon.kill()
             return outcome
 
-    def test_native_and_wall_deadlines_are_distinguished(self):
+    def test_native_deadline_and_hold_until_resume_are_distinguished(self):
         result = self.exercise("blocked")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("channel: wall watchdog killed blocked client (not ETIMEDOUT)", result.stdout)
+        self.assertIn("channel: REPLY held past deadline; released after resume (exit 0)", result.stdout)
         self.assertIn("/dev/a2ui: native ETIMEDOUT while stopped", result.stdout)
-        self.assertEqual(result.stdout.count("recovered on first request after resume"), 2)
+        self.assertEqual(result.stdout.count("first fresh request succeeded after resume"), 2)
 
     def test_successful_reply_while_stopped_fails_and_resumes_daemon(self):
         result = self.exercise("reply")
         self.assertEqual(result.returncode, 1)
-        self.assertIn("channel: expected deadline while stopped, got exit 0", result.stderr)
+        self.assertIn("channel: unexpected exit 0 while daemon stopped", result.stderr)
+
+    def test_client_that_stays_stuck_after_resume_fails_without_hanging(self):
+        result = self.exercise("stuck")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("channel: REPLY-blocked client did not release on resume", result.stderr)
 
 
 if __name__ == "__main__":

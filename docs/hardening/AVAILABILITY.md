@@ -97,6 +97,33 @@ run was not recorded. [The client](../../qnx/drive.cc) already arms both
 SEND and REPLY immediately before its single `MsgSend`; rearming does not
 change the channel's unblock semantics.
 
+The [enforced-policy rerun at `44497470`](https://github.com/dart-technologies/a2ui-qnx/pull/35#issuecomment-7665408289)
+reached hardened dispatch and passed the resource, concurrent progress,
+signal and restart matrix. The original probe stalled on the named channel
+(outer watchdog exit 124). In diagnostics, both routes stayed in REPLY
+past 200 ms, and even a client `SIGKILL` was deferred: each client exited
+137 only after the daemon resumed. Both first fresh requests succeeded.
+[QNX documents this signal deferral](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html):
+with `_NTO_CHF_UNBLOCK`, signals stay pending on the client until it is
+released from REPLY. Terminating the blocked client is not the recovery mechanism.
+
+**Acceptance is supervisor recovery, not an end-to-end IPC deadline.**
+Keep the current channel semantics: changing the named channel flags would
+not fix the resmgr route and would allow a client to leave REPLY while its
+already-delivered request may still complete. Both proposal paths currently
+compute and reply synchronously; neither has a deferred proposal reply
+table. The named receive loop cannot service an unblock pulse while it is
+computing, and the resmgr uses the default
+[`iofunc_unblock_default`](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_io_funcs_t.html)
+with no deferred proposal handler. Adding a pulse handler by itself would
+not make synchronous or suspended work preemptible. If a deployment needs a
+live-server REPLY deadline, qualify it separately using a bench fixture
+that holds one accepted request per route while continuing to dispatch,
+honors the kernel unblock request (e.g. [`MsgError(rcvid, -1)`](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgerror.html)
+on the pending receive ID), and measures the returned `ETIMEDOUT` and
+elapsed time before a fresh request. No such deadline is established by
+this probe.
+
 On the exact integrated build under the deployed secpol policy: use one UID
 with five OCBs to check per-UID refusal/recycle, then use distinct authorized
 UIDs to occupy 32 slots and verify the 33rd refuses, an existing slot is
@@ -105,8 +132,11 @@ valid requests/replies, concurrent legitimate drive/admit on both resmgr and
 named channel, and legitimate signal posts; verify stale/disconnected and
 restart behavior. Record UID/type layout, native toolchain, binary digest,
 configured and measured OS OCB/queue bounds, memory/CPU high-water samples,
-latency distributions, refusal and recovery on each path. From a guest
-supervisor that can stop and resume the daemon, run:
+latency distributions, refusal and recovery on each path. The production
+supervisor (e.g. HAM) must independently detect lost liveness, terminate
+and restart the daemon if it cannot resume, and qualify that recovery
+budget on the target. From a guest supervisor allowed to inspect, stop,
+resume and terminate a **disposable** daemon, run:
 
 ```sh
 sh docs/hardening/evidence/qnx_timeout_recovery.sh "$DAEMON_PID" /path/to/a2ui-drive
@@ -115,14 +145,18 @@ sh docs/hardening/evidence/qnx_timeout_recovery.sh "$DAEMON_PID" /path/to/a2ui-d
 If the supervisor is not authorized to propose, insert the image’s
 authorized guest launcher and its options before the `a2ui-drive` path.
 The launcher must exec the client so the supervisor can terminate its actual
-PID. The probe checks the `pidin` stopped process flag before sending, then
-uses a 200 ms kernel deadline and a separate 1 s wall watchdog. It reports a
-native `ETIMEDOUT` and a watchdog-killed client as distinct outcomes; either
-can establish a bounded *fixture* followed by a successful first request
-after resume, but only the former is evidence of a kernel timeout. Exit 0
-while stopped is still a failure. Keep the outer harness watchdog and record
-both route outcomes and the overall exit status. The revised probe and the
-rebased artifact have not run natively here.
+PID. For each route the probe verifies the daemon stopped, uses a 200 ms
+kernel deadline, and checks the client after at most one second of wall
+polling. It accepts a genuine `ETIMEDOUT` while stopped, or a client
+observed in REPLY on that daemon that releases within the two-second resume
+window. A reply before resume, a hang after resume, or any other outcome
+fails. The first fresh request after resume must also succeed. Cleanup
+resumes before waiting for a killed client, and can terminate the disposable
+daemon if that does not release the IPC. The guest script has bounded polling;
+keep the independent outer watchdog for guest/kernel failure. Record both
+route outcomes and the overall exit status; neither a resumed client nor a
+watchdog exit demonstrates an IPC deadline. The revised probe still needs a
+native rerun.
 
 ## Reproducing Linux evidence
 

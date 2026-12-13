@@ -12,6 +12,7 @@ validation.
 | [RISK-REGISTER.md](RISK-REGISTER.md) | Residual risks with source references, severity, trust boundary, mitigation, remediation, effort and acceptance evidence |
 | [ASSUMPTIONS.md](ASSUMPTIONS.md) | Explicit assumptions about guest, transport, daemon, OS, trusted signal producers and vehicle integration |
 | [WORKSTREAMS.md](WORKSTREAMS.md) | The seven specialist workstreams, sequencing and acceptance gates |
+| [QNX-SECPOL.md](QNX-SECPOL.md) | Draft QNX least-privilege profile and OEM validation plan |
 | [evidence/](evidence/) | Reproducers for findings first measured in this rebaseline |
 
 ## Branching

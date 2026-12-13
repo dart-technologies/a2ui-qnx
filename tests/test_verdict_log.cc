@@ -2,12 +2,15 @@
 // Contract tests for the JSONL verdict log: line shape for drive/invoke/
 // error transactions, unparseable inputs, and real file appends.
 #include <chrono>
+#include <cerrno>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <future>
 #include <sstream>
 #include <string>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "a2ui_test.h"
@@ -289,6 +292,116 @@ TEST(badKeepThrows) {
         threw = true;
     }
     CHECK(threw);
+}
+
+TEST(rotationFailureDoesNotGrowLiveLog) {
+    std::string path = uniquePath("rotationfailure");
+    const std::string first = invokeRequest(0);
+    const auto oneLine = a2ui_qnx::VerdictLog::formatLine(first, driveTransaction(first, demoCtx()));
+    CHECK_EQ(mkdir((path + ".1").c_str(), 0700), 0);
+    {
+        a2ui_qnx::VerdictLog log(path, static_cast<int64_t>(oneLine.size()), 2);
+        appendInvoke(log, 0);
+        appendInvoke(log, 1);
+        CHECK_EQ(log.dropped(), 1ULL);
+    }
+    CHECK_EQ(lineCount(path), 1);
+    CHECK(readWhole(path).find("\"act0\"") != std::string::npos);
+    std::remove(path.c_str());
+    rmdir((path + ".1").c_str());
+}
+
+TEST(asyncAuditRedactsGuestIdentifiersAndDrains) {
+    std::string path = uniquePath("async");
+    {
+        a2ui_qnx::VerdictLog log(path, 8192, 1, 4);
+        std::string request = driveRequest().dump();
+        log.append(request, driveTransaction(request, demoCtx()));
+        appendInvoke(log, 0);
+    }
+    const auto written = readWhole(path);
+    CHECK_EQ(lineCount(path), 2);
+    CHECK(written.find("\"decisionCounts\"") != std::string::npos);
+    CHECK(written.find("\"store\"") == std::string::npos);
+    CHECK(written.find("\"surface\"") == std::string::npos);
+    CHECK(written.find("\"display\"") == std::string::npos);
+    CHECK(written.find("\"act0\"") == std::string::npos);
+    std::remove(path.c_str());
+}
+
+TEST(asyncSaturationAndIoFaultsDoNotPreventReplies) {
+    const auto path = uniquePath("async-faults");
+    std::promise<void> writing, resume, syncing, resumeSync, recovered;
+    auto started = writing.get_future();
+    auto gate = resume.get_future();
+    auto syncStarted = syncing.get_future();
+    auto syncGate = resumeSync.get_future();
+    auto recoveredWrite = recovered.get_future();
+    int writes = 0;
+    int syncs = 0;
+    uint64_t dropsWhileBlocked = 0;
+    uint64_t totalDrops = 0;
+    bool repliesProduced = false;
+    bool completedWhileBlocked = false;
+    {
+        a2ui_qnx::VerdictLog log(path, 8192, 1, 1, {
+            [&](int fd, const void* bytes, std::size_t size) -> ssize_t {
+                if (++writes == 1) {
+                    writing.set_value();
+                    gate.wait();
+                    errno = EIO;
+                    return -1;
+                }
+                if (writes == 3) {
+                    recovered.set_value();
+                }
+                return write(fd, bytes, size);
+            },
+            [&](int fd) {
+                if (++syncs == 1) {
+                    syncing.set_value();
+                    syncGate.wait();
+                    errno = EIO;
+                    return -1;
+                }
+                return fsync(fd);
+            },
+        });
+        appendInvoke(log, 0);
+        const bool writerBlocked = started.wait_for(std::chrono::seconds(2)) ==
+                                   std::future_status::ready;
+        auto requests = std::async(std::launch::async, [&] {
+            if (writerBlocked) {
+                const auto request = driveRequest().dump();
+                const auto reply = driveTransaction(request, demoCtx());
+                log.append(request, reply);
+                const auto next = driveTransaction(request, demoCtx());
+                log.append(request, next);
+                repliesProduced =
+                    reply.find("\"projection\"") != std::string::npos && reply == next;
+                dropsWhileBlocked = log.dropped();
+            }
+        });
+        completedWhileBlocked = requests.wait_for(std::chrono::seconds(2)) ==
+                                std::future_status::ready;
+        resume.set_value();
+        requests.get();
+        if (syncStarted.wait_for(std::chrono::seconds(2)) == std::future_status::ready) {
+            appendInvoke(log, 3);
+        }
+        resumeSync.set_value();
+        if (recoveredWrite.wait_for(std::chrono::seconds(2)) == std::future_status::ready) {
+            totalDrops = log.dropped();
+        }
+    }
+    CHECK(completedWhileBlocked);
+    CHECK(repliesProduced);
+    CHECK_EQ(dropsWhileBlocked, 1ULL);
+    CHECK_EQ(totalDrops, 3ULL);
+    CHECK_EQ(writes, 3);
+    CHECK_EQ(syncs, 2);
+    CHECK_EQ(lineCount(path), 2);
+    std::remove(path.c_str());
 }
 
 TEST(appendsToRealFile) {

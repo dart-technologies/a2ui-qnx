@@ -9,6 +9,7 @@
 //   a2ui-drive --signal --display <id> --mask <hex> --source <name>
 //              [--signal-dev PATH]
 //   a2ui-drive --invoke <action> [--display <id>] [--via channel|PATH]
+//   Drive and invoke accept --ipc-timeout-ms <1-10000> for native probes.
 //
 // Drive requests carry NO vehicle state: signals post separately via
 // --signal (source: delivered|disconnected|demo) to the trusted seam, and
@@ -20,10 +21,12 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/dispatch.h>
 #include <sys/neutrino.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <iostream>
@@ -48,6 +51,7 @@ struct Options {
     std::string signalDev = "/dev/a2ui_signals";
     bool includeSnapshot = false;
     std::string via = "channel";
+    uint64_t ipcTimeoutNs = 0;
     std::string root;
 };
 
@@ -100,6 +104,18 @@ bool parseArgs(int argc, char** argv, Options& options) {
             if (!needValue("--via", options.via)) {
                 return false;
             }
+        } else if (arg == "--ipc-timeout-ms") {
+            std::string value;
+            if (!needValue("--ipc-timeout-ms", value)) {
+                return false;
+            }
+            char* end = nullptr;
+            const long ms = strtol(value.c_str(), &end, 10);
+            if (*end != '\0' || ms < 1 || ms > 10000) {
+                std::cerr << "--ipc-timeout-ms needs 1-10000\n";
+                return false;
+            }
+            options.ipcTimeoutNs = static_cast<uint64_t>(ms) * 1000000;
         } else if (arg == "--root") {
             if (!needValue("--root", options.root)) {
                 return false;
@@ -296,43 +312,64 @@ void printTranscript(const a2ui::Json& request, const a2ui::Json& response) {
     }
 }
 
-std::string sendViaChannel(const std::string& request) {
+[[noreturn]] void ipcFailure(const char* operation) {
+    const int error = errno;
+    std::cerr << operation << " failed: " << strerror(error) << "\n";
+    exit(error == ETIMEDOUT ? 3 : 1);
+}
+
+void armIpcTimeout(uint64_t timeoutNs) {
+    if (timeoutNs != 0 &&
+        TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY,
+                     nullptr, &timeoutNs, nullptr) == -1) {
+        std::cerr << "TimerTimeout failed: " << strerror(errno) << "\n";
+        exit(1);
+    }
+}
+
+std::string sendViaChannel(const std::string& request, uint64_t timeoutNs) {
     // Retry: at boot the drive can start before a2uid registers its name.
     int coid = -1;
-    for (int attempt = 0; attempt < 5 && coid == -1; ++attempt) {
+    const int attempts = timeoutNs == 0 ? 5 : 1;
+    for (int attempt = 0; attempt < attempts && coid == -1; ++attempt) {
+        armIpcTimeout(timeoutNs);
         coid = name_open("a2ui", 0);
-        if (coid == -1) {
+        if (coid == -1 && timeoutNs == 0) {
             sleep(1);
         }
     }
     if (coid == -1) {
-        std::cerr << "name_open(a2ui) failed: " << strerror(errno) << "\n";
-        exit(1);
+        ipcFailure("name_open(a2ui)");
     }
     std::string reply(256 * 1024, '\0');
-    int status = MsgSend(coid, request.data(), request.size(), &reply[0], reply.size());
-    name_close(coid);
+    armIpcTimeout(timeoutNs);
+    const int status = MsgSend(coid, request.data(), request.size(), &reply[0], reply.size());
     if (status == -1) {
-        std::cerr << "MsgSend failed: " << strerror(errno) << "\n";
-        exit(1);
+        ipcFailure("MsgSend");
     }
+    armIpcTimeout(timeoutNs);
+    name_close(coid);
     // MsgSend returns the status, not a length; the server NUL-terminates.
     return std::string(reply.c_str());
 }
 
-std::string sendViaResmgr(const std::string& path, const std::string& request) {
+std::string sendViaResmgr(const std::string& path, const std::string& request,
+                          uint64_t timeoutNs) {
+    armIpcTimeout(timeoutNs);
     int fd = open(path.c_str(), O_RDWR);
     if (fd == -1) {
-        std::cerr << "open(" << path << ") failed: " << strerror(errno) << "\n";
-        exit(1);
+        ipcFailure(("open(" + path + ")").c_str());
     }
     const char* cursor = request.data();
     std::size_t left = request.size();
     while (left > 0) {
+        armIpcTimeout(timeoutNs);
         ssize_t wrote = write(fd, cursor, left);
         if (wrote <= 0) {
-            std::cerr << "write failed: " << strerror(errno) << "\n";
-            exit(1);
+            if (wrote == 0) {
+                errno = EIO;
+            }
+            ipcFailure("write");
         }
         cursor += wrote;
         left -= static_cast<std::size_t>(wrote);
@@ -340,16 +377,17 @@ std::string sendViaResmgr(const std::string& path, const std::string& request) {
     std::string reply;
     char buffer[65536];
     for (;;) {
+        armIpcTimeout(timeoutNs);
         ssize_t got = read(fd, buffer, sizeof(buffer));
         if (got < 0) {
-            std::cerr << "read failed: " << strerror(errno) << "\n";
-            exit(1);
+            ipcFailure("read");
         }
         if (got == 0) {
             break;
         }
         reply.append(buffer, static_cast<std::size_t>(got));
     }
+    armIpcTimeout(timeoutNs);
     close(fd);
     return reply;
 }
@@ -387,8 +425,8 @@ int runInvoke(const Options& options) {
     wire["action"] = options.invokeAction;
     wire["display"] = options.display;
     std::string text = wire.dump();
-    std::string reply = options.via == "channel" ? sendViaChannel(text)
-                                                 : sendViaResmgr(options.via, text);
+    std::string reply = options.via == "channel" ? sendViaChannel(text, options.ipcTimeoutNs)
+        : sendViaResmgr(options.via, text, options.ipcTimeoutNs);
     a2ui::Json response = a2ui::Json::parse(reply);
     if (response.contains("error")) {
         std::cout << "error: " << response["error"]["category"].get<std::string>() << ": "
@@ -434,8 +472,8 @@ int main(int argc, char** argv) {
     }
 
     std::string text = wire.dump();
-    std::string reply = options.via == "channel" ? sendViaChannel(text)
-                                                 : sendViaResmgr(options.via, text);
+    std::string reply = options.via == "channel" ? sendViaChannel(text, options.ipcTimeoutNs)
+        : sendViaResmgr(options.via, text, options.ipcTimeoutNs);
     printTranscript(wire, a2ui::Json::parse(reply));
     return 0;
 }

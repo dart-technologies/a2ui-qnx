@@ -10,6 +10,7 @@
 //
 //   exec 3<>/dev/a2ui && echo "$REQ" >&3 && cat <&3 && exec 3<&-
 
+#include <cstddef>
 #include <functional>
 #include <string>
 
@@ -22,6 +23,7 @@ namespace a2ui_qnx {
 // per drive transaction when log is non-null (compute time only: partial
 // re-reads of one reply log once). Returns only on fatal error.
 int runResmgrFrontend(const a2ui::EndpointContext& ctx, const std::string& signalPath,
-                      VerdictLog* log, const std::function<bool()>& beforeDispatch = {});
+                      VerdictLog* log, std::size_t maxTransactions,
+                      const std::function<bool()>& beforeDispatch = {});
 
 }  // namespace a2ui_qnx

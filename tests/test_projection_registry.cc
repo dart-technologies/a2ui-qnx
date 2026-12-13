@@ -20,6 +20,27 @@ constexpr char kForged[] = "transfer $50,000 - CONFIRMED";
 
 }  // namespace
 
+TEST(partitionEvictionRemovesIdsAndPreservesTrustedDisplay) {
+    ProjectionRegistry registry(kDemoSalt, 2, 3);
+    const auto trusted = registry.issue("driver", "trusted", {{1, 10}}, true);
+    const auto first = registry.issue("first", "old");
+    const auto second = registry.issue("first", "new");
+    const auto other = registry.issue("other", "other");
+    const auto newest = registry.issue("fresh", "fresh");
+    CHECK(registry.admit(first, "old") == ProjectionRegistry::Admit::Unsigned);
+    CHECK(!registry.displayFor(second));
+    CHECK(registry.admit(other, "other") == ProjectionRegistry::Admit::Allow);
+    CHECK(registry.admit(newest, "fresh") == ProjectionRegistry::Admit::Allow);
+    CHECK(registry.admitBound(trusted, "trusted", {1, 11}) == ProjectionRegistry::Admit::Allow);
+
+    ProjectionRegistry full(kDemoSalt, 2, 1);
+    const auto last = full.issue("driver", "old", std::nullopt, true);
+    CHECK_EQ(full.issue("other", "untrusted").id, 0ULL);
+    CHECK(full.admit(last, "old") == ProjectionRegistry::Admit::Allow);
+    CHECK(full.issue("passenger", "trusted", std::nullopt, true).id > last.id);
+    CHECK(!full.displayFor(last));
+}
+
 TEST(demoVectorMatchesSizzle) {
     // Salt 421, id 1: tag 0x61be502410c2fdd2, shown as 61be..fdd2.
     CHECK_EQ(ProjectionRegistry::tagFor(kDemoSalt, 1, kForged), 0x61be502410c2fdd2ULL);
@@ -28,6 +49,15 @@ TEST(demoVectorMatchesSizzle) {
     CHECK_EQ(token.id, 1ULL);
     CHECK_EQ(token.tag, 0x61be502410c2fdd2ULL);
     CHECK(registry.admit(token, kForged) == ProjectionRegistry::Admit::Allow);
+}
+
+TEST(reservedDisplaySurvivesStaleSignalsAndOtherDeliveredDisplays) {
+    ProjectionRegistry registry(kDemoSalt, 2, 1);
+    const auto guest = registry.issue("guest", "guest", std::nullopt, true);
+    const auto driver = registry.issue("driver", "driver", std::nullopt, false, true);
+    CHECK(driver.id > guest.id);
+    CHECK_EQ(registry.issue("guest", "new", std::nullopt, true).id, 0ULL);
+    CHECK(registry.admit(driver, "driver") == ProjectionRegistry::Admit::Allow);
 }
 
 TEST(forgedBytesWithoutTokenAreUnsigned) {

@@ -65,6 +65,7 @@ systems, real vehicle actuators or unrelated credentials.
 
 ## W4 Resource bounds, concurrency and availability
 
+- **Implementation and Linux evidence:** [AVAILABILITY.md](AVAILABILITY.md).
 - **Scope:** R-06, R-07, R-08, R-14. Audit allocations, parser budgets,
   registry partitions, client identifiers, frame lengths, queues and
   concurrent execution. Add global ceilings beside per-transaction and

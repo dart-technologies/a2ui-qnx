@@ -299,6 +299,11 @@ def main():
                 raw_sock.close()
         with open(log, encoding="utf-8") as handle:
             lines = [line for line in handle if line.strip()]
+        deadline = time.monotonic() + 2
+        while len(lines) < 16 and time.monotonic() < deadline:
+            time.sleep(0.01)
+            with open(log, encoding="utf-8") as handle:
+                lines = [line for line in handle if line.strip()]
         check("audit-lines", len(lines) == 16, f"{len(lines)} lines")
         malformed = sum(1 for line in lines if '"error":"malformed"' in line)
         check("audit-oversize", malformed == 2, f"{malformed} malformed lines")

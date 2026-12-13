@@ -48,6 +48,7 @@ struct ServerArgs {
     std::string signalPath;
 #endif
     a2ui_qnx::VerdictLog* log = nullptr;
+    std::size_t maxTransactions = a2ui::kMaxPendingTransactions;
 };
 
 // Static for the detached server thread, which may still run while main exits.
@@ -67,7 +68,7 @@ void* resmgrThread(void* arg) {
     auto* args = static_cast<ServerArgs*>(arg);
     return reinterpret_cast<void*>(
         static_cast<intptr_t>(a2ui_qnx::runResmgrFrontend(args->ctx, args->signalPath,
-                                                          args->log)));
+                                                          args->log, args->maxTransactions)));
 }
 #endif
 
@@ -112,11 +113,16 @@ void usage(const char* prog) {
             "  --demo-allow-client-snapshot: accept guest-supplied snapshots (demo only)\n"
             "  --signal-dev PATH: trusted signal device (default /dev/a2ui_signals)\n"
             "  --verdict-log PATH: append one JSONL audit line per transaction\n"
-            "  --verdict-log-max-mb N: rotate each N MiB (default 8, 0 disables)\n"
+            "  --verdict-log-max-mb N: rotate each N MiB (default 8)\n"
+#ifndef A2UI_LEGACY_QNX_DEMO_SALT
+            "  --verdict-log-pending N: queued summaries (1-256, default 64)\n"
+#endif
             "  --verdict-log-keep N: keep N log files incl. live (default 3)\n"
 #ifdef A2UI_LEGACY_QNX_DEMO_SALT
             "  --salt HEX16: projection-registry salt (required: no urandom here)\n"
 #endif
+            "  --projection-displays N: tracked displays (1-128, default 128)\n"
+            "  --resmgr-transactions N: live drive transactions (1-32, default 32)\n"
             "  --admit-bind-state: also refuse expired tokens or\n"
             "                      tokens superseded by a newer issue or state\n"
             "                      revision (default: pure byte-authenticity)\n"
@@ -130,12 +136,17 @@ void usage(const char* prog) {
 int main(int argc, char** argv) {
     bool demoSnapshot = false;
     bool bindAdmit = false;
+    size_t projectionDisplays = a2ui::kProjectionRegistryDisplays;
+    size_t maxTransactions = a2ui::kMaxPendingTransactions;
     std::string signalPath = "/dev/a2ui_signals";
     std::string verdictPath;
     int64_t verdictMaxBytes = a2ui_qnx::VerdictLog::kDefaultMaxBytes;
     int verdictKeep = a2ui_qnx::VerdictLog::kDefaultKeepFiles;
 #ifdef A2UI_LEGACY_QNX_DEMO_SALT
+    constexpr size_t verdictPending = 0;
     std::string saltHex;
+#else
+    size_t verdictPending = a2ui_qnx::VerdictLog::kDefaultPending;
 #endif
     std::string actionsPath;
     for (int i = 1; i < argc; ++i) {
@@ -148,11 +159,22 @@ int main(int argc, char** argv) {
         } else if (strcmp(argv[i], "--verdict-log-max-mb") == 0 && i + 1 < argc) {
             char* end = nullptr;
             long mb = strtol(argv[++i], &end, 10);
-            if (end == nullptr || *end != '\0' || mb < 0 || mb > kMaxMbFlag) {
-                fprintf(stderr, "a2uid: --verdict-log-max-mb needs 0-1048576\n");
+            if (end == nullptr || *end != '\0' || mb < 1 || mb > kMaxMbFlag) {
+                fprintf(stderr, "a2uid: --verdict-log-max-mb needs 1-1048576\n");
                 return 2;
             }
             verdictMaxBytes = static_cast<int64_t>(mb) * 1024 * 1024;
+#ifndef A2UI_LEGACY_QNX_DEMO_SALT
+        } else if (strcmp(argv[i], "--verdict-log-pending") == 0 && i + 1 < argc) {
+            char* end = nullptr;
+            long pending = strtol(argv[++i], &end, 10);
+            if (*end != '\0' || pending < 1 ||
+                pending > static_cast<long>(a2ui_qnx::VerdictLog::kMaxPending)) {
+                fprintf(stderr, "a2uid: --verdict-log-pending needs 1-256\n");
+                return 2;
+            }
+            verdictPending = static_cast<size_t>(pending);
+#endif
         } else if (strcmp(argv[i], "--verdict-log-keep") == 0 && i + 1 < argc) {
             char* end = nullptr;
             long keep = strtol(argv[++i], &end, 10);
@@ -161,6 +183,20 @@ int main(int argc, char** argv) {
                 return 2;
             }
             verdictKeep = static_cast<int>(keep);
+        } else if (i + 1 < argc &&
+                   (strcmp(argv[i], "--projection-displays") == 0 ||
+                    strcmp(argv[i], "--resmgr-transactions") == 0)) {
+            const char* flag = argv[i];
+            char* end = nullptr;
+            const long value = strtol(argv[++i], &end, 10);
+            const bool displays = strcmp(flag, "--projection-displays") == 0;
+            const long max = static_cast<long>(displays ? a2ui::kProjectionRegistryDisplays
+                                                        : a2ui::kMaxPendingTransactions);
+            if (*end != '\0' || value < 1 || value > max) {
+                fprintf(stderr, "a2uid: %s needs 1-%ld\n", flag, max);
+                return 2;
+            }
+            (displays ? projectionDisplays : maxTransactions) = static_cast<size_t>(value);
 #ifdef A2UI_LEGACY_QNX_DEMO_SALT
         } else if (strcmp(argv[i], "--salt") == 0 && i + 1 < argc) {
             saltHex = argv[++i];
@@ -205,7 +241,7 @@ int main(int argc, char** argv) {
     if (!verdictPath.empty()) {
         try {
             log = std::make_unique<a2ui_qnx::VerdictLog>(verdictPath, verdictMaxBytes,
-                                                         verdictKeep);
+                                                         verdictKeep, verdictPending);
         } catch (const std::exception& e) {
             fprintf(stderr, "a2uid: %s\n", e.what());
             return 1;
@@ -217,9 +253,11 @@ int main(int argc, char** argv) {
     // context copy, so main's frame must not own them (see serverArgs).
     static a2ui::SignalRegistry registry;
 #ifdef A2UI_LEGACY_QNX_DEMO_SALT
-    static a2ui::ProjectionRegistry projections(salt);
+    static a2ui::ProjectionRegistry projections(salt, a2ui::kProjectionRegistryCapacity,
+                                                projectionDisplays);
 #else
-    static a2ui::ProjectionRegistry projections(*key);
+    static a2ui::ProjectionRegistry projections(*key, a2ui::kProjectionRegistryCapacity,
+                                                projectionDisplays);
 #endif
     std::shared_ptr<a2ui::OverlayActionClasses> overlay;
     if (!actionsPath.empty()) {
@@ -250,7 +288,8 @@ int main(int argc, char** argv) {
     if (args.chid == -1) {
         return 1;
     }
-    return a2ui_qnx::runResmgrFrontend(ctx, signalPath, log.get(), [&args] {
+    const int result = a2ui_qnx::runResmgrFrontend(ctx, signalPath, log.get(), maxTransactions,
+                                                 [&args] {
         if (secpol_transition_type(nullptr, a2ui_qnx::kRunType, SECPOL_TYPE_NAME) != 0) {
             perror("a2uid: secpol_transition_type");
             return false;
@@ -269,15 +308,17 @@ int main(int argc, char** argv) {
         fflush(stdout);
         return true;
     });
+    _Exit(result);
 #else
     args.signalPath = signalPath;
+    args.maxTransactions = maxTransactions;
     pthread_t resmgr;
     if (pthread_create(&resmgr, nullptr, resmgrThread, &args) != 0) {
         perror("a2uid: pthread_create(resmgr)");
         return 1;
     }
     pthread_detach(resmgr);
-    int chid = a2ui_qnx::attachChannel();
-    return chid == -1 ? 1 : a2ui_qnx::runChannelServer(chid, ctx, log.get());
+    const int chid = a2ui_qnx::attachChannel();
+    _Exit(chid == -1 ? 1 : a2ui_qnx::runChannelServer(chid, ctx, log.get()));
 #endif
 }

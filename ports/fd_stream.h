@@ -13,7 +13,8 @@ namespace ports {
 
 class FdStream {
   public:
-    // timeoutMs bounds every poll wait; <= 0 waits indefinitely.
+    // timeoutMs bounds the whole read or write; <= 0 waits indefinitely.
+    // For a strict write deadline, pass a nonblocking fd.
     explicit FdStream(int fd, int timeoutMs = 10000) : fd_(fd), timeoutMs_(timeoutMs) {}
 
     // Reads exactly n bytes. False on timeout, EOF, or error (bytes already

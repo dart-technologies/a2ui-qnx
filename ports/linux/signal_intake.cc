@@ -119,7 +119,8 @@ int runSignalIntake(SignalRegistry* registry, const std::string& socketPath,
         }
         std::string ack =
             handleSignalDatagram(registry, std::string(buf.data(), static_cast<std::size_t>(count)));
-        sendto(fd, ack.data(), ack.size(), 0, reinterpret_cast<sockaddr*>(&peer), peerLen);
+        sendto(fd, ack.data(), ack.size(), MSG_DONTWAIT, reinterpret_cast<sockaddr*>(&peer),
+               peerLen);
     }
     return 0;
 }

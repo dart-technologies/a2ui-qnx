@@ -10,7 +10,9 @@
 #include <unistd.h>
 
 #include <chrono>
+#include <cstdio>
 #include <stdexcept>
+#include <utility>
 
 #include "bounded_json.h"
 #include "transaction_server.h"
@@ -90,10 +92,15 @@ bool copyBackup(const std::string& from, const std::string& to) {
 
 }  // namespace
 
-VerdictLog::VerdictLog(const std::string& path, int64_t maxBytes, int keepFiles)
-    : path_(path), maxBytes_(maxBytes), keepFiles_(keepFiles) {
+VerdictLog::VerdictLog(const std::string& path, int64_t maxBytes, int keepFiles,
+                       std::size_t pending, Io io)
+    : path_(path), maxBytes_(maxBytes), keepFiles_(keepFiles), capacity_(pending),
+      io_(std::move(io)) {
     if (keepFiles_ < 1) {
         throw std::runtime_error("verdict log needs keepFiles >= 1");
+    }
+    if (pending > kMaxPending || (pending != 0 && maxBytes <= 0)) {
+        throw std::runtime_error("async verdict log needs finite queue and disk limits");
     }
     fd_ = open(path_.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
     if (fd_ == -1) {
@@ -104,61 +111,130 @@ VerdictLog::VerdictLog(const std::string& path, int64_t maxBytes, int keepFiles)
     if (fstat(fd_, &info) == 0 && info.st_size > 0) {
         size_ = static_cast<int64_t>(info.st_size);
     }
+    if (capacity_ != 0) {
+        try {
+            writer_ = std::thread(&VerdictLog::writePending, this);
+        } catch (...) {
+            close(fd_);
+            throw;
+        }
+    }
 }
 
 VerdictLog::~VerdictLog() {
+    if (writer_.joinable()) {
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            stop_ = true;
+        }
+        ready_.notify_one();
+        writer_.join();
+    }
     if (fd_ != -1) {
         close(fd_);
     }
 }
 
-void VerdictLog::rotateLocked() {
+bool VerdictLog::rotate() {
     // Shift oldest-first: path.(keep-1) falls off, path becomes path.1.
     // The live file truncates only after every backup lands; any failure
-    // aborts the rotation (the line appends past the cap instead).
+    // aborts the rotation and the pending line is dropped.
     for (int i = keepFiles_ - 1; i >= 1; --i) {
         std::string from = i == 1 ? path_ : path_ + "." + std::to_string(i - 1);
         std::string to = path_ + "." + std::to_string(i);
         if (!copyBackup(from, to)) {
-            return;
+            return false;
         }
     }
-    if (ftruncate(fd_, 0) == 0) {
-        size_ = 0;
+    if (ftruncate(fd_, 0) != 0) {
+        return false;
     }
+    size_ = 0;
+    return true;
 }
 
 void VerdictLog::append(const std::string& requestText, const std::string& replyText) {
     try {
-        std::string line = formatLine(requestText, replyText);
+        std::string line = formatLine(requestText, replyText, capacity_ != 0);
         std::lock_guard<std::mutex> lock(mutex_);
-        if (maxBytes_ > 0 && size_ + static_cast<int64_t>(line.size()) > maxBytes_) {
-            rotateLocked();
-        }
-        const char* ptr = line.data();
-        std::size_t left = line.size();
-        while (left > 0) {
-            ssize_t wrote = write(fd_, ptr, left);
-            if (wrote < 0) {
-                if (errno == EINTR) {
-                    continue;  // a signal is not a lost audit record
-                }
-                return;
+        if (capacity_ == 0) {
+            if (!writeLine(line)) {
+                ++dropped_;
             }
-            if (wrote == 0) {
-                return;
-            }
-            ptr += wrote;
-            left -= static_cast<std::size_t>(wrote);
+        } else if (pending_.size() == capacity_ || line.size() > 512) {
+            ++dropped_;
+        } else {
+            pending_.push_back(std::move(line));
+            ready_.notify_one();
         }
-        size_ += static_cast<int64_t>(line.size());
-        fsync(fd_);
     } catch (const std::exception&) {
-        return;
+        ++dropped_;
     }
 }
 
-std::string VerdictLog::formatLine(const std::string& requestText, const std::string& replyText) {
+void VerdictLog::writePending() {
+    uint64_t reported = 0;
+    auto nextReport = std::chrono::steady_clock::now();
+    auto reportDrops = [&] {
+        const auto lost = dropped();
+        if (lost != reported) {
+            fprintf(stderr, "a2uid: dropped %llu verdict records\n",
+                    static_cast<unsigned long long>(lost));
+            reported = lost;
+        }
+    };
+    for (;;) {
+        std::string line;
+        {
+            std::unique_lock<std::mutex> lock(mutex_);
+            ready_.wait(lock, [this] { return stop_ || !pending_.empty(); });
+            if (pending_.empty()) {
+                break;
+            }
+            line = std::move(pending_.front());
+            pending_.pop_front();
+        }
+        try {
+            if (!writeLine(line)) {
+                ++dropped_;
+            }
+        } catch (const std::exception&) {
+            ++dropped_;
+        }
+        const auto now = std::chrono::steady_clock::now();
+        if (now >= nextReport && dropped() != reported) {
+            reportDrops();
+            nextReport = now + std::chrono::seconds(1);
+        }
+    }
+    reportDrops();
+}
+
+bool VerdictLog::writeLine(const std::string& line) {
+    if (maxBytes_ > 0 &&
+        (static_cast<int64_t>(line.size()) > maxBytes_ ||
+         (size_ > maxBytes_ - static_cast<int64_t>(line.size()) && !rotate()))) {
+        return false;
+    }
+    const char* ptr = line.data();
+    std::size_t left = line.size();
+    while (left > 0) {
+        ssize_t wrote = io_.write ? io_.write(fd_, ptr, left) : write(fd_, ptr, left);
+        if (wrote < 0 && errno == EINTR) {
+            continue;
+        }
+        if (wrote <= 0) {
+            return false;
+        }
+        ptr += wrote;
+        left -= static_cast<std::size_t>(wrote);
+        size_ += wrote;
+    }
+    return (io_.sync ? io_.sync(fd_) : fsync(fd_)) == 0;
+}
+
+std::string VerdictLog::formatLine(const std::string& requestText, const std::string& replyText,
+                                   bool redact) {
     try {
         // The request may be hostile garbage (that is often the story); the
         // reply is ours and always parses. Never let the former hide the
@@ -180,14 +256,17 @@ std::string VerdictLog::formatLine(const std::string& requestText, const std::st
         a2ui::Json reply = a2ui::BoundedJsonParser::parse(replyText, replyLimits);
         a2ui::Json line = a2ui::Json::object();
         line["tMonoNs"] = steadyNs();
-        line["op"] = strOr(request, "op", "drive");
-        if (request.contains("surfaceId") && request["surfaceId"].is_string()) {
+        const auto op = strOr(request, "op", "drive");
+        line["op"] = !redact || op == "drive" || op == "admit" || op == "invoke" ? op : "?";
+        if (!redact && request.contains("surfaceId") && request["surfaceId"].is_string()) {
             line["surface"] = request["surfaceId"].get<std::string>();
         }
-        if (request.contains("action") && request["action"].is_string()) {
+        if (!redact && request.contains("action") && request["action"].is_string()) {
             line["action"] = request["action"].get<std::string>();
         }
-        line["display"] = strOr(reply, "display", "?");
+        if (!redact) {
+            line["display"] = strOr(reply, "display", "?");
+        }
         line["mask"] = reply.contains("mask") && reply["mask"].is_number_integer()
                            ? reply["mask"].get<int>()
                            : -1;
@@ -199,7 +278,20 @@ std::string VerdictLog::formatLine(const std::string& requestText, const std::st
         } else if (reply.contains("decision")) {
             line["decision"] = strOr(reply, "decision", "?");
         } else if (reply.contains("decisions")) {
-            line["decisions"] = reply["decisions"];
+            if (redact) {
+                auto counts = a2ui::Json{{"ALLOW", 0}, {"CONFIRM", 0}, {"REFUSE", 0}};
+                for (const auto& decision : reply["decisions"]) {
+                    if (decision.is_string()) {
+                        const auto& value = decision.get_ref<const std::string&>();
+                        if (counts.contains(value)) {
+                            counts[value] = counts[value].get<int>() + 1;
+                        }
+                    }
+                }
+                line["decisionCounts"] = std::move(counts);
+            } else {
+                line["decisions"] = reply["decisions"];
+            }
         }
         return line.dump() + "\n";
     } catch (const std::exception&) {

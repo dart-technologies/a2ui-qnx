@@ -77,6 +77,9 @@ struct EndpointContext {
     // table; set means overlay entries override per name (unknown names
     // still classify Destructive through the built-in fallback).
     std::shared_ptr<OverlayActionClasses> actionOverlay;
+    // A configured display may issue only on the authorized renderer transport.
+    std::optional<std::string> protectedDisplay;
+    bool canIssueProtectedDisplay = false;
 };
 
 struct DriveRequest {

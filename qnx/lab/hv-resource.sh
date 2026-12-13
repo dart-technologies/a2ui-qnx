@@ -12,7 +12,7 @@ sample idle
 guest 4711 "$bench" uid small || fail
 producer "$bench" signal '{"display":"driver","mask":0,"source":"delivered"}' || fail
 guest 4711 "$bench" state fresh || fail
-for phase in small "${HV_LARGE_PHASE:-large}"; do
+for phase in small capped; do
     pids=""
     for uid in 4720 4721 4722 4723 4724 4725 4726; do
         guest "$uid" "$bench" hold "$phase" &
@@ -46,6 +46,8 @@ for phase in small "${HV_LARGE_PHASE:-large}"; do
     done
     sample "$phase-recovered"
 done
+producer "$bench" signal '{"display":"driver","mask":0,"source":"delivered"}' || fail
+guest 4711 "$bench" oversize large || fail
 producer "$bench" signal '{"display":"driver","mask":0,"source":"disconnected"}' || fail
 guest 4711 "$bench" state failclosed || fail
 producer "$bench" signal '{"display":"driver","mask":0,"source":"delivered","maxStalenessMs":500}' || fail

@@ -175,13 +175,19 @@ int main(int argc, char** argv) {
                 argv[1], argv[2], getuid(), geteuid(), getgid(), req.size());
     if (mode == "oversize") {
         for (bool native : {true, false}) {
+            const char* route = native ? "channel" : "resmgr";
             const auto reply = request(native, payload(true));
-            std::printf("oversize route=%s response=%s\n", native ? "channel" : "resmgr",
-                        reply.dump().c_str());
+            std::printf("oversize route=%s response=%s\n", route, reply.dump().c_str());
             require(reply.contains("error") && !reply.contains("token") &&
                     reply.at("error").at("category") == "integrity" &&
                     reply.at("error").at("message") == "could not issue projection token",
                     "oversized projection refusal");
+            const auto followup = request(native, payload(true, 5));
+            require(followup.contains("projection") && followup.contains("token"),
+                    "under-cap follow-up projection and token");
+            const auto admitted = request(native, admission(followup).dump()).at("admit");
+            std::printf("oversize recovery route=%s admit=%s\n", route, admitted.dump().c_str());
+            require(admitted == "allow", "under-cap follow-up admission");
         }
         return 0;
     }

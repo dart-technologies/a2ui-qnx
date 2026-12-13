@@ -16,7 +16,7 @@
 namespace a2ui {
 namespace ports {
 
-// Serves state updates and trusted voice invokes. Signals readiness through ready
+// Serves state updates and trusted voice transactions. Signals readiness through ready
 // (false = bind failed, so callers fail fast instead of running half-dead);
 // never blocks on it. Returns only on fatal error.
 int runSignalIntake(EndpointContext ctx, const std::string& socketPath,

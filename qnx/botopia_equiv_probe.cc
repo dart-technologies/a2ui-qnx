@@ -80,7 +80,8 @@ void run() {
         if (seam != "channel" && seam != "resmgr") {
             throw std::runtime_error("unknown QNX seam");
         }
-        const bool readReply = !signal || a2ui::Json::parse(payload).value("op", "") == "voice-invoke";
+        const auto op = signal ? a2ui::Json::parse(payload).value("op", "") : "";
+        const bool readReply = !signal || op == "voice-invoke" || op == "voice-execute";
         const auto reply = signal || seam == "resmgr" ? device(payload, signal, readReply)
                                                       : channel(payload);
         const a2ui::Json record = {

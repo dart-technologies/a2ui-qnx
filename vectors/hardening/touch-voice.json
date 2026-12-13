@@ -19,5 +19,11 @@
     {"id": "action-text", "type": "Text"},
     {"id": "button", "type": "Button"},
     {"id": "route-next", "type": "Text"}
-  ]
+  ],
+  "execution": {
+    "guest": "wrong-executor",
+    "trusted": "allow",
+    "replay": "duplicate-action",
+    "afterPark": "superseded-state"
+  }
 }

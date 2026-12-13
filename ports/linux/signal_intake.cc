@@ -43,8 +43,8 @@ std::string handleSignalDatagram(const EndpointContext& ctx, const std::string& 
     } catch (const std::exception&) {
         return "error: malformed JSON\n";
     }
-    if (wire.is_object() && wire.contains("op") && wire["op"] == "voice-invoke") {
-        return trustedVoiceInvoke(wire, ctx);
+    if (isTrustedVoiceSignal(wire)) {
+        return trustedVoiceTransaction(wire, ctx);
     }
     std::string display;
     int mask = 0, maxString = 0, maxItems = 0, maxDepth = 0;

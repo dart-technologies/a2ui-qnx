@@ -203,6 +203,7 @@ def exercise_touch_voice(transact):
     display = drive["display"]
     invoke = {"op": "invoke", "display": display, "action": "open"}
     voice = dict(invoke, op="voice-invoke")
+    execution = fixture["execution"]
     records = {}
 
     def request(case, payload, signal=False):
@@ -214,8 +215,9 @@ def exercise_touch_voice(transact):
         update = {"display": display, "mask": mask, "source": source}
         expect(f"{mask}/{source}", transact(f"{mask}/{source}", update, True), b"ok\n")
 
-    def execute(case, token):
-        return request(case, dict(invoke, op="execute", actionToken=token))["execute"]
+    def execute(case, token, trusted=False):
+        op = "voice-execute" if trusted else "execute"
+        return request(case, dict(invoke, op=op, actionToken=token), trusted)["execute"]
 
     signal(0)
     parked = request("park/drive", drive)
@@ -243,10 +245,23 @@ def exercise_touch_voice(transact):
             expect(f"{mask}/{name}", reply["error"]["category"], "malformed")
         allowed = request(f"{mask}/trusted-invoke", voice, True)
         expect(f"{mask}/trusted-invoke", (allowed["mask"], allowed["decision"]), (mask, "ALLOW"))
-        expect(f"{mask}/execute", execute(f"{mask}/execute", allowed["actionToken"]), "allow")
-        expect(f"{mask}/replay", execute(f"{mask}/replay", allowed["actionToken"]),
-               "duplicate-action")
+        token = allowed["actionToken"]
+        expect(f"{mask}/guest-execute", execute(f"{mask}/guest-execute", token), execution["guest"])
+        fake_execute = request(f"{mask}/fake-execute", dict(voice, op="voice-execute",
+                                                            actionToken=token))
+        expect(f"{mask}/fake-execute", fake_execute["error"]["category"], "malformed")
+        expect(f"{mask}/trusted-execute", execute(f"{mask}/trusted-execute", token, trusted=True),
+               execution["trusted"])
+        expect(f"{mask}/replay", execute(f"{mask}/replay", token, trusted=True), execution["replay"])
         expect(f"{mask}/not-latched", request(f"{mask}/guest-retry", invoke)["decision"], "REFUSE")
+    outstanding = request("moving/voice-before-park", voice, True)["actionToken"]
+    signal(0)
+    expect("repark/guest-voice-token", execute("repark/guest-voice-token", outstanding),
+           execution["afterPark"])
+    expect("repark/trusted-voice-token", execute("repark/trusted-voice-token", outstanding, trusted=True),
+           execution["afterPark"])
+    parked_token = request("repark/invoke", invoke)["actionToken"]
+    expect("repark/guest-execute", execute("repark/guest-execute", parked_token), "allow")
     signal(511, "disconnected")
     expect("lost/voice", request("lost/voice", voice, True)["decision"], "REFUSE")
     return records
@@ -376,7 +391,7 @@ def main():
     else:
         print(f"BOTOPIA QNX equivalence: PASS ({len(linux)} cases × 3 paths)")
     if args.fixture == "touch-voice":
-        print("Fixture: touch stripped at 64/511; only trusted voice invoke allowed")
+        print("Fixture: touch stripped at 64/511; restricted voice invoke and execute stay trusted")
     else:
         print("Fixture: park -> drive -> repark PASS; bound admission and action reauthorization PASS")
     print(f"Record: {args.out}")

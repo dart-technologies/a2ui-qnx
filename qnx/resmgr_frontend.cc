@@ -235,11 +235,11 @@ int ioSignalWrite(resmgr_context_t* ctp, io_write_t* msg, RESMGR_OCB_T* ocb) {
     } catch (const std::exception&) {
         return EINVAL;
     }
-    if (wire.is_object() && wire.contains("op") && wire["op"] == "voice-invoke") {
+    if (a2ui::isTrustedVoiceSignal(wire)) {
         if (g_voiceReplies.size() >= a2ui::kMaxPendingTransactions) {
             return EAGAIN;
         }
-        g_voiceReplies.emplace(ocb, a2ui::trustedVoiceInvoke(wire, *g_ctx));
+        g_voiceReplies.emplace(ocb, a2ui::trustedVoiceTransaction(wire, *g_ctx));
         o->offset = 0;
         MsgReply(ctp->rcvid, static_cast<int>(nbytes), nullptr, 0);
         return _RESMGR_NOREPLY;

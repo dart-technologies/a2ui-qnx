@@ -386,8 +386,10 @@ Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ct
         if (request.stateRevision) {
             binding = ProjectionRegistry::Binding{*request.stateRevision, steadyNs()};
         }
+        const auto executor = trustedVoice ? ProjectionRegistry::ActionExecutor::TrustedVoice
+                                           : ProjectionRegistry::ActionExecutor::Guest;
         ActionToken tok = ctx.registry->issueAction(request.snapshot.display, request.invokeAction,
-                                                    clsStr, decStr, binding);
+                                                    clsStr, decStr, binding, executor);
         if (tok.id == 0) {
             throw ProtocolException(ProtocolCategory::Integrity, "could not issue action token");
         }
@@ -399,7 +401,8 @@ Json processInvokeRequest(const DriveRequest& request, const EndpointContext& ct
     return response;
 }
 
-Json processExecuteRequest(const DriveRequest& request, const EndpointContext& ctx) {
+Json processExecuteRequest(const DriveRequest& request, const EndpointContext& ctx,
+                           ProjectionRegistry::ActionExecutor executor) {
     ProjectionRegistry::ActionAuth auth = ProjectionRegistry::ActionAuth::Unsigned;
     if (ctx.registry != nullptr) {
         int64_t nowNs = steadyNs();
@@ -409,7 +412,8 @@ Json processExecuteRequest(const DriveRequest& request, const EndpointContext& c
                 : ctx.signals->resolve(request.snapshot.display, nowNs, ctx.allowDemoSignals);
         auth = ctx.registry->consumeAction(request.actionToken, request.snapshot.display,
                                            request.invokeAction,
-                                           ProjectionRegistry::Binding{current.revision, nowNs});
+                                           ProjectionRegistry::Binding{current.revision, nowNs},
+                                           /*confirmed=*/false, executor);
     }
     Json response = Json::object();
     response["execute"] = ProjectionRegistry::actionReason(auth);
@@ -605,7 +609,7 @@ Json processDriveRequest(const DriveRequest& request, const EndpointContext& ctx
         return processInvokeRequest(request, ctx);
     }
     if (request.op == "execute") {
-        return processExecuteRequest(request, ctx);
+        return processExecuteRequest(request, ctx, ProjectionRegistry::ActionExecutor::Guest);
     }
     if (request.op == "admit") {
         // No registry (bare transaction) admits nothing: fail-closed.
@@ -774,8 +778,19 @@ std::string driveTransaction(const std::string& requestText, const EndpointConte
     });
 }
 
-std::string trustedVoiceInvoke(const Json& signal, const EndpointContext& ctx) {
+bool isTrustedVoiceSignal(const Json& signal) {
+    if (!signal.is_object() || !signal.contains("op")) {
+        return false;
+    }
+    return signal["op"] == "voice-invoke" || signal["op"] == "voice-execute";
+}
+
+std::string trustedVoiceTransaction(const Json& signal, const EndpointContext& ctx) {
     return transactionReply([&] {
+        if (signal.is_object() && signal.contains("op") && signal["op"] == "voice-execute") {
+            return processExecuteRequest(parseExecuteRequest(signal, DriveRequest{}), ctx,
+                                         ProjectionRegistry::ActionExecutor::TrustedVoice);
+        }
         if (!signal.is_object() || signal.size() != 3 || !signal.contains("op") ||
             signal["op"] != "voice-invoke" ||
             !signal.contains("display") || !signal["display"].is_string() ||

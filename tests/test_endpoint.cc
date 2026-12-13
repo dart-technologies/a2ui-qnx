@@ -18,6 +18,14 @@ using namespace a2ui;
 
 namespace {
 
+AdmissionKey testKey() {
+    AdmissionKey key{};
+    for (size_t i = 0; i < key.size(); ++i) {
+        key[i] = static_cast<uint8_t>(i + 7);
+    }
+    return key;
+}
+
 // Registry posts carry production-shaped timestamps: driveTransaction
 // resolves against the real steady clock, so synthetic small times would
 // read as expired under the default staleness (as they should).
@@ -267,8 +275,10 @@ TEST(drivingStripsDiceTouchTargetsButAllowsTrustedVoiceInvoke) {
         ]
     })");
     SignalRegistry signals;
+    ProjectionRegistry registry(testKey());
     EndpointContext ctx;
     ctx.signals = &signals;
+    ctx.registry = &registry;
     auto project = [&] { return Json::parse(driveTransaction(drive.dump(), ctx)); };
 
     signals.update("driver", kBaseline, RestrictionsSource::Delivered, 0, 0, 0, nowNs());
@@ -301,9 +311,17 @@ TEST(drivingStripsDiceTouchTargetsButAllowsTrustedVoiceInvoke) {
             CHECK(!guest.contains("actionToken"));
             invoke["op"] = "voice-invoke";
             CHECK(Json::parse(driveTransaction(invoke.dump(), ctx)).contains("error"));
-            const Json voice = Json::parse(trustedVoiceInvoke(invoke, ctx));
+            const Json voice = Json::parse(trustedVoiceTransaction(invoke, ctx));
             CHECK_EQ(voice.at("mask").get<int>(), mask);
             CHECK_EQ(voice.at("decision").get<std::string>(), "ALLOW");
+            invoke["actionToken"] = voice.at("actionToken");
+            invoke["op"] = "execute";
+            const Json guestExecute = Json::parse(driveTransaction(invoke.dump(), ctx));
+            CHECK_EQ(guestExecute.at("execute").get<std::string>(), "wrong-executor");
+            invoke["op"] = "voice-execute";
+            CHECK(Json::parse(driveTransaction(invoke.dump(), ctx)).contains("error"));
+            const Json voiceExecute = Json::parse(trustedVoiceTransaction(invoke, ctx));
+            CHECK_EQ(voiceExecute.at("execute").get<std::string>(), "allow");
         }
     }
 }
@@ -351,14 +369,6 @@ TEST(hugeSnapshotMaskIsAnErrorNotAThrow) {
 }
 
 namespace {
-
-AdmissionKey testKey() {
-    AdmissionKey key{};
-    for (size_t i = 0; i < key.size(); ++i) {
-        key[i] = static_cast<uint8_t>(i + 7);
-    }
-    return key;
-}
 
 std::string flipHexChar(std::string hex) {
     if (!hex.empty()) {

@@ -113,6 +113,9 @@ class QtInterop : public QObject {
             const QByteArray allowed = "{\"admit\":\"allow\"}";
             writeReply(*peer, allowed, allowed.size());
             received << readRequest(*peer);
+            const QByteArray refused = "{\"error\":{\"category\":\"malformed\"}}";
+            writeReply(*peer, refused, refused.size());
+            received << readRequest(*peer);
             writeReply(*peer, exactReply, exactReply.size());
             received << readRequest(*peer);
             writeReply(*peer, {}, 256 * 1024 + 1);
@@ -130,6 +133,8 @@ class QtInterop : public QObject {
         const auto reply = QJsonDocument::fromJson(raw).object();
         QCOMPARE(client->admit(reply["token"].toObject(), QA2uiClient::extractProjection(raw))
                      ["admit"].toString(), QString("allow"));
+        QCOMPARE(client->admit(reply["token"].toObject(), QA2uiClient::extractProjection(raw))
+                     ["error"].toObject()["category"].toString(), QString("malformed"));
         QCOMPARE(compact(exactRequest).size(), 64 * 1024);
         QVERIFY(client->transactRaw(oversizedRequest).isEmpty());
         QCOMPARE(client->transactRaw(exactRequest), exactReply);
@@ -138,7 +143,7 @@ class QtInterop : public QObject {
         client.reset();
         const QJsonObject admit{{"op", "admit"}, {"token", token},
                                 {"projection", QString::fromUtf8(projection)}};
-        const QList<QByteArray> expected{compact(driveRequest), compact(admit),
+        const QList<QByteArray> expected{compact(driveRequest), compact(admit), compact(admit),
                                         compact(exactRequest), compact(driveRequest), {}};
         QCOMPARE(server.get(), expected);
     }
@@ -205,9 +210,11 @@ class QtInterop : public QObject {
         QVERIFY(temp.isValid());
         const auto drive = temp.filePath("drive");
         const auto signal = temp.filePath("signal");
+        const auto override = qEnvironmentVariable("A2UI_V2_DAEMON");
         QProcess daemon;
         const auto start = [&] {
-            daemon.start(daemonPath_, {"--socket", drive, "--signal-dev", signal,
+            daemon.start(override.isEmpty() ? daemonPath_ : override,
+                         {"--socket", drive, "--signal-dev", signal,
                                        "--admit-bind-state", "--verdict-log",
                                        temp.filePath("verdicts.jsonl")});
             if (!daemon.waitForStarted(5000)) return false;
@@ -222,6 +229,7 @@ class QtInterop : public QObject {
         std::unique_ptr<QA2uiClient> client(QA2uiClient::connectUnix(drive));
         QVERIFY(client);
         QMap<QString, QPair<QJsonObject, QByteArray>> pairs;
+        bool v2 = false;
         for (const auto value : steps) {
             const auto step = value.toObject();
             if (step.contains("signal")) {
@@ -235,12 +243,31 @@ class QtInterop : public QObject {
                 const auto token = reply["token"].toObject();
                 QVERIFY(!projection.isEmpty());
                 QVERIFY(!token.isEmpty());
+                if (step["issue"] == "parked") {
+                    v2 = token["v"] == 2;
+                    if (!override.isEmpty() || token.contains("v")) QVERIFY(v2);
+                }
                 QCOMPARE(reply["decisions"].toObject()["store"], step["decision"]);
                 pairs.insert(step["issue"].toString(), {token, projection});
             } else if (step.contains("admit")) {
                 auto [token, projection] = pairs.value(step["admit"].toString());
                 QVERIFY(!projection.isEmpty());
-                if (step["tamper"] == "tag") token["tag"] = token["tag"] == "0" ? "1" : "0";
+                if (step.contains("error")) {
+                    if (!v2) continue;
+                    if (step.contains("legacyToken")) token = step["legacyToken"].toObject();
+                    else if (step["version"].isNull()) token.remove("v");
+                    else token["v"] = step["version"];
+                    const auto refused = client->admit(token, projection);
+                    QVERIFY(!refused.contains("admit"));
+                    QCOMPARE(refused["error"].toObject()["category"], step["error"]);
+                    continue;
+                }
+                if (step["tamper"] == "tag") {
+                    auto tag = token["tag"].toString();
+                    QVERIFY(!tag.isEmpty());
+                    tag[0] = tag[0] == '0' ? '1' : '0';
+                    token["tag"] = tag;
+                }
                 if (step["tamper"] == "projection") projection += ' ';
                 QCOMPARE(client->admit(token, projection)["admit"], step["expect"]);
             } else {

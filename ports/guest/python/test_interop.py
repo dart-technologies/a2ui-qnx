@@ -54,6 +54,10 @@ def issue(client, request):
     return json.loads(raw)["token"], extract_verbatim_projection(raw)
 
 
+def changed_tag(tag):
+    return ("1" if tag[0] == "0" else "0") + tag[1:]
+
+
 def check_tcp_binding(client, sig_sock):
     signal = {"display": "driver", "mask": 0, "source": "delivered"}
     check("tcp-bind-park", post_signal(sig_sock, signal) == "ok\n")
@@ -100,6 +104,10 @@ def check_transport():
                 "op": "admit", "token": token, "projection": projection,
             })
             reply(b'{"admit":"allow"}')
+            check("mock-admit-once", json.loads(request()) == {
+                "op": "admit", "token": token, "projection": projection,
+            })
+            reply(b'{"error":{"category":"malformed"}}')
             check("request-at-cap", request() == body and len(body) == 64 * 1024)
             reply(exact_reply)
             expect_reply("mock-oversize-reply-request", json.loads(request()),
@@ -115,6 +123,8 @@ def check_transport():
         with DriveClient(guest) as client:
             pair = issue(client, {"op": "drive"})
             expect_reply("opaque-admit-allow", client.admit(*pair), "admit", "allow")
+            expect_reply("opaque-admit-no-downgrade", client.admit(*pair),
+                         "error", {"category": "malformed"})
             try:
                 client.transact_raw({"pad": exact_request["pad"] + "x"})
                 check("oversize-local-request", False)
@@ -156,7 +166,7 @@ def check_tcp_hardening(client, sig_sock):
     admit("driver-after-passenger", parked)
     token, projection = parked
     admit("wrong-id", (dict(token, id="4242"), projection), "unsigned-projection")
-    admit("wrong-tag", (dict(token, tag="1" if token["tag"] == "0" else "0"), projection),
+    admit("wrong-tag", (dict(token, tag=changed_tag(token["tag"])), projection),
           "projection-tampered")
     admit("changed-byte", (token, projection[:-1] + " "), "projection-tampered")
 
@@ -208,7 +218,9 @@ def wait_for_daemon(proc, drive_sock):
 
 def check_bound_uds(daemon):
     fixture = json.loads((Path(HERE).parent / "bound-interop.json").read_text())
+    override = os.environ.get("A2UI_V2_DAEMON")
     pairs = {}
+    v2 = False
     with tempfile.TemporaryDirectory(prefix="a2ui-bound-") as directory:
         drive_sock = os.path.join(directory, "drive")
         sig_sock = os.path.join(directory, "signal")
@@ -217,7 +229,7 @@ def check_bound_uds(daemon):
 
         def start():
             nonlocal proc, client
-            proc = subprocess.Popen([daemon, "--socket", drive_sock, "--signal-dev",
+            proc = subprocess.Popen([override or daemon, "--socket", drive_sock, "--signal-dev",
                                      sig_sock, "--admit-bind-state", "--verdict-log",
                                      os.path.join(directory, "verdicts.jsonl")])
             if not wait_for_daemon(proc, drive_sock) or not wait_for_daemon(proc, sig_sock):
@@ -234,13 +246,33 @@ def check_bound_uds(daemon):
                 elif "issue" in step:
                     raw = client.transact_raw(fixture["drive"])
                     parsed = json.loads(raw)
-                    pairs[step["issue"]] = parsed["token"], extract_verbatim_projection(raw)
+                    token = parsed["token"]
+                    if step["issue"] == "parked":
+                        v2 = token.get("v") == 2
+                        if override or "v" in token:
+                            check("uds-issued-v2", v2)
+                    pairs[step["issue"]] = token, extract_verbatim_projection(raw)
                     expect_reply("uds-drive-" + step["issue"], parsed["decisions"],
                                  "store", step["decision"])
                 elif "admit" in step:
                     token, projection = pairs[step["admit"]]
+                    if "error" in step:
+                        if not v2:
+                            continue
+                        token = token.copy()
+                        if "legacyToken" in step:
+                            token = step["legacyToken"]
+                        elif step["version"] is None:
+                            del token["v"]
+                        else:
+                            token["v"] = step["version"]
+                        refused = client.admit(token, projection)
+                        case = step.get("version", "legacy")
+                        check(f"uds-v2-refusal-{case}", "admit" not in refused
+                              and refused.get("error", {}).get("category") == step["error"])
+                        continue
                     if step.get("tamper") == "tag":
-                        token = dict(token, tag="1" if token["tag"] == "0" else "0")
+                        token = dict(token, tag=changed_tag(token["tag"]))
                     if step.get("tamper") == "projection":
                         projection += " "
                     expect_reply("uds-admit-" + step["admit"], client.admit(token, projection),

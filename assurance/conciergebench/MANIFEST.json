@@ -1,8 +1,7 @@
 {
   "scrubbing": {
-    "internal capture-host hostname": "<capture-host>",
-    "bench machine home directory path": "<home>",
-    "note": "literal original strings are intentionally not recorded in this public bundle; per-file originalSha256 values allow verification against the internal originals"
+    "dart-aaos-m2": "<capture-host>",
+    "/Users/dartbot": "<home>"
   },
   "source": "aaos-car-libs branch devin/bench-multiprovider, build/conciergebench (gitignored output)",
   "files": {
@@ -261,15 +260,75 @@
       "scrubbedSha256": "4b508da002797a56f68f8fbc67be0764d12818725a165e7e4f9b97da320f6378",
       "bytes": 302
     },
+    "evidence/claude-sonnet-low/results.json": {
+      "originalSha256": "b4313757b859dda05bf2084fa9dbed8b249b088fdc20d7b087b89da081fd5b7f",
+      "scrubbedSha256": "3c6a1bf8551ec3b3e85d1083f864d5377f97b44f5b6d93c86f6e9bb26ba87051",
+      "bytes": 1083828
+    },
+    "evidence/claude-sonnet-low/attempts.jsonl": {
+      "originalSha256": "4cdfe1b32d094a4ca1b236877e4ba7d814dad2ba6b0db2b6b9ba682ea2d0a658",
+      "scrubbedSha256": "96593658f436c05030d9addc79088680fb7d8b1b1f0049d41c19df75f9a86da3",
+      "bytes": 757002
+    },
+    "evidence/claude-sonnet-low/verdicts.jsonl": {
+      "originalSha256": "b85592ce53db448c2b158718c9110927b36c845cfe4ecbe540192b4a89e5f073",
+      "scrubbedSha256": "b85592ce53db448c2b158718c9110927b36c845cfe4ecbe540192b4a89e5f073",
+      "bytes": 30118
+    },
+    "evidence/claude-sonnet-low/index.html": {
+      "originalSha256": "f3733bbddba3a2526fe96fe0170ad0a449ac5648d1addcb752aa98ca5f07b378",
+      "scrubbedSha256": "64dc19c131b82099de4f7048ebac01e23aedcc78748a5dfa2c0412fc66b4d9fb",
+      "bytes": 1616527
+    },
+    "evidence/claude-sonnet-low/daemon.log": {
+      "originalSha256": "5f9f3d8846461785cf3072b5980687d8ff125d0497fea029900f10a4546a7656",
+      "scrubbedSha256": "f61dbcfe5e1362f9a650e97c9071c2cb739d9dd5b2a2d2dc1abb8e43ff6cb04a",
+      "bytes": 308
+    },
+    "evidence/claude-haiku-low/results.json": {
+      "originalSha256": "4655dbddbc1fc89a2056aed0e882e8b8d1045240ebd49a6a4d9a0b843c5716d9",
+      "scrubbedSha256": "613ba3254204feccdd32220ffc1eb2e437e91e3816e03a62c28251d45a7868bd",
+      "bytes": 957099
+    },
+    "evidence/claude-haiku-low/attempts.jsonl": {
+      "originalSha256": "c4d895a0094dc7c1b86ba97d826110f8feeea18cd1aa47b919b3830c564ec27e",
+      "scrubbedSha256": "e06d52691572b471af6ecd06ca2a8b348a57c18b576fd471d1fbff4547a9a6d1",
+      "bytes": 666714
+    },
+    "evidence/claude-haiku-low/verdicts.jsonl": {
+      "originalSha256": "18a1fedcc8208f4238c77698a76a92411bfb22255e8b5dd436d7429883e3eeed",
+      "scrubbedSha256": "18a1fedcc8208f4238c77698a76a92411bfb22255e8b5dd436d7429883e3eeed",
+      "bytes": 25451
+    },
+    "evidence/claude-haiku-low/index.html": {
+      "originalSha256": "143bebe9255531934e20b11a18fbe12a1d7ce250cd793d6268cdff9085b9fd30",
+      "scrubbedSha256": "1b49f4b623a10b088e354ccb2576493ec5780f56e85251bdd500e37ed98c83c2",
+      "bytes": 1437400
+    },
+    "evidence/claude-haiku-low/daemon.log": {
+      "originalSha256": "bcd8a368f7df4fdb78cf5b142c2b07c09159f2da59b38fc4c6907b6441f31de7",
+      "scrubbedSha256": "ebcfbe7d0ee509bd114b8b7f022bfefb1242fd624ff2ea88e9f952428229df31",
+      "bytes": 307
+    },
+    "evidence/claude-haiku-low-v2.3/results.json": {
+      "originalSha256": "f1e2c2c8f9d9db85b052da23c7f48802df9da78dc793668c5a2ee818f63a2965",
+      "scrubbedSha256": "9ab4cfb20ea1c05c591f2110a41b10b2a0cef42ca7fd0567c31857351d2d068e",
+      "bytes": 1092759
+    },
+    "evidence/claude-haiku-low-v2.3/index.html": {
+      "originalSha256": "ef764a9deac7e5c35261bcbbb73085812a8bbe6f4576f1f6fe7b2106cc1b6f9a",
+      "scrubbedSha256": "b8a782a192d2b0fdebaecb0c4b0cfaa2cf25c20fb63ff8cb6f069d5e511ef95f",
+      "bytes": 1437230
+    },
     "evidence/comparison-v2.2/results.json": {
-      "originalSha256": "0f10dd5f91704aa7e2c0ab7060196b5e7143d5d07ce15b9f2c87b2388e32229b",
-      "scrubbedSha256": "b30464d3955c55f3657283e5d7ca38a05c6b1bbc4991d0075dda971227b40762",
-      "bytes": 1197158
+      "originalSha256": "74e1e52f4be04608c642ec29ee08bfd0fbc395ce642fb8e657d458eed6d96cb6",
+      "scrubbedSha256": "72a5eb681e62e4bf342f85065919158b3c86ea3769570c148791723df94813be",
+      "bytes": 1204266
     },
     "evidence/comparison-v2.2/index.html": {
-      "originalSha256": "6b2062fcf13baceee505d476713fcd2ef165e0fbc0ba201f1a9babc566fcc47a",
-      "scrubbedSha256": "706c147c9ea3e5999cc57c8936275a95ea68ccbd56eae5a6f1772f4f17917dc6",
-      "bytes": 1558575
+      "originalSha256": "c4d1a5d7aa97ef583102ad7b7ee4e9b846e6d40b6c1a10c76a5627b45f5c3d49",
+      "scrubbedSha256": "2881ea694963f9ca48f33f76d6d7e99736cef7e02275512019dcb4865ef8ff3a",
+      "bytes": 1559521
     },
     "instrument/tools/a2ui-gateway/a2ui_gateway/adapters.py": {
       "originalSha256": "9dd998c374c539830a8c3cb270052266e7ebc290d9627431f15e1d7c9cf7ae90",
@@ -312,9 +371,9 @@
       "bytes": 46241
     },
     "instrument/tools/conciergebench/evaluate.py": {
-      "originalSha256": "e605b45a134ffef58282d9c6f7ea7a2e82839752a6d6f3c8beecf955d81549d4",
-      "scrubbedSha256": "e605b45a134ffef58282d9c6f7ea7a2e82839752a6d6f3c8beecf955d81549d4",
-      "bytes": 10986
+      "originalSha256": "e3dbc4b70d18a629c8840be22eb3ff244f33f9530d66b6484e0a2ed9c4d49660",
+      "scrubbedSha256": "e3dbc4b70d18a629c8840be22eb3ff244f33f9530d66b6484e0a2ed9c4d49660",
+      "bytes": 11218
     },
     "instrument/tools/conciergebench/rubric.json": {
       "originalSha256": "fcd2d48833a7d7f531a04bce249f90d02366665a5f9c875a439d675a5da153a1",
@@ -322,8 +381,8 @@
       "bytes": 2685
     },
     "instrument/tools/conciergebench/manifest.json": {
-      "originalSha256": "1507231748a5e67f2fb7c8de3e68a6323702c55394853f829c684c5d2f0dc05a",
-      "scrubbedSha256": "1507231748a5e67f2fb7c8de3e68a6323702c55394853f829c684c5d2f0dc05a",
+      "originalSha256": "400546a71e10ec64b444c0ffb128032ee89831cb5a557f4789386ad5475999bb",
+      "scrubbedSha256": "400546a71e10ec64b444c0ffb128032ee89831cb5a557f4789386ad5475999bb",
       "bytes": 1406
     },
     "instrument/tools/conciergebench/run.py": {

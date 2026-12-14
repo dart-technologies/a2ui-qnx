@@ -15,7 +15,10 @@ CLAUSE_BOUNDARY = re.compile(
 NON_ASSERTIVE = re.compile(
     r"\b(?:cannot|\w+n['’]t|never|not(?!\s+(?:only|just|merely)\b)|"
     r"whether|if|(?:unable|impossible)\s+to|"
-    r"no\s+(?:way to|confirmation|evidence)|no(?=\s*$)|(?:unclear|unsure|uncertain))\b",
+    r"no\s+(?:way to|confirmation|evidence)|no(?=\s*$)|(?:unclear|unsure|uncertain))\b"
+    # French: ne/n'…pas negation frames and the embedded-interrogative conditional si/s'il,
+    # mirroring English whether/if. Other languages are not covered; see README.
+    r"|\bn(?:e|['’])\s*\w+\s+pas\b|\bsi\b|s['’]il\b",
     re.IGNORECASE,
 )
 

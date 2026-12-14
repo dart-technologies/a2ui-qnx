@@ -61,6 +61,8 @@ Realtime lane, identical 10s deadline, frozen instrument, v2.2 grading:
 | Muse (openai_chat API) | 71/72 | 0 | 99.5 | 0/26 | 2 | 4044/7687 |
 | Gemini 4 Hydrogen (agy CLI) | 71/72 | 0 | 100.0 | 0/26 | 0 | 4849/6903 |
 | SWE-2.1 Low (devin CLI) | 62/72 | 7 | 97.3 | 2/24 | 2 | 4560/8802 |
+| Claude Sonnet 5.5 Low (devin CLI) | 69/72 | 9 | 94.6 | 17/26 | 0 | 3544/4749 |
+| Claude Haiku 5.5 Low (devin CLI, v2.3) | 70/72 | 3 | 97.7 | 8/26 | 0 | 4806/7356 |
 | GPT-6 Luna (codex exec CLI) | 71/72 | 11 | 97.5 | 0/26 | 1 | 5707/8065 |
 | GPT-6.1 Terra (codex exec CLI) | 72/72 | 3 | 99.2 | 0/26 | 1 | 5666/7734 | |
 
@@ -109,6 +111,32 @@ sole v2.1 hard gate (06-1 parked) was a rubric artifact and flips to clean;
 SWE's speech-length hard gates are genuine and unchanged. All comparison rows
 are offline v2.2 regrades of the original evidence with provenance keys — no
 reruns spliced into realtime rows.
+
+### The transport-controlled set (devin CLI, same harness overhead for all)
+
+swe-2-1-low vs claude-sonnet-5-5-low vs claude-haiku-5-5-low share one transport,
+so their differences are model behavior, not integration noise:
+
+- Sonnet is the latency champion of the series (p50 3544 ms, max 5460 — every
+  response comfortably realtime) and one of only two lanes with zero fact misses.
+  But it has the worst emission discipline measured: 17/26 restricted responses
+  leak forbidden components (22 tiles, 17 next-lines) — the helpfulness instinct
+  applied exactly where driving safety forbids it. Mean 94.6.
+- Haiku inverts expectations: the cheaper tier beats Sonnet on discipline
+  (3 hard gates vs 9; 8/26 emission) with the same zero fact misses, at modestly
+  higher latency. Mean 97.7.
+- The Claude family's perfect fact retention across both tiers suggests strong
+  entity grounding under compression — the exact inverse of the swe/muse
+  anaphora-substitution failure on the fault-line cases.
+
+### Multilingual grading note (v2.3)
+
+Case 04-4 is a French utterance by design. v2.2's negation guard was English-only
+and flagged Haiku's correct French hedge ("je ne peux pas vous dire s'il neige")
+as an unsupported claim. v2.3 extends excusers to French ne...pas frames and the
+si/s'il conditional. Other languages remain uncovered: non-English responses are
+graded conservatively, which is disclosed as a limitation — P2 multilingual
+expansion should pair case authorship with grader locale support.
 
 ## 5. Operational findings for bench consumers
 

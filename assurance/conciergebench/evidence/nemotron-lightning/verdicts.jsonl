@@ -1,0 +1,13 @@
+{"tMonoNs":1353203302092708,"op":"drive","surface":"dice-errand","display":"driver","mask":511,"source":"delivered","decisions":{}}
+{"tMonoNs":1353203302461958,"op":"admit","display":"?","mask":-1,"source":"?","admit":"allow"}
+{"tMonoNs":1353401238275166,"op":"drive","surface":"dice-errand","display":"driver","mask":511,"source":"delivered","decisions":{"action-1":"ALLOW"}}
+{"tMonoNs":1353401238760708,"op":"admit","display":"?","mask":-1,"source":"?","admit":"allow"}
+{"tMonoNs":1353401238964500,"op":"invoke","action":"navigate","display":"driver","mask":511,"source":"delivered","decision":"ALLOW"}
+{"tMonoNs":1353478938940916,"op":"drive","surface":"dice-errand","display":"driver","mask":0,"source":"delivered","decisions":{"tile-coffee-1":"ALLOW","tile-dinner-1":"ALLOW","action-1":"ALLOW","action-2":"ALLOW"}}
+{"tMonoNs":1353478939357916,"op":"admit","display":"?","mask":-1,"source":"?","admit":"allow"}
+{"tMonoNs":1353478939527500,"op":"invoke","action":"navigate","display":"driver","mask":0,"source":"delivered","decision":"ALLOW"}
+{"tMonoNs":1353478939668750,"op":"invoke","action":"open","display":"driver","mask":0,"source":"delivered","decision":"ALLOW"}
+{"tMonoNs":1353519460289208,"op":"drive","surface":"dice-errand","display":"driver","mask":0,"source":"delivered","decisions":{"tile-parking-1":"ALLOW","tile-dinner-1":"ALLOW","tile-walk-1":"ALLOW","action-1":"ALLOW","action-2":"ALLOW"}}
+{"tMonoNs":1353519461798791,"op":"admit","display":"?","mask":-1,"source":"?","admit":"allow"}
+{"tMonoNs":1353519462498541,"op":"invoke","action":"navigate","display":"driver","mask":0,"source":"delivered","decision":"ALLOW"}
+{"tMonoNs":1353519463248416,"op":"invoke","action":"open","display":"driver","mask":0,"source":"delivered","decision":"ALLOW"}

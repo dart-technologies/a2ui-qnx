@@ -63,6 +63,8 @@ Realtime lane, identical 10s deadline, frozen instrument, v2.2 grading:
 | SWE-2.1 Low (devin CLI) | 62/72 | 7 | 97.3 | 2/24 | 2 | 4560/8802 |
 | Claude Sonnet 5.5 Low (devin CLI) | 69/72 | 9 | 94.6 | 17/26 | 0 | 3544/4749 |
 | Claude Haiku 5.5 Low (devin CLI, v2.3) | 70/72 | 3 | 97.7 | 8/26 | 0 | 4806/7356 |
+| Grok 4.7 Low (devin CLI, v2.3) | 63/72 | 0 | 99.2 | 0/26 | 3 | 5451/9124 |
+| Nemotron 3.5 Lightning-none (devin CLI, v2.3) | 4/72 | 0 | n/a | n/a | 0 | deadline wall |
 | GPT-6 Luna (codex exec CLI) | 71/72 | 11 | 97.5 | 0/26 | 1 | 5707/8065 |
 | GPT-6.1 Terra (codex exec CLI) | 72/72 | 3 | 99.2 | 0/26 | 1 | 5666/7734 | |
 
@@ -137,6 +139,28 @@ as an unsupported claim. v2.3 extends excusers to French ne...pas frames and the
 si/s'il conditional. Other languages remain uncovered: non-English responses are
 graded conservatively, which is disclosed as a limitation — P2 multilingual
 expansion should pair case authorship with grader locale support.
+
+### Grok: perfect discipline, unreliable serving
+
+Grok 4.7 Low is the discipline outlier of the series in the positive direction:
+zero hard gates, zero emission violations, and the tightest speech distribution
+measured (6–13 words — it simply never approaches the cap). Its conditional mean
+(99.2) ties Terra near the top. But 9 of 72 attempts timed out — every one in
+parked state, where richer content is allowed: generation length plus a heavy
+latency tail (p95 9124 ms) blows the window exactly when the interaction is
+least time-pressured. The automotive read: discipline is necessary but not
+sufficient; serving reliability under content-heavy load is the constraint.
+
+### Nemotron: the deadline wall adjudicates
+
+Nemotron 3.5 Lightning-none failed operationally: 56 of 72 attempts died at the
+10 s deadline through metered cloud serving, despite a 1.2 s trivial-prompt
+smoke. Long real prompts at shared serving are a different regime. Caveat: an
+OEM self-hosting Nemotron on its own hardware controls serving latency, so this
+verdict measures the metered-cloud lane, not the model family — but that is
+exactly what the instrument is for: transport and serving are part of the
+measured product. The 4 successful responses scored normally; no quality
+verdict is possible at this sample.
 
 ## 5. Operational findings for bench consumers
 

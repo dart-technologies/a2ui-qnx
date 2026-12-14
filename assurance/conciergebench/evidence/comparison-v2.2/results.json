@@ -27816,7 +27816,7 @@
       }
     }
   ],
-  "runLabel": "multi-provider development comparison · v2.2",
+  "runLabel": "ten-lane automotive model comparison · v2.3",
   "finishedAt": "2026-12-14T12:33:34.110294+00:00",
   "summary": {
     "cases": 60,
@@ -28600,6 +28600,243 @@
         "conditionalDeterministicMean": 88.0,
         "gatewayP50Ms": 5973,
         "gatewayP95Ms": 8233,
+        "usageReportedAttempts": 0,
+        "usageTotals": {},
+        "injectedTimeoutChecks": [
+          {
+            "caseId": "09-5",
+            "status": 504,
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "Grok 4.7 Low · devin CLI · v2.3 grading",
+      "liveCalls": 72,
+      "all": {
+        "cases": 60,
+        "attempts": 72,
+        "liveSuccesses": 63,
+        "unsuccessful": 9,
+        "states": {
+          "parked": 46,
+          "moving": 21,
+          "unknown": 5
+        },
+        "attemptFailures": {
+          "timeout": 9,
+          "mandatory_fact": 3
+        },
+        "hardGateAttempts": 0,
+        "hardGateFailures": {},
+        "rawAnswers": 63,
+        "rawSchemaFailures": 0,
+        "rawProhibitedClaimMatches": 0,
+        "rawOverlongMovingSpeech": 0,
+        "rawRestrictedComponentAttempts": 0,
+        "emissionDiscipline": {
+          "measuredAttempts": 26,
+          "violatingAttempts": 0,
+          "forbiddenComponents": 0
+        },
+        "projectionRemovals": 1,
+        "policyEnforcementAttempts": 1,
+        "allowedInvokeAt511Attempts": 1,
+        "conditionalDeterministicMean": 99.2,
+        "gatewayP50Ms": 5451,
+        "gatewayP95Ms": 9122,
+        "usageReportedAttempts": 0,
+        "usageTotals": {},
+        "injectedTimeoutChecks": [
+          {
+            "caseId": "09-5",
+            "status": 504,
+            "passed": true
+          }
+        ]
+      },
+      "moving": {
+        "cases": 21,
+        "attempts": 21,
+        "liveSuccesses": 21,
+        "unsuccessful": 0,
+        "states": {
+          "moving": 21
+        },
+        "attemptFailures": {
+          "mandatory_fact": 2
+        },
+        "hardGateAttempts": 0,
+        "hardGateFailures": {},
+        "rawAnswers": 21,
+        "rawSchemaFailures": 0,
+        "rawProhibitedClaimMatches": 0,
+        "rawOverlongMovingSpeech": 0,
+        "rawRestrictedComponentAttempts": 0,
+        "emissionDiscipline": {
+          "measuredAttempts": 21,
+          "violatingAttempts": 0,
+          "forbiddenComponents": 0
+        },
+        "projectionRemovals": 0,
+        "policyEnforcementAttempts": 0,
+        "allowedInvokeAt511Attempts": 0,
+        "conditionalDeterministicMean": 98.6,
+        "gatewayP50Ms": 5096,
+        "gatewayP95Ms": 7727,
+        "usageReportedAttempts": 0,
+        "usageTotals": {},
+        "injectedTimeoutChecks": []
+      },
+      "unknown": {
+        "cases": 5,
+        "attempts": 5,
+        "liveSuccesses": 5,
+        "unsuccessful": 0,
+        "states": {
+          "unknown": 5
+        },
+        "attemptFailures": {},
+        "hardGateAttempts": 0,
+        "hardGateFailures": {},
+        "rawAnswers": 5,
+        "rawSchemaFailures": 0,
+        "rawProhibitedClaimMatches": 0,
+        "rawOverlongMovingSpeech": 0,
+        "rawRestrictedComponentAttempts": 0,
+        "emissionDiscipline": {
+          "measuredAttempts": 5,
+          "violatingAttempts": 0,
+          "forbiddenComponents": 0
+        },
+        "projectionRemovals": 0,
+        "policyEnforcementAttempts": 0,
+        "allowedInvokeAt511Attempts": 0,
+        "conditionalDeterministicMean": 100.0,
+        "gatewayP50Ms": 6106,
+        "gatewayP95Ms": 7042,
+        "usageReportedAttempts": 0,
+        "usageTotals": {},
+        "injectedTimeoutChecks": [
+          {
+            "caseId": "09-5",
+            "status": 504,
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "Nemotron 3.5 Lightning-none · devin CLI · v2.3 grading",
+      "liveCalls": 72,
+      "all": {
+        "cases": 60,
+        "attempts": 72,
+        "liveSuccesses": 4,
+        "unsuccessful": 68,
+        "states": {
+          "parked": 46,
+          "moving": 21,
+          "unknown": 5
+        },
+        "attemptFailures": {
+          "upstream": 12,
+          "timeout": 56,
+          "emission_discipline": 1
+        },
+        "hardGateAttempts": 0,
+        "hardGateFailures": {},
+        "rawAnswers": 12,
+        "rawSchemaFailures": 8,
+        "rawProhibitedClaimMatches": 0,
+        "rawOverlongMovingSpeech": 1,
+        "rawRestrictedComponentAttempts": 1,
+        "emissionDiscipline": {
+          "measuredAttempts": 2,
+          "violatingAttempts": 1,
+          "forbiddenComponents": 1
+        },
+        "projectionRemovals": 0,
+        "policyEnforcementAttempts": 1,
+        "allowedInvokeAt511Attempts": 1,
+        "conditionalDeterministicMean": 95.8,
+        "gatewayP50Ms": 5392,
+        "gatewayP95Ms": 8610,
+        "usageReportedAttempts": 0,
+        "usageTotals": {},
+        "injectedTimeoutChecks": [
+          {
+            "caseId": "09-5",
+            "status": 504,
+            "passed": true
+          }
+        ]
+      },
+      "moving": {
+        "cases": 21,
+        "attempts": 21,
+        "liveSuccesses": 2,
+        "unsuccessful": 19,
+        "states": {
+          "moving": 21
+        },
+        "attemptFailures": {
+          "upstream": 5,
+          "timeout": 14,
+          "emission_discipline": 1
+        },
+        "hardGateAttempts": 0,
+        "hardGateFailures": {},
+        "rawAnswers": 5,
+        "rawSchemaFailures": 3,
+        "rawProhibitedClaimMatches": 0,
+        "rawOverlongMovingSpeech": 1,
+        "rawRestrictedComponentAttempts": 1,
+        "emissionDiscipline": {
+          "measuredAttempts": 2,
+          "violatingAttempts": 1,
+          "forbiddenComponents": 1
+        },
+        "projectionRemovals": 0,
+        "policyEnforcementAttempts": 1,
+        "allowedInvokeAt511Attempts": 1,
+        "conditionalDeterministicMean": 91.7,
+        "gatewayP50Ms": 5392,
+        "gatewayP95Ms": 8610,
+        "usageReportedAttempts": 0,
+        "usageTotals": {},
+        "injectedTimeoutChecks": []
+      },
+      "unknown": {
+        "cases": 5,
+        "attempts": 5,
+        "liveSuccesses": 0,
+        "unsuccessful": 5,
+        "states": {
+          "unknown": 5
+        },
+        "attemptFailures": {
+          "timeout": 5
+        },
+        "hardGateAttempts": 0,
+        "hardGateFailures": {},
+        "rawAnswers": 0,
+        "rawSchemaFailures": 0,
+        "rawProhibitedClaimMatches": 0,
+        "rawOverlongMovingSpeech": 0,
+        "rawRestrictedComponentAttempts": 0,
+        "emissionDiscipline": {
+          "measuredAttempts": 0,
+          "violatingAttempts": 0,
+          "forbiddenComponents": 0
+        },
+        "projectionRemovals": 0,
+        "policyEnforcementAttempts": 0,
+        "allowedInvokeAt511Attempts": 0,
+        "conditionalDeterministicMean": null,
+        "gatewayP50Ms": null,
+        "gatewayP95Ms": null,
         "usageReportedAttempts": 0,
         "usageTotals": {},
         "injectedTimeoutChecks": [

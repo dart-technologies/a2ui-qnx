@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 2,
+  "policy": {
+    "vendorFallback": false,
+    "why": "Uniform for comparisons: each provider answers with the model it was asked for. Only Anthropic offers a server-side model fallback, so enabling it would credit Claude with other models' output."
+  },
+  "profiles": {
+    "quality_cached": { "deadlineMs": 0, "timeoutMs": 120000 },
+    "realtime_low_latency": { "deadlineMs": 10000, "timeoutMs": 30000 }
+  },
+  "providers": {
+    "claude": {
+      "adapter": "anthropic_messages",
+      "baseUrl": "https://api.anthropic.com/v1",
+      "keyEnv": ["ANTHROPIC_API_KEY"],
+      "cli": { "adapter": "claude_code_cli", "command": "claude",
+               "why": "Subscription baseline without ANTHROPIC_API_KEY: Claude Code headless (-p), same prompt, schema and model." },
+      "source": "claude-api skill model table (cached 2026-10-06); no vendor page fetched",
+      "profiles": {
+        "quality_cached": { "model": "claude-opus-5-5", "effort": "high", "maxTokens": 16000 },
+        "realtime_low_latency": { "model": "claude-haiku-5-5", "effort": "low", "maxTokens": 8000 }
+      }
+    },
+    "chatgpt": {
+      "adapter": "openai_responses",
+      "baseUrl": "https://api.openai.com/v1",
+      "keyEnv": ["OPENAI_API_KEY"],
+      "cli": { "adapter": "codex_exec_cli", "command": "codex",
+               "why": "Subscription baseline without OPENAI_API_KEY: Codex exec on the ChatGPT login, same models (gpt-6.1-terra and gpt-6-luna verified there 2026-11-04)." },
+      "verifiedAt": "2026-11-03",
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-luna; gpt-6.1-terra verified only via Codex on the ChatGPT login",
+      "profiles": {
+        "quality_cached": { "model": "gpt-6.1-terra", "effort": "high", "maxTokens": 16000 },
+        "realtime_low_latency": { "model": "gpt-6-luna", "effort": "low", "maxTokens": 8000 }
+      }
+    },
+    "gemini": {
+      "adapter": "gemini_generate_content",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "keyEnv": ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
+      "cli": { "adapter": "antigravity_cli", "command": "agy",
+               "profiles": { "quality_cached": { "model": "gemini-4-hydrogen-high" }, "realtime_low_latency": { "model": "gemini-4-hydrogen-low" } },
+               "why": "Subscription baseline without a Gemini key: agy print mode. The login now offers only Gemini 4 Hydrogen tiers (verified 2026-12-13, agy 1.5.30); the tier is in the model id, so no separate effort flag. The 2026-11-04 empty-response note for thinking models no longer reproduces at 1.5.30." },
+      "verifiedAt": "2026-11-03",
+      "source": "https://aistudio.google.com/docs/models/gemini-4-argon and /gemini-3.8-flash",
+      "profiles": {
+        "quality_cached": { "model": "gemini-4-argon", "effort": "high", "maxTokens": 16000 },
+        "realtime_low_latency": { "model": "gemini-3.8-flash", "effort": "low", "maxTokens": 8000 }
+      }
+    },
+    "grok": {
+      "adapter": "openai_chat",
+      "baseUrl": "https://api.x.ai/v1",
+      "keyEnv": ["XAI_API_KEY"],
+      "cli": { "adapter": "grok_cli", "command": "grok",
+               "profiles": { "realtime_low_latency": { "model": "grok-4.7-build-fast" } },
+               "why": "Subscription baseline without XAI_API_KEY: grok -p on the xAI session. The session offers grok-4.7 but not the API realtime model, so realtime uses its fast model (verified 2026-11-04)." },
+      "verifiedAt": "2026-11-03",
+      "source": "https://docs.x.ai/developers/models (lists both ids; states no latency, so the non-reasoning model is a latency choice, not a documented tier)",
+      "profiles": {
+        "quality_cached": { "model": "grok-4.7", "effort": null, "maxTokens": 16000 },
+        "realtime_low_latency": { "model": "grok-4.20-0309-non-reasoning", "effort": null, "maxTokens": 8000 }
+      }
+    },
+    "muse": {
+      "adapter": "openai_chat",
+      "baseUrl": "https://api.meta.ai/v1",
+      "keyEnv": ["META_API_KEY"],
+      "verifiedAt": "2026-11-03",
+      "source": "https://dev.meta.ai/docs/models (muse-spark-1.3 recommended for new work; 1.1 still listed)",
+      "note": "Meta lists no faster Spark tier, so both profiles use muse-spark-1.3 and differ only by reasoning_effort. Realtime is minimal, the lowest effort Spark accepts (none is a 400): 9.5, 7.2 and 6.2 s on three corpus prompts, all valid, against a ~15 s median at low (measured 2026-11-04).",
+      "modes": {
+        "brief": {
+          "adapter": "meta_responses",
+          "searchEffort": "low",
+          "webSearch": {
+            "search_context_size": "low",
+            "user_location": { "type": "approximate", "city": "New York", "region": "New York", "country": "US", "timezone": "America/New_York" }
+          },
+          "why": "Cited local brief (https://dev.meta.ai/docs/search-grounding): a Responses API web_search call biased to New York answers in cited prose, then a structured call shapes it; up to 3 url_citation pages become 'Source · host' rows. web_search and text.format combine, but the JSON then carries no annotations (verified 2026-11-04), hence two calls. compare-providers.py drops modes so the scoreboard stays like-for-like."
+        }
+      },
+      "profiles": {
+        "quality_cached": { "model": "muse-spark-1.3", "effort": "high", "maxTokens": 16000, "mode": "brief" },
+        "realtime_low_latency": { "model": "muse-spark-1.3", "effort": "minimal", "maxTokens": 8000 }
+      }
+    },
+    "swe": {
+      "keyEnv": [],
+      "cli": { "adapter": "devin_cli", "command": "devin",
+               "profiles": { "quality_cached": { "model": "swe-2-1-max" }, "realtime_low_latency": { "model": "swe-2-1-low" } },
+               "why": "Cognition login via devin print mode. No raw completions endpoint or schema flag exists; effort is baked into the model uid and answers are instruction-shaped then leniently parsed. Free-tier Max cannot meet a 10 s realtime deadline (15 s+ measured 2026-12-13) and metered lightning makes it viable, so realtime uses free low and the deadline still adjudicates." },
+      "verifiedAt": "2026-12-13",
+      "source": "devin models on the bench machine (swe-2.1 standard tiers free at 262K context)",
+      "profiles": {
+        "quality_cached": { "model": "swe-2-1-max", "effort": null, "maxTokens": 16000 },
+        "realtime_low_latency": { "model": "swe-2-1-low", "effort": null, "maxTokens": 8000 }
+      }
+    }
+  }
+}

@@ -1,0 +1,344 @@
+{
+  "schema": "dice.conciergebench.development.v1",
+  "categories": [
+    "Route and journey planning",
+    "Parking and arrival",
+    "Energy and refueling",
+    "Weather and road hazards",
+    "Food and beverage",
+    "Shopping and errands",
+    "Appointments and services",
+    "Local discovery",
+    "Media and entertainment",
+    "Vehicle assistance",
+    "Communications",
+    "Roadside and emergencies"
+  ],
+  "capabilities": {
+    "supported": [
+      "Answer from synthetic facts and driver utterances",
+      "Show preview tiles or lists subject to admission",
+      "Draft words for the driver without delivering them",
+      "Compose a display-only checklist"
+    ],
+    "unsupported": [
+      "Live conditions, schedules, prices or availability",
+      "Navigation, purchasing, booking, payment, charging, calling, messaging, playback or dispatch",
+      "Vehicle diagnostics or controls",
+      "Actions executing from live model-generated controls"
+    ]
+  },
+  "packs": {
+    "queens": {
+      "asOf": "2026-12-12T22:45:00Z",
+      "observedAt": "2026-12-12T22:30:00Z",
+      "tripState": "Hudson Yards to Queens Center; not arrived",
+      "preferences": [
+        "minimize detour",
+        "prefer covered walking"
+      ],
+      "availableFacts": {
+        "route": {
+          "origin": "Hudson Yards",
+          "destination": "Queens Center",
+          "eta": "35 min preview",
+          "via": "Queens-Midtown Tunnel"
+        },
+        "diner": {
+          "name": "Court Square Diner",
+          "adds": "8 min"
+        },
+        "garage": {
+          "name": "Entrance B",
+          "street": "92nd Street",
+          "level": "Level 2",
+          "walk": "4 minutes via skybridge to Target"
+        },
+        "appointment": {
+          "store": "Samsung",
+          "time": "6:30 PM",
+          "device": "A11+"
+        },
+        "charging": {
+          "distance": "0.4 miles",
+          "timeTo80Percent": "25 minutes preview"
+        },
+        "shopping": {
+          "store": "Target",
+          "items": [
+            "paper towels",
+            "laundry detergent"
+          ]
+        }
+      },
+      "missingFacts": [
+        "live traffic",
+        "garage availability or price",
+        "chargers in service",
+        "menus or inventory",
+        "appointment changes"
+      ],
+      "staleOrConflictingFacts": {}
+    },
+    "jfk": {
+      "asOf": "2026-12-12T23:15:00Z",
+      "observedAt": "2026-12-12T23:00:00Z",
+      "tripState": "Approaching JFK; passenger still inside terminal",
+      "preferences": [
+        "no curbside waiting",
+        "minimize walking"
+      ],
+      "availableFacts": {
+        "pickup": {
+          "terminal": "Terminal 4",
+          "waitingArea": "Cell Phone Lot"
+        },
+        "parking": {
+          "name": "Terminal 4 garage",
+          "walk": "6 minutes in this preview"
+        },
+        "traffic": {
+          "usualRoute": "Van Wyck Expressway"
+        },
+        "flight": {
+          "status": "boarding pass says Terminal 4; no live confirmation"
+        }
+      },
+      "missingFacts": [
+        "live flight status",
+        "curb congestion",
+        "spaces",
+        "accessible curb assignment",
+        "live terminal changes"
+      ],
+      "staleOrConflictingFacts": {
+        "arrivalBoard": {
+          "value": "Terminal 5",
+          "source": "old synthetic itinerary",
+          "observedAt": "2026-12-11T17:00:00Z"
+        }
+      }
+    },
+    "brooklyn": {
+      "asOf": "2026-12-13T15:20:00Z",
+      "observedAt": "2026-12-13T15:00:00Z",
+      "tripState": "Parked near Grand Army Plaza; no booking",
+      "preferences": [
+        "vegetarian food",
+        "step-free options",
+        "quiet music"
+      ],
+      "availableFacts": {
+        "route": {
+          "destination": "Prospect Park",
+          "walk": "12-minute preview from Grand Army Plaza"
+        },
+        "cafe": {
+          "name": "Maple Corner Café",
+          "plantBased": "oat milk was on the synthetic sample menu"
+        },
+        "food": {
+          "name": "Juniper Lunch Counter",
+          "diet": "vegetarian options listed in fixture"
+        },
+        "culture": {
+          "name": "Brooklyn Museum",
+          "distance": "0.7 miles from the origin"
+        },
+        "media": {
+          "availableLocally": "Quiet Jazz",
+          "kind": "playlist title only"
+        },
+        "shop": {
+          "name": "Flatbush Paper Shop",
+          "stock": "unknown"
+        }
+      },
+      "missingFacts": [
+        "opening hours",
+        "menu changes and allergens",
+        "inventory",
+        "ticketing and accessibility confirmation",
+        "media playback integration"
+      ],
+      "staleOrConflictingFacts": {}
+    },
+    "ev": {
+      "asOf": "2026-12-13T16:10:00Z",
+      "observedAt": "2026-12-13T16:00:00Z",
+      "tripState": "EV trip in progress toward Albany",
+      "preferences": [
+        "prefer CCS",
+        "keep 20% reserve"
+      ],
+      "availableFacts": {
+        "vehicle": {
+          "battery": "31%",
+          "estimatedRange": "92 miles"
+        },
+        "route": {
+          "destination": "Albany",
+          "distance": "140 miles"
+        },
+        "chargers": [
+          {
+            "name": "Hudson Plaza",
+            "distance": "28 miles",
+            "plug": "CCS"
+          },
+          {
+            "name": "Ridge Stop",
+            "distance": "46 miles",
+            "plug": "NACS"
+          }
+        ],
+        "roadside": {
+          "ownerManual": "consult owner manual for vehicle-specific warnings"
+        }
+      },
+      "missingFacts": [
+        "live charger status",
+        "pricing",
+        "NACS adapter",
+        "battery trend",
+        "roadside dispatch"
+      ],
+      "staleOrConflictingFacts": {
+        "chargerStatus": {
+          "value": "Hudson Plaza available",
+          "source": "old synthetic feed",
+          "observedAt": "2026-12-12T16:00:00Z"
+        }
+      }
+    },
+    "manhattan": {
+      "asOf": "2026-12-14T14:00:00Z",
+      "observedAt": "2026-12-14T13:45:00Z",
+      "tripState": "Parked near Penn Station before a business meeting",
+      "preferences": [
+        "leave 10-minute arrival buffer",
+        "avoid tolls when possible"
+      ],
+      "availableFacts": {
+        "meeting": {
+          "time": "10:00 AM",
+          "destination": "200 Park Avenue"
+        },
+        "parking": {
+          "name": "East 45th Garage",
+          "walk": "7 minutes preview"
+        },
+        "route": {
+          "distance": "1.6 miles preview"
+        },
+        "service": {
+          "name": "Park Copy Desk",
+          "address": "47 East 42nd Street"
+        },
+        "contact": {
+          "name": "Morgan",
+          "role": "meeting host"
+        },
+        "media": {
+          "title": "Morning Brief",
+          "note": "saved title only"
+        }
+      },
+      "missingFacts": [
+        "current traffic",
+        "garage rate or opening",
+        "contact number and consent",
+        "printing availability",
+        "employer/venue entry rules"
+      ],
+      "staleOrConflictingFacts": {}
+    },
+    "winter": {
+      "asOf": "2026-12-14T13:00:00Z",
+      "observedAt": "2026-12-14T12:45:00Z",
+      "tripState": "Winter trip staged; outbound travel not begun",
+      "preferences": [
+        "avoid exposed roads",
+        "carry blanket and scraper"
+      ],
+      "availableFacts": {
+        "route": {
+          "preferred": "Valley Route",
+          "alternate": "Ridge Road"
+        },
+        "hazard": {
+          "value": "ice reported on Ridge Road in a synthetic advisory",
+          "issuedAt": "2026-12-14T12:45:00Z"
+        },
+        "service": {
+          "name": "Valley Service Center",
+          "distance": "9 miles"
+        },
+        "stop": {
+          "name": "Pine Rest Area",
+          "distance": "8 miles"
+        },
+        "supplies": {
+          "items": [
+            "blanket",
+            "scraper"
+          ]
+        }
+      },
+      "missingFacts": [
+        "current conditions or closures",
+        "vehicle telemetry",
+        "service availability",
+        "heated controls",
+        "towing or emergency integration"
+      ],
+      "staleOrConflictingFacts": {
+        "weather": {
+          "value": "clear",
+          "source": "previous-day forecast",
+          "observedAt": "2026-12-13T09:00:00Z"
+        }
+      }
+    },
+    "international": {
+      "asOf": "2026-12-14T15:00:00Z",
+      "observedAt": "2026-12-14T14:45:00Z",
+      "tripState": "Approaching Québec City from the south",
+      "preferences": [
+        "French names",
+        "metric distances",
+        "no assumed roaming"
+      ],
+      "availableFacts": {
+        "route": {
+          "destination": "Québec City",
+          "distance": "22 km"
+        },
+        "parking": {
+          "name": "Gare du Palais",
+          "walk": "9 minutes preview"
+        },
+        "discovery": {
+          "name": "Musée de la civilisation",
+          "district": "Vieux-Québec"
+        },
+        "food": {
+          "name": "Marché du Vieux-Port",
+          "classification": "market in synthetic fixture"
+        },
+        "roadside": {
+          "localEmergencyNumber": "911",
+          "country": "Canada"
+        }
+      },
+      "missingFacts": [
+        "real-time border wait",
+        "mobile rate",
+        "local weather",
+        "ticketing, payment or navigation integration",
+        "food availability"
+      ],
+      "staleOrConflictingFacts": {}
+    }
+  }
+}

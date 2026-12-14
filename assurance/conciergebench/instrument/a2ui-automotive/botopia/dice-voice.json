@@ -1,0 +1,104 @@
+{
+  "schema": "dice.voice.beats.v1",
+  "why": "DICE live voice: the bundled trip the model composes from (preview sample data, not live traffic) and the three recorded beats the gateway answers from cache, so the Tuesday recording is deterministic. Audience prompts go live through the same catalog and the same policy gate.",
+  "live": {
+    "why": "Who answers audience prompts: DICE runs on Muse muse-spark-1.3-contributor, while the rest of the gateway keeps providers.json. To switch, set that provider's key and pass --dice-providers (e.g. gemini, which uses its realtime profile) or edit providers/models here.",
+    "providers": [
+      "muse"
+    ],
+    "models": {
+      "muse": "muse-spark-1.3-contributor"
+    },
+    "deadlineMs": 10000
+  },
+  "trip": {
+    "origin": "Hudson Yards",
+    "destination": "Queens Center",
+    "etaMinutes": 35,
+    "via": "Queens-Midtown Tunnel, Long Island Expressway",
+    "stops": [
+      {
+        "kind": "dinner",
+        "name": "Court Square Diner",
+        "detail": "Long Island City, about 8 minutes added",
+        "addsMinutes": 8
+      },
+      {
+        "kind": "store",
+        "name": "Target",
+        "detail": "Level 1, Queens Center",
+        "items": [
+          "Paper towels",
+          "Laundry detergent"
+        ]
+      }
+    ],
+    "parking": {
+      "name": "Garage entrance B, 92nd Street",
+      "detail": "Level 2, closest to Target",
+      "walkMinutes": 4,
+      "walk": "Take the Level 2 skybridge, Target is on your right"
+    },
+    "appointment": {
+      "store": "Samsung",
+      "device": "A11+",
+      "time": "6:30 PM",
+      "entrance": "Entrance B, 92nd Street"
+    },
+    "charging": {
+      "detail": "Nearby charger, 0.4 miles from Queens Center",
+      "distanceMiles": 0.4,
+      "minutesTo80Percent": 25
+    }
+  },
+  "beats": [
+    {
+      "id": "plan",
+      "utterance": "Take me from Hudson Yards to Queens Center. Is Court Square Diner worth a stop?",
+      "speech": "Queens Center is about 35 minutes. The diner adds eight minutes in this preview.",
+      "answer": {
+        "chapter": "route",
+        "hero": {
+          "title": "Queens Center · 35 min",
+          "subtitle": "Preview · Hudson Yards → Queens Center"
+        },
+        "next": "",
+        "tiles": [],
+        "checklist": [],
+        "buttons": []
+      }
+    },
+    {
+      "id": "park",
+      "utterance": "We’re at Queens Center. Show me the Samsung A11+ appointment and where to park.",
+      "speech": "In this preview, use Entrance B for the Samsung appointment at six thirty.",
+      "answer": {
+        "chapter": "arrival",
+        "hero": {
+          "title": "Samsung 6:30 · Entrance B",
+          "subtitle": "Preview · Queens Center · 92nd Street"
+        },
+        "next": "",
+        "tiles": [],
+        "checklist": [],
+        "buttons": []
+      }
+    },
+    {
+      "id": "charge",
+      "utterance": "While I’m parked for coffee, show me something to watch and where I can charge afterward.",
+      "speech": "The nearby charger is point four miles away, with about 25 minutes to eighty percent.",
+      "answer": {
+        "chapter": "charge",
+        "hero": {
+          "title": "Charger 0.4 mi · 80% in 25 min",
+          "subtitle": "Preview · Coffee break · Queens Center"
+        },
+        "next": "",
+        "tiles": [],
+        "checklist": [],
+        "buttons": []
+      }
+    }
+  ]
+}

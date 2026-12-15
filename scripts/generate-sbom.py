@@ -22,13 +22,15 @@ def run(*command):
 
 
 def component(kind, name, version, license_id, bom_ref):
-    return {
+    entry = {
         "type": kind,
         "name": name,
         "version": version,
         "bom-ref": bom_ref,
-        "licenses": [{"license": {"id": license_id}}],
     }
+    if license_id is not None:
+        entry["licenses"] = [{"license": {"id": license_id}}]
+    return entry
 
 
 def vendored_components():
@@ -51,6 +53,29 @@ def vendored_components():
         "externalReferences": [{"type": "vcs", "url": url}],
     })
 
+    monocypher_pin = re.search(
+        r"^\| `third-party/monocypher/` \| \[Monocypher\]\(([^)]+)\) "
+        r"\| (CC0-1\.0 OR BSD-2-Clause) \(`LICENCE\.md` intact\) "
+        r"\| (\S+) \(tarball `[0-9a-f]{64}`; `monocypher\.c` `([0-9a-f]{64})`; "
+        r"`monocypher\.h` `([0-9a-f]{64})`\) \|$",
+        notices,
+        re.MULTILINE,
+    )
+    if not monocypher_pin:
+        raise ValueError("missing third-party/monocypher pin in THIRD-PARTY.md")
+    mc_url, mc_license, mc_version, mc_c_sha, mc_h_sha = monocypher_pin.groups()
+    for relative, expected in (("third-party/monocypher/monocypher.c", mc_c_sha),
+                               ("third-party/monocypher/monocypher.h", mc_h_sha)):
+        if hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"{relative} does not match its SHA-256 pin")
+    monocypher = component("library", "monocypher", mc_version, None, "monocypher")
+    monocypher["licenses"] = [{"expression": mc_license}]
+    monocypher.update({
+        "description": "BLAKE2b-256 keyed admission MAC (hash-pinned per THIRD-PARTY.md)",
+        "hashes": [{"alg": "SHA-256", "content": mc_c_sha}],
+        "externalReferences": [{"type": "vcs", "url": mc_url}],
+    })
+
     upstream = (ROOT / "UPSTREAM.md").read_text(encoding="utf-8")
     source = re.search(r"^- Upstream: (https://\S+)", upstream, re.MULTILINE)
     commit = re.search(r"^- Pinned commit: `([0-9a-f]{40})`", upstream, re.MULTILINE)
@@ -58,7 +83,7 @@ def vendored_components():
         raise ValueError("missing vendored vector pin in UPSTREAM.md")
     vectors = component("data", "aaos-car-libs vectors", commit[1], "Apache-2.0", "vendored-vectors")
     vectors["externalReferences"] = [{"type": "vcs", "url": f"{source[1]}/tree/{commit[1]}"}]
-    return [library, vectors]
+    return [library, monocypher, vectors]
 
 
 def toolchain_properties(build_dir):

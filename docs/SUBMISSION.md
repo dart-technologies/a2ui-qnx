@@ -8,37 +8,56 @@ driving — and the why-QNX sentence is the jitter probe, not hand-waving).
 
 ## Title
 
-a2ui-qnx: the AI concierge your safety OS approves
+Dart Automotive A2UI Policy Runtime
 
 ## Tagline
 
-An in-vehicle AI concierge for the Queens Center run — every surface and
-action decided by a fail-closed policy service on QNX 8.0.
+AI proposes. The vehicle decides.
 
 ## Description (paste-ready draft)
 
-An agent proposes an interface. The car reports its state. a2ui-qnx returns
-only what the state allows — over native QNX IPC, enforced below the
-hypervisor trust boundary where a compromised Android guest cannot bypass it.
+### Inspiration
 
-The product is a complete concierge trip: parked at Hudson Yards, the driver
-searches Queens Center, previews the pickup route, and confirms an
-order-ahead; rolling, discovery and purchase refuse without a dialog while
-the route stays glanceable; an untrusted vehicle reading fails closed to the
-same restricted projection. Every place on screen is real (Queens Center and
-Queens Place, Elmhurst — no merchant brands); the route and order stay marked
-DEMO.
+As automakers transition from software-defined vehicles (SDVs) to AI-defined
+vehicles (AIDVs), generative interfaces can replace rigid, predefined screens
+with experiences composed around driver intent. But probabilistic AI should
+not determine its own operating boundaries.
 
-Under the hood is a port of Dart's working AAOS A2UI policy layer to
-portable C++17 with zero QNX headers in `core/`, fronted by two thin
-QNX-native seams: a channel server (`name_attach` + `MsgReceive`/`MsgReply`)
-and a resource-manager frontend (`/dev/a2ui`). The same 255 test cases replay the
-same vendored vectors on the Linux host and on QEMU, and a boot-time jitter
-probe floods the engine with ~19k mixed transactions while a SCHED_FIFO
-watchdog holds 100Hz with 0 missed 5ms deadlines on QEMU TCG.
+### What it does
 
-Upstream: `github.com/dart-technologies/aaos-car-libs` (referenced by URL and
-commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
+Dart Automotive A2UI Policy Runtime separates AI-generated interfaces from
+deterministic policy enforcement on QNX 8.0.
+
+AI proposes. The vehicle decides.
+
+Our generative concierge demonstrates a journey from Hudson Yards to Queens
+Center. While parked, the driver can explore destinations, entertainment and
+ordering. While driving, restricted components disappear and prohibited
+actions are refused. Missing or untrusted vehicle-state readings trigger
+restrictive defaults.
+
+### How we built it
+
+We ported Dart's Android Automotive A2UI policy engine to portable C++17 and
+implemented a native QNX service with synchronous message passing and a
+resource-manager interface. Both interfaces execute the same policy engine.
+
+### Accomplishments
+
+- 255 registered C++ test cases passing across 29 host CTest suites.
+- Native QNX execution and equivalent policy verdicts across both IPC interfaces.
+- A 100 Hz watchdog recorded zero missed 5 ms deadlines while the policy
+  engine processed 19,032 transactions in a QEMU stress test.
+- An Apache-2.0 reference implementation and reproducible codelab.
+
+### What's next
+
+Extend this reusable policy infrastructure across automotive platforms,
+integrate trusted vehicle signals, and continuously evaluate AI models
+against consistent automotive requirements.
+
+Our goal is to help OEMs reduce duplicated engineering and validation effort
+while retaining control over increasingly intelligent cockpit experiences.
 
 ## Build & run instructions (paste-ready)
 
@@ -86,10 +105,10 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
 
 - [ ] Flip this repo to public (Settings → Change visibility) and confirm the
   Apache-2.0 license shows in About.
-- [ ] Upload the final sizzle cut (`demo/a2ui-qnx-sizzle-v10.mp4`, 98.0 s,
-  final consistent voice, captions in `demo/captions.srt`) to YouTube as
+- [ ] Upload the final sizzle cut (`demo/a2ui-qnx-sizzle-v11.mp4`, ~86 s,
+  one continuous voice, captions in `demo/captions.srt`) to YouTube as
   public; paste the link (video must stay up through judging, end of Jan
-  2027). The v10 renderer and its lineage live on the sprint/oem-showcase
+  2027). The v11 renderer and its lineage live on the sprint/oem-showcase
   branch; v4 (163.4 s) remains the in-repo fallback (`render-sizzle-v4.py`).
 - [ ] Submit the Devpost form with the text above + category + links.
 - [ ] Keep the repo + video available, free of charge, until judging ends.

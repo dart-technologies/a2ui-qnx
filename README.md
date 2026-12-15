@@ -6,6 +6,14 @@ native synchronous IPC, and returns the allowed surface projection with action
 decisions. Built for the [QNX Global Hackathon](https://qnx.devpost.com)
 (Automotive & Mobility).
 
+## Demo video
+
+[![Dart Automotive A2UI Policy Runtime — QNX Global Hackathon demo](https://img.youtube.com/vi/pUEYxtromyw/hqdefault.jpg)](https://youtu.be/pUEYxtromyw)
+
+Two minutes: parked vs. driving on the AAOS emulator, the same order refused
+on both native QNX interfaces, and the real-time scheduling evidence.
+Watch with captions: https://youtu.be/pUEYxtromyw
+
 ## Upstream
 
 This is a new repository, not a fork. The upstream project is
@@ -32,8 +40,8 @@ codelab/   tutorial: the port, step by step
 Submission-ready: `core/` ports the policy/protocol/model engine (portable
 C++17, zero QNX headers, enforced by test); `qnx/` serves it over channel IPC
 and `/dev/a2ui` with byte-identical verdicts; 255 test cases (C++ `TEST()` macros
-in `tests/`) green on Linux and QEMU; 163-second demo video
-(`demo/render-video.py`); final codelab (`codelab/`) and
+in `tests/`) green on Linux and QEMU; demo video on YouTube
+(https://youtu.be/pUEYxtromyw); final codelab (`codelab/`) and
 submission package (`docs/SUBMISSION.md`, `docs/CATEGORY-STRATEGY.md`).
 Operators start at the living runbooks: `docs/PILOT-RUNBOOK.md`
 (acceptance, operator profiles), `docs/BENCH-RUNBOOK.md` (build, boot,

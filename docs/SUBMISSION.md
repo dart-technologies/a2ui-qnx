@@ -105,10 +105,10 @@ while retaining control over increasingly intelligent cockpit experiences.
 
 - [ ] Flip this repo to public (Settings → Change visibility) and confirm the
   Apache-2.0 license shows in About.
-- [ ] Upload the final sizzle cut (`demo/a2ui-qnx-sizzle-v11.mp4`, ~86 s,
-  one continuous voice, captions in `demo/captions.srt`) to YouTube as
-  public; paste the link (video must stay up through judging, end of Jan
-  2027). The v11 renderer and its lineage live on the sprint/oem-showcase
-  branch; v4 (163.4 s) remains the in-repo fallback (`render-sizzle-v4.py`).
+- [x] Final cut uploaded to YouTube as public:
+  https://youtu.be/pUEYxtromyw (v17, 2:04, captions-v16.srt attached).
+  Video must stay up through judging (end of Jan 2027). The renderer
+  lineage lives on the sprint/oem-showcase branch; v4 (163.4 s) remains
+  the in-repo fallback (`render-sizzle-v4.py`).
 - [ ] Submit the Devpost form with the text above + category + links.
 - [ ] Keep the repo + video available, free of charge, until judging ends.

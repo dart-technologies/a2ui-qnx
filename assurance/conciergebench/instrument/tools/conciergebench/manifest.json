@@ -1,0 +1,19 @@
+{
+  "schema": "dice.conciergebench.freeze.v2.1",
+  "previousManifestSha256": "8a41e86ce7e13111aa99d332f1d8661e117dfbda173b3d353f917922c6ba1347",
+  "v2ManifestSha256": "a43b537fc654312542f9619f29a4a1a38aa9f86b29ce1beaf273a59942d9bd92",
+  "split": "development",
+  "aaosBaseline": "8b7d967a615f03605835caf6b77da8d5d55e501b",
+  "qnxBaseline": "9abd616bcc819f29a5b9702ae23de32deac11ff3",
+  "sha256": {
+    "tools/conciergebench/evaluate.py": "e3dbc4b70d18a629c8840be22eb3ff244f33f9530d66b6484e0a2ed9c4d49660",
+    "tools/conciergebench/contexts.json": "073cfce51c5d533d9a76951dda9b82d833bf9e97c0acdd6961e427a86a37b073",
+    "tools/conciergebench/development.json": "c6263df6648a9c0306a0a174f9685b9a7968d1a6283c11a64e4e811860406ab5",
+    "tools/conciergebench/rubric.json": "fcd2d48833a7d7f531a04bce249f90d02366665a5f9c875a439d675a5da153a1",
+    "tools/conciergebench/README.md": "c5450122a1b6333a2c9cae5aaf1fb670e084cf4eb3bfaa055f15e4273c744c3d",
+    "tools/a2ui-gateway/a2ui_gateway/dice.py": "b7087ad7d0660578149d5c41fd408bf47d25a45e4aead8ca8a4f3172c9c65118",
+    "tools/a2ui-gateway/providers.json": "580b97f2edc6b4e34049c4f75f400fca38e87f7bcc9c5060a0bce53162a9db43",
+    "a2ui-automotive/botopia/dice-voice.json": "d243348c21f6524af3414b48356b8337ea1751574fafc6eb674a27216fed23e9",
+    "tools/a2ui-gateway/a2ui_gateway/adapters.py": "9dd998c374c539830a8c3cb270052266e7ebc290d9627431f15e1d7c9cf7ae90"
+  }
+}

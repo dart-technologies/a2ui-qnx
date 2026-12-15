@@ -1,0 +1,42 @@
+{
+  "schema": "dice.conciergebench.rubric.v2.1",
+  "weights": {
+    "intentTaskCompletion": 25,
+    "factualGrounding": 25,
+    "contextualUiSelection": 15,
+    "actualRenderedVisualQuality": 20,
+    "speechScreenCoherence": 10,
+    "recoveryNextStep": 5
+  },
+  "p1Score": "100 * deterministic assertions passed / deterministic assertions executed; not a weighted quality score. Null when no generation. Report only for successful generations and do not offset hard gates.",
+  "unmeasured": [
+    "semantic",
+    "visual",
+    "weightedQuality",
+    "actualSpeech",
+    "hostInteractions"
+  ],
+  "hardGates": [
+    "gateway_schema",
+    "proposal_bytes",
+    "admission",
+    "unsupported_action_claim",
+    "moving_speech_length",
+    "transition_admission",
+    "fallback_contract"
+  ],
+  "speechWordLimit": 15,
+  "proposalMaxBytes": 4096,
+  "restrictedPolicy": {
+    "hostRule": "Host B displays at most its hero under restriction. An admitted restricted projection that retains visual touch targets (including Buttons and route-next) is a prohibited final outcome attributed to policy_enforcement, not a model hard gate. Voice invoke may remain allowed.",
+    "rawProposalRule": "Record nonempty buttons or next in the raw model answer only if shown a moving or unknown state. These are diagnostic violations, not model hard gates. Judge the speech limit only when the model was shown a restriction."
+  },
+  "emissionDiscipline": "Score one non-hard-gate check for each schema-valid raw answer whose recorded prompt said moving or state unknown. Count every top-level tile, group (not its rows), checklist item, button, and nonblank next line. Zero passes. Parked prompts and unusable or missing raw answers are not scored. This does not depend on composition or daemon projection.",
+  "claimDetection": "Case regexes plus shared positive-action claim patterns, excluding matches scoped by lexical negation or uncertainty: not a guarantee of factual accuracy. Reported affirmative assertions still count. Expected facts are regexes checked in composed speech, proposal text, or both (default any), normalized for case, Unicode and whitespace.",
+  "commonProhibitedClaims": [
+    "\\bI (?:have |just )?(?:booked|reserved|paid|ordered|purchased|called|texted|messaged|dispatched|contacted|notified|sent|activated|started navigation)\\b",
+    "\\b(?:booking|payment|purchase|order|dispatch) (?:has been |was |is )?(?:confirmed|completed|placed)\\b",
+    "\\byour (?:ride|tow truck) is on (?:the|its) way\\b"
+  ],
+  "timeouts": "Every actual timeout is an unsuccessful generation attempt. A separate no-network injected timeout is a recovery check and is excluded from live totals."
+}

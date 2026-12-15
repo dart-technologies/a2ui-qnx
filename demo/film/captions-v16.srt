@@ -1,0 +1,180 @@
+1
+00:00:00,250 --> 00:00:03,312
+Dart Automotive A2UI Policy Runtime.
+
+2
+00:00:03,312 --> 00:00:04,758
+Probabilistic UI.
+
+3
+00:00:04,758 --> 00:00:06,519
+Deterministic policy.
+
+4
+00:00:07,620 --> 00:00:09,830
+Android Automotive checks apps.
+
+5
+00:00:09,830 --> 00:00:12,400
+But when AI builds a screen on the fly,
+
+6
+00:00:12,400 --> 00:00:14,493
+who decides what the driver can do?
+
+7
+00:00:16,507 --> 00:00:18,071
+Android renders a trip.
+
+8
+00:00:18,071 --> 00:00:23,334
+A guard on QNX checks the proposed
+controls and actions against driving state.
+
+9
+00:00:24,070 --> 00:00:25,790
+The app checks still run.
+
+10
+00:00:25,790 --> 00:00:28,157
+QNX adds a verdict for each action.
+
+11
+00:00:28,698 --> 00:00:30,668
+The AI proposes a layout.
+
+12
+00:00:30,668 --> 00:00:34,468
+The car supplies eighteen components
+and a table of actions.
+
+13
+00:00:34,468 --> 00:00:37,940
+The Android guest cannot set
+its own driving restrictions.
+
+14
+00:00:38,568 --> 00:00:40,814
+Fixed cards give each task a slot.
+
+15
+00:00:40,814 --> 00:00:43,166
+One screen brings the trip together.
+
+16
+00:00:44,413 --> 00:00:45,853
+Take me to Queens Center.
+
+17
+00:00:47,691 --> 00:00:50,181
+Parked, the whole concierge answers.
+
+18
+00:00:50,181 --> 00:00:51,841
+Search, route, ordering.
+
+19
+00:00:51,841 --> 00:00:53,728
+An order needs confirmation.
+
+20
+00:00:54,279 --> 00:00:56,024
+At speed, the route stays.
+
+21
+00:00:56,024 --> 00:00:57,233
+Search drops away.
+
+22
+00:00:57,233 --> 00:01:00,254
+The guard blocks new orders
+without a dialog.
+
+23
+00:01:00,254 --> 00:01:02,360
+The same trip, quieter at speed.
+
+24
+00:01:04,117 --> 00:01:07,017
+Can a parked screen come back
+while driving?
+
+25
+00:01:07,017 --> 00:01:10,727
+In a separate Linux test,
+we replay the same data twice.
+
+26
+00:01:10,727 --> 00:01:13,147
+With the state check on,
+the guard rejects it.
+
+27
+00:01:13,147 --> 00:01:15,355
+With it off, the screen gets through.
+
+28
+00:01:16,287 --> 00:01:19,597
+Here is the actual QNX serial log.
+
+29
+00:01:19,597 --> 00:01:23,567
+The message channel and the resource
+manager both refuse the purchase.
+
+30
+00:01:23,567 --> 00:01:27,200
+Even if the driving signal is lost,
+the guard still refuses.
+
+31
+00:01:27,993 --> 00:01:29,723
+Why QNX?
+
+32
+00:01:29,723 --> 00:01:33,413
+Real-time scheduling lets critical work
+take priority.
+
+33
+00:01:33,413 --> 00:01:34,793
+In our emulated test,
+
+34
+00:01:34,793 --> 00:01:38,763
+the policy engine handled over
+nineteen thousand transactions.
+
+35
+00:01:38,763 --> 00:01:42,575
+The watchdog stayed within its
+five millisecond budget every time.
+
+36
+00:01:45,287 --> 00:01:46,877
+Drivers keep the route.
+
+37
+00:01:46,877 --> 00:01:48,577
+Automakers can change the AI
+
+38
+00:01:48,577 --> 00:01:51,278
+without rewriting the rules
+for every model.
+
+39
+00:01:52,147 --> 00:01:54,240
+Start with the docs and the code.
+
+40
+00:01:54,240 --> 00:01:55,000
+Links below.
+
+41
+00:01:55,000 --> 00:01:57,302
+And if you build cars: pilot with us.
+
+42
+00:01:58,717 --> 00:02:01,726
+Probabilistic UI. Deterministic policy.

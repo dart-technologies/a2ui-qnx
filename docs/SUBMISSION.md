@@ -32,7 +32,7 @@ DEMO.
 Under the hood is a port of Dart's working AAOS A2UI policy layer to
 portable C++17 with zero QNX headers in `core/`, fronted by two thin
 QNX-native seams: a channel server (`name_attach` + `MsgReceive`/`MsgReply`)
-and a resource-manager frontend (`/dev/a2ui`). The same 254 tests replay the
+and a resource-manager frontend (`/dev/a2ui`). The same 255 test cases replay the
 same vendored vectors on the Linux host and on QEMU, and a boot-time jitter
 probe floods the engine with ~19k mixed transactions while a SCHED_FIFO
 watchdog holds 100Hz with 0 missed 5ms deadlines on QEMU TCG.

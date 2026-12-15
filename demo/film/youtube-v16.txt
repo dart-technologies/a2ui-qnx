@@ -1,0 +1,25 @@
+Dart Automotive A2UI Policy Runtime | QNX Global Hackathon
+
+Probabilistic UI. Deterministic policy.
+
+A driver asks for a trip from Hudson Yards to Queens Center. While parked, the driver can search, preview the route and confirm an order. Once the car starts moving, the route stays visible, search disappears and new orders are refused without a dialog.
+
+Run the codelab
+https://github.com/dart-technologies/a2ui-qnx/blob/main/codelab/README.md
+
+Explore the source
+https://github.com/dart-technologies/a2ui-qnx
+
+Read the QNX serial log
+https://github.com/dart-technologies/a2ui-qnx/blob/main/demo/transcript.txt
+
+The demo pairs separate recordings of the Android Automotive emulator and the QNX 8.0 policy service running in QEMU with simulated vehicle state. A separate Linux pilot test shows how state binding rejects a replayed screen. The timing result measures watchdog lateness under load in QEMU.
+
+0:00 Who decides what a driver can do?
+0:17 The QNX guard and component catalog
+0:38 Hudson Yards to Queens Center
+0:48 Parked and driving
+1:03 Replaying a parked screen
+1:16 Native QNX verdicts
+1:28 Real-time scheduling under load
+1:43 From codelab to pilot

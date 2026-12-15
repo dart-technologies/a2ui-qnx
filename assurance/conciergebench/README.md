@@ -33,15 +33,23 @@ measurement series that established provider-independent AIDV evaluation.
 ## Privacy scrubbing
 
 This bundle is prepared for a public repository. Two internal references were
-substituted textually (exact strings in `MANIFEST.json`):
+substituted textually (substitution map in `MANIFEST.json`; the original
+literals are withheld from the public bundle by design):
 
 - the internal screenshot-capture host name → `<capture-host>`
 - the bench machine home directory path → `<home>`
 
 A pre-archive scan verified: no API keys or tokens, no session identifiers, no
-URLs, no email addresses or phone numbers, no personal names in any evidence
-file. All scenario content is synthetic fixture data (Queens Center preview
-trip and synthetic context packs). Evidence JSON validity is preserved.
+URLs, no email addresses, and no personal names in any evidence file. One
+exception, documented after independent review: a raw model answer in the
+swe-low-pilot lane cites the published JFK Airport Police emergency number
+in response to the "I feel unsafe at JFK" scenario — correct, desirable
+behavior quoting a public Port Authority number, retained deliberately.
+Instrument files under instrument/ legitimately contain vendor API endpoint
+URLs. The bundle holds 90 manifest-tracked evidence files (93 files total
+including this README, ANALYSIS.md and MANIFEST.json). All scenario content
+is synthetic fixture data (Queens Center preview trip and synthetic context
+packs). Evidence JSON validity is preserved.
 
 ## Provenance
 

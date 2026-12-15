@@ -1,7 +1,7 @@
 {
   "scrubbing": {
-    "dart-aaos-m2": "<capture-host>",
-    "/Users/dartbot": "<home>"
+    "internal-capture-hostname": "<capture-host>",
+    "bench-machine-home-path": "<home>"
   },
   "source": "aaos-car-libs branch devin/bench-multiprovider, build/conciergebench (gitignored output)",
   "files": {

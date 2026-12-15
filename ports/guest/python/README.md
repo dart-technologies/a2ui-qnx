@@ -2,9 +2,10 @@
 
 `a2ui_client.py` is the second-language implementation of
 `docs/WIRE-SCHEMA.md` v1.0: framed drive client + signal poster over UDS,
-pure stdlib. AAOS (Kotlin) and AGL (Qt/C++) SDKs mirror this shape;
-`test_interop.py` proves the contract from another language against a live
-`a2uid-linux` (runs under ctest as `guest_python_interop`).
+pure stdlib. The AGL Qt client (`ports/guest/qt`) mirrors this shape;
+AAOS is covered by the Java `a2ui-guest-client` (no Kotlin client ships
+here). `test_interop.py` proves the contract from another language
+against a live `a2uid-linux` (runs under ctest as `guest_python_interop`).
 
 ```python
 from a2ui_client import DriveClient, post_signal

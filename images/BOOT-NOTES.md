@@ -63,3 +63,36 @@ Verified 2026-11-25 on the sprint build host unless marked OPEN.
 Week 0 exit: DONE (shell prompt + transcript). Week 1: `core/` C++ port with
 host-side `ctest`, then cross-compile the first QNX binary with
 `qcc -Vgcc_ntox86_64` and run it in this image.
+
+## Platform findings (observed on the minimal image)
+
+## `rename()` does not advance on `/dev/shmem`
+
+Verdict-log rotation was first implemented as a rename chain
+(`path` → `path.1` → `path.2`). On Linux and macOS hosts the chain
+works; on the QEMU guest the rotated generations never appear and the
+live file keeps growing (observed via `test_verdict_log` under
+`scripts/qnx-itest.py`: rotation assertions failed while the same
+binary passed on host).
+
+`open` / `read` / `write` / `unlink` / `ftruncate` on the same
+filesystem all work (the live log and the `keep=1` truncate path prove
+it). Rotation therefore shifts backups by copy and truncates the live
+file in place, which also keeps the live inode stable across rotations.
+See `ports/verdict_log.cc` (`copyBackup`, `rotateLocked`) and the
+rotation contract in `ports/verdict_log.h`. Do not convert the shift
+back to `rename()` without re-running the verdict suite on the guest.
+
+## `mkdtemp` fails `ENOSYS` on the minimal guest
+
+`test_verdict_log`'s `mkdtempProbeForBootNotes` prints
+`mkdtemp errno=89` on the QEMU guest (read from the itest serial log,
+2026-12-09) and stays silent on host/macOS/Linux. QNX errno 89 is
+`ENOSYS`, confirmed in `qnx800/target/qnx/usr/include/errno.h`.
+
+Conclusion, as expected: `/tmp` on this image is the shmem filesystem,
+which creates files and does not create directories. The rotation tests
+therefore use pid-unique flat files instead of `mkdtemp` dirs. No temp
+redesign on Linux: the `mkdtemp` callers (`ports/linux/signal_post.cc`,
+the Python SDK) never run in the minimal guest — the UDS suites that
+would exercise them stay off-image for lack of `io-sock`.

@@ -61,9 +61,18 @@ trip naive markers):
 python3 scripts/qnx-itest.py [path/to/x86_64-qemu.ifs]   # QNX-ITEST PASS
 ```
 
-Covers the pure ports suites (signal_parse, framing, can_map, someip_map,
-projection_registry, random_salt, verdict_log). The two UDS loopback suites are NOT
-staged: AF_UNIX needs io-sock + npm modules the minimal image omits
+Covers all 25 staged suites — the 13 seams/adapters
+(`test_signal_parse`, `test_framing`, `test_can_map`, `test_someip_map`,
+`test_projection_registry`, `test_random_salt`, `test_verdict_log`,
+`test_signal_registry`, `test_surface`, `test_bounded_json`,
+`test_serve_guards`, `test_action_overlay`, `test_rule_examples`) plus
+the 12 policy-port suites (`test_action_class`, `test_action_policy`,
+`test_component_type`, `test_endpoint`, `test_handoff`,
+`test_message_processor`, `test_pruner`, `test_restriction_policy`,
+`test_value_limits`, `test_visible_tree`, `test_conformance_vectors`,
+`test_corpus_vectors`; the vector suites take their staged JSON paths
+as argv). Only `test_uds_drive` and `test_signal_intake` stay off-image:
+AF_UNIX needs io-sock + npm modules the minimal image omits
 (`socket()` fails EAFNOSUPPORT without them). They cross-compile for API
 proof and run on Linux/macOS hosts; on QNX the channel/resmgr fault
 probes (14/14 in every boot, incl. 2 admit refusals) cover the same seams.

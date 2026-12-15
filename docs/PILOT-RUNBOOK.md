@@ -29,10 +29,13 @@ pack: prerequisites, integration steps, acceptance tests, and support.
    suites over the serial shell — expect 13/13 PASS, the same verdicts as
    the host. Any divergence is a P0 portability bug — report it, do not
    wave it through.
-4. **Wire the guest (phase 1).** Implement the thin AAOS client per
-   `docs/VIRTIO-DESIGN.md` (framing + timeouts only; no policy), expose the
-   `a2ui` virtio-serial port, and replay the four beats from the guest.
-   Byte-identity with the channel/resmgr verdicts is the acceptance gate.
+4. **Wire the guest (phase 1).** Use a shipped thin client — the Java
+   `a2ui-guest-client` in aaos-car-libs (AAOS), `ports/guest/python`, or
+   `ports/guest/qt` (AGL) — over UDS or the loopback TCP seam, and replay
+   the four beats from the guest. Framing + timeouts only, no policy;
+   byte-identity with the channel/resmgr verdicts is the acceptance gate.
+   The `a2ui` virtio-serial port per `docs/VIRTIO-DESIGN.md` stays future
+   work (no guest driver in SDP 8.0 on this host).
 5. **Wire the vehicle (phase 2).** Replace the synthesized snapshot with the
    live feed (restriction mask + trust bit per display at minimum; string /
    item / depth budgets when available). Absent budgets behave as 0, which
@@ -41,9 +44,20 @@ pack: prerequisites, integration steps, acceptance tests, and support.
    restriction reader; verify the handoff property (re-project + re-decide,
    never forward) on a driver/passenger pair.
 
+### Operator profiles (flags only — no code default changes)
+
+- **Demo tape.** Image line stays
+  `a2uid --verdict-log /tmp/a2ui-verdicts.jsonl --salt @DEMO_SALT@`.
+  Binding off. Transcript byte-identical to `demo/transcript.txt`
+  (ignoring `tMonoNs`).
+- **Pilot.** `--admit-bind-state` on, verdict log at the default
+  8 MiB × 3, `--actions` only when the file passes
+  `schemas/action-classes-v1.json`.
+
 ## 3. Acceptance tests (all must pass for go)
 
-- [ ] 143/143 on host AND on target, same sources.
+- [ ] 255 TEST() green on host (29 ctest suites, 30 with Qt) AND 25/25
+  itest on target, same sources — plus 31/31 on the mutation gate.
 - [ ] Byte-identical verdicts across channel, resmgr, and virtio seams on
   the four demo beats.
 - [ ] Fault injection: malformed frames, oversize messages, unknown
@@ -51,6 +65,11 @@ pack: prerequisites, integration steps, acceptance tests, and support.
   closed with the service surviving (no crash, no hang, next request served).
 - [ ] 24 h soak on target with verdict logging enabled; zero unexplained
   verdict changes for identical inputs.
+- [ ] Log stays within `--verdict-log-max-mb` × `--verdict-log-keep`
+  (rotation shifts, oldest falls off, no line dropped).
+- [ ] A bad `--actions` file exits non-zero before serving anything.
+- [ ] With `--admit-bind-state`: a newer issue and an uncovered state
+  each admit `superseded-state`; the same state still admits `allow`.
 - [ ] End-to-end drive on live signals (phase 2), recorded.
 
 ## 4. Verdict log (evidence format)

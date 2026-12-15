@@ -7,17 +7,17 @@ option vs Google built-in" pitch.
 
 ## Finding: the engine is already portable; the seams are not
 
-Coupling map (measured 2026-11-27):
+Coupling map (measured 2026-12-09, `wc -l`):
 
 | Component | Lines | OS needs | Portable? |
 |---|---|---|---|
-| core/ (engine) | ~all | C++17 STL, mutex, steady_clock | yes, as-is |
-| ports/verdict_log | 141 | POSIX file append | yes (Linux/RTOS) |
-| qnx/channel_server | 91 | MsgReceive/MsgReply | no (QNX-only) |
-| qnx/resmgr_frontend | 327 | resmgr API | no (QNX-only) |
-| qnx/drive, probes | 764 | name_open, priorities, ClockCycles | no (tooling) |
-| guest client SDK | 0 | — | greenfield (VIRTIO-DESIGN only) |
-| signal producers | 0 | — | greenfield (registry exists) |
+| core/ (engine) | ~4000 | C++17 STL, mutex, steady_clock | yes, as-is |
+| ports/verdict_log | 273 | POSIX file append | yes (Linux/RTOS) |
+| qnx/channel_server | 92 | MsgReceive/MsgReply | no (QNX-only) |
+| qnx/resmgr_frontend | 293 | resmgr API | no (QNX-only) |
+| qnx/drive, probes | 773 | name_open, priorities, ClockCycles | no (tooling) |
+| guest client SDKs | ~650 | sockets, JSON | yes (Python + Qt here; Java in aaos-car-libs) |
+| signal producers | ~1200 | SocketCAN / vsomeip3 | Linux scaffolds (rule tables + bridges) |
 
 `driveTransaction(requestText, ctx)` (core/endpoint.h) is string-in /
 string-out: every seam is already thin framing around it. Third-party is one
@@ -39,10 +39,11 @@ for AUTOSAR-style targets, out of scope here.
   SOME-IP/vSOMEIP, CAN (SocketCAN vs io-can), ADDW. Never from the guest —
   on every platform the vehicle feed must terminate in the safety domain,
   or the trust story collapses.
-- S4 guest transport + client SDK (DESIGNED, UNBUILT): virtio-serial per
-  VIRTIO-DESIGN is already hypervisor-standard (QNX Hypervisor, KVM, Xen;
-  AAOS or AGL guests). Client SDKs are thin framing+timeout libs per guest
-  (Kotlin for AAOS, C++/Qt for AGL); policy never lives in the client.
+- S4 guest transport + client SDK (SHIPPED, minus virtio): thin
+  framing+timeout clients exist per guest (Java `a2ui-guest-client` for
+  AAOS, C++/Qt `ports/guest/qt` for AGL, Python reference); policy never
+  lives in the client. virtio-serial per VIRTIO-DESIGN stays future (no
+  guest driver in SDP 8.0 on this host).
 
 Probes port too: fault_probe's hammering is transport-agnostic given a
 transaction function; jitter_probe needs per-OS clock/priority APIs.
@@ -70,7 +71,7 @@ guard inverts both: the OEM owns the catalog AND the policy module runs in
 the OEM's safety domain on the OEM's OS choice. Portability is the wedge —
 one module, every deployment, enforced below whatever the guest is.
 
-## Status (2026-11-28): S1/S2/S4 wired, QNX re-verified on Linode
+## Status (2026-12-09): S1–S4 + S3b shipped, QNX re-verified on Linode
 
 - S1: `a2ui_ports` lib + this doc + docs/WIRE-SCHEMA.md (v1.0 contract).
 - S2: Linux UDS drive server + signal intake + `a2uid-linux` daemon; QNX
@@ -81,10 +82,11 @@ one module, every deployment, enforced below whatever the guest is.
 - S3: intake protocol + `postSignalUpdate` helper + SocketCAN bring-up
   scaffold (`ports/adapters/`, rule table + `can_bridge`, vcan-verified:
   CAN bit flips drive verdicts). DBC mapping + vSOMEIP/ADDW per program.
-- S4: portable framing + fd-stream core shipped and tested, plus a Python
-  reference SDK (`ports/guest/python/`) proven against a live daemon under
-  ctest (`guest_python_interop`). AAOS Kotlin / AGL Qt bindings mirror it
-  (deferred: no JVM toolchain on the build host; low marginal proof).
+- S4: portable framing + fd-stream core shipped and tested, plus two
+  proven guest SDKs: Python (`ports/guest/python/`, `guest_python_interop`)
+  and Qt6 (`ports/guest/qt/`, `guest_qt_interop` + own CI job), each
+  driving a live daemon through parked/driving/admit. No Kotlin client
+  ships here: the Java `a2ui-guest-client` already covers AAOS/JVM hosts.
 - S3b: SOME/IP rule table + `someip_bridge`/`someip_stub` (vsomeip3),
   host-tested mapping, Linode loop e2e PASS (stub events flip drive
   verdicts REFUSE/CONFIRM). vsomeip traps documented in adapters/README.
@@ -92,10 +94,12 @@ one module, every deployment, enforced below whatever the guest is.
 
 ## Phased plan (remaining)
 
-1. Guest SDK bindings (~1 wk each, thin): AAOS Kotlin is the reference.
-2. Signal adapters per program need (vSOMEIP/CAN/ADDW).
-3. VxWorks shim when toolchain access exists; probes ported per OS.
-4. QNX build + QEMU re-verify on Linode (mechanical Makefile changes).
+1. Program signal work: DBC-derived CAN tables and service-catalog SOME/IP
+   tables per OEM program (the scaffolds + rule loaders ship; the data is
+   per-vehicle). ADDW adapter if a program needs it.
+2. VxWorks shim when toolchain access exists; probes ported per OS.
+3. Stateful confirm sessions, ASIL scoping memo, AAOS renderer enforcement
+   (admit check in the display path).
 
 ## Open questions
 

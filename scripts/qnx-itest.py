@@ -28,7 +28,13 @@ TESTS = ['test_signal_parse', 'test_framing', 'test_can_map',
          'test_verdict_log', 'test_signal_registry', 'test_surface',
          'test_bounded_json', 'test_serve_guards', 'test_action_overlay',
          'test_rule_examples /proc/boot/can-example.json'
-         ' /proc/boot/someip-example.json']
+         ' /proc/boot/someip-example.json',
+         'test_action_class', 'test_action_policy', 'test_component_type',
+         'test_endpoint', 'test_handoff', 'test_message_processor',
+         'test_pruner', 'test_restriction_policy', 'test_value_limits',
+         'test_visible_tree',
+         'test_conformance_vectors /proc/boot/conformance.json',
+         'test_corpus_vectors /proc/boot/use-case-corpus.json']
 try:
     os.unlink(SOCK)
 except FileNotFoundError:

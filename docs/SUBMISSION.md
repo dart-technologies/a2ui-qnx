@@ -86,7 +86,10 @@ commit pin in UPSTREAM.md; this repo was created in-period and is not a fork).
 
 - [ ] Flip this repo to public (Settings → Change visibility) and confirm the
   Apache-2.0 license shows in About.
-- [ ] Upload `demo/a2ui-qnx-sizzle-v4.mp4` (163.4 s) to YouTube as public;
-  paste the link (video must stay up through judging, end of Jan 2027).
+- [ ] Upload the final sizzle cut (`demo/a2ui-qnx-sizzle-v10.mp4`, 98.0 s,
+  final consistent voice, captions in `demo/captions.srt`) to YouTube as
+  public; paste the link (video must stay up through judging, end of Jan
+  2027). The v10 renderer and its lineage live on the sprint/oem-showcase
+  branch; v4 (163.4 s) remains the in-repo fallback (`render-sizzle-v4.py`).
 - [ ] Submit the Devpost form with the text above + category + links.
 - [ ] Keep the repo + video available, free of charge, until judging ends.
